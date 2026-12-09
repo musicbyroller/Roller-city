@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roller City</title>
+<meta name="claude:search" content="A top-down pixel-art city game for a band's link in bio. Walk a skating character around a 70s red-and-black street and into a club, shop, studio, cinema and ticket kiosk, where each door opens songs, merch and other links. Looks like a retro Club Penguin-style town game. Also called a link in bio game or interactive music hub.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0406;--ink:#e9d9c3;--red:#c8102e;--hot:#ff3a3a;--deep:#14060a;--wine:#4a0a14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Courier New",monospace;min-height:100vh;display:flex;justify-content:center}
+button,a{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" style="width:100%;max-width:760px;padding:12px">
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.logo{font:14px "Press Start 2P","Courier New",monospace;color:var(--hot);letter-spacing:1px;margin:0}
+.btn{background:var(--deep);color:var(--ink);border:3px solid var(--red);padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-block;min-height:40px}
+.btn:hover,.btn:focus-visible{background:var(--red);color:#fff;outline:none}
+.btn.hot{background:var(--red);color:#fff}
+.btn.hot:hover,.btn.hot:focus-visible{background:var(--hot)}
+.stage{position:relative;width:100%;aspect-ratio:440/340;border:3px solid var(--wine);background:#14060a;overflow:hidden}
+.stage svg,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
+.help{margin:8px 0 0;font-size:12px;color:#b78b8b}
+</style>
+<div class="bar"><h1 class="logo">ROLLER CITY</h1><div class="row"><button class="btn" id="snd" type="button" aria-pressed="true">Sound: on</button><button class="btn" id="skip" type="button">Skip to links</button></div></div>
+<div class="stage" id="stage">
+<svg viewBox="0 0 440 680" shape-rendering="crispEdges" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="chk" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#3a0810"/><rect width="8" height="8" fill="#7a1520"/><rect x="8" y="8" width="8" height="8" fill="#7a1520"/></pattern>
+<pattern id="awn" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="8" fill="#c8102e"/><rect y="8" width="24" height="8" fill="#6b0f1a"/></pattern>
+<pattern id="foam" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#2a0509"/><polygon points="8,1 15,8 8,15 1,8" fill="#3f0910"/></pattern>
+<pattern id="spr" width="12" height="14" patternUnits="userSpaceOnUse"><rect width="12" height="14" fill="#0a0204"/><rect x="3" y="3" width="6" height="8" fill="#5a0c17"/></pattern>
+<pattern id="ball" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#8f0b1f"/><rect width="4" height="4" fill="#ff4a4a"/><rect x="4" y="4" width="4" height="4" fill="#ff4a4a"/></pattern>
+<pattern id="tile" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#2b0c11"/><rect x="15" width="1" height="16" fill="#3a1017"/><rect y="15" width="16" height="1" fill="#3a1017"/></pattern>
+<pattern id="fad" width="13" height="20" patternUnits="userSpaceOnUse"><rect x="5" width="3" height="20" fill="#3a1017"/><rect x="3" y="6" width="7" height="4" fill="#c8102e"/></pattern>
+<pattern id="bulb" width="12" height="4" patternUnits="userSpaceOnUse"><rect x="4" width="4" height="4" fill="#ff5a5a"/></pattern>
+<pattern id="dash" width="4" height="40" patternUnits="userSpaceOnUse"><rect width="4" height="20" fill="#7a1520"/></pattern>
+</defs>
+<rect width="440" height="680" fill="#14060a"/>
+<rect x="160" width="120" height="680" fill="#2b0c11"/>
+<rect x="176" width="88" height="680" fill="#0b0305"/>
+<rect x="218" width="4" height="680" fill="url(#dash)"/>
+<g fill="#d9c7b0"><rect x="184" y="198" width="6" height="32"/><rect x="198" y="198" width="6" height="32"/><rect x="212" y="198" width="6" height="32"/><rect x="226" y="198" width="6" height="32"/><rect x="240" y="198" width="6" height="32"/></g>
+<rect y="560" width="160" height="120" fill="url(#tile)"/><rect x="280" y="560" width="160" height="120" fill="url(#tile)"/>
+<circle cx="80" cy="626" r="34" fill="#0a0204"/><circle cx="80" cy="626" r="26" fill="none" stroke="#3a1017" stroke-width="2"/><circle cx="80" cy="626" r="18" fill="none" stroke="#3a1017" stroke-width="2"/><circle cx="80" cy="626" r="10" fill="#c8102e"/><circle cx="80" cy="626" r="3" fill="#0a0204"/>
+<g><circle cx="26" cy="592" r="11" fill="#5a0c17"/><circle cx="23" cy="589" r="5" fill="#8f0b1f"/><circle cx="414" cy="592" r="11" fill="#5a0c17"/><circle cx="411" cy="589" r="5" fill="#8f0b1f"/><circle cx="26" cy="656" r="11" fill="#5a0c17"/><circle cx="23" cy="653" r="5" fill="#8f0b1f"/><circle cx="414" cy="656" r="11" fill="#5a0c17"/><circle cx="411" cy="653" r="5" fill="#8f0b1f"/></g>
+<rect x="356" y="640" width="24" height="6" fill="#0a0204"/>
+<rect x="12" y="20" width="144" height="174" fill="#0a0204"/><rect x="14" y="22" width="140" height="170" fill="#5a0c17"/>
+<rect x="28" y="36" width="96" height="100" fill="url(#chk)" stroke="#0a0204" stroke-width="4"/>
+<polygon points="76,86 30,50 46,50" fill="#ff3a3a" opacity=".3"/><polygon points="76,86 124,70 124,92" fill="#ff3a3a" opacity=".3"/><polygon points="76,86 60,134 92,134" fill="#ff3a3a" opacity=".3"/>
+<circle cx="76" cy="86" r="22" fill="url(#ball)" stroke="#0a0204" stroke-width="2"/>
+<rect x="78" y="150" width="70" height="16" fill="#0a0204" stroke="#ff3a3a" stroke-width="2"/><text x="113" y="162" text-anchor="middle" style="font:700 12px monospace;letter-spacing:3px;fill:#ff5a5a">CLUB</text>
+<rect x="152" y="146" width="8" height="24" fill="#ff3a3a"/>
+<rect x="12" y="214" width="144" height="134" fill="#0a0204"/><rect x="14" y="216" width="140" height="130" fill="#4a0a14"/>
+<rect x="38" y="246" width="12" height="16" fill="#c8102e"/><rect x="86" y="246" width="12" height="16" fill="#c8102e"/><rect x="50" y="246" width="36" height="40" fill="#c8102e"/><rect x="60" y="246" width="16" height="6" fill="#4a0a14"/>
+<text x="68" y="318" text-anchor="middle" style="font:700 13px monospace;letter-spacing:3px;fill:#ff5a5a">SHOP</text>
+<rect x="118" y="216" width="36" height="130" fill="url(#awn)"/><rect x="118" y="216" width="3" height="130" fill="#0a0204"/>
+<rect x="152" y="262" width="8" height="24" fill="#ff3a3a"/>
+<rect x="12" y="368" width="144" height="174" fill="#0a0204"/><rect x="14" y="370" width="140" height="170" fill="#4a0a14"/>
+<rect x="26" y="384" width="100" height="100" fill="url(#foam)" stroke="#0a0204" stroke-width="3"/>
+<rect x="34" y="412" width="84" height="34" fill="#0a0204"/><rect x="40" y="418" width="72" height="20" fill="url(#fad)"/>
+<circle cx="112" cy="396" r="5" fill="#ff3a3a"/>
+<text x="68" y="514" text-anchor="middle" style="font:700 13px monospace;letter-spacing:3px;fill:#ff5a5a">STUDIO</text>
+<rect x="152" y="440" width="8" height="24" fill="#ff3a3a"/>
+<rect x="284" y="20" width="144" height="174" fill="#0a0204"/><rect x="286" y="22" width="140" height="170" fill="#5a0c17"/>
+<rect x="296" y="34" width="120" height="30" fill="#0a0204" stroke="#ff3a3a" stroke-width="2"/><rect x="300" y="37" width="112" height="4" fill="url(#bulb)"/><rect x="300" y="57" width="112" height="4" fill="url(#bulb)"/>
+<text x="356" y="54" text-anchor="middle" style="font:700 13px monospace;letter-spacing:4px;fill:#ff5a5a">CINEMA</text>
+<circle cx="356" cy="116" r="28" fill="#0a0204"/><circle cx="356" cy="101" r="6" fill="#5a0c17"/><circle cx="370" cy="112" r="6" fill="#5a0c17"/><circle cx="365" cy="129" r="6" fill="#5a0c17"/><circle cx="347" cy="129" r="6" fill="#5a0c17"/><circle cx="342" cy="112" r="6" fill="#5a0c17"/><circle cx="356" cy="116" r="4" fill="#c8102e"/>
+<rect x="286" y="176" width="140" height="14" fill="url(#spr)"/>
+<rect x="280" y="100" width="8" height="24" fill="#ff3a3a"/>
+<rect x="284" y="214" width="144" height="114" fill="#0a0204"/><rect x="286" y="216" width="140" height="110" fill="#6b0f1a"/>
+<rect x="306" y="232" width="60" height="30" fill="#d9c7b0"/><circle cx="306" cy="247" r="5" fill="#6b0f1a"/><circle cx="366" cy="247" r="5" fill="#6b0f1a"/><text x="336" y="251" text-anchor="middle" style="font:700 11px monospace;fill:#14060a">ADMIT</text>
+<text x="356" y="296" text-anchor="middle" style="font:700 11px monospace;letter-spacing:1px;fill:#ff5a5a">TICKETS</text>
+<rect x="280" y="262" width="8" height="24" fill="#ff3a3a"/>
+<rect x="284" y="348" width="144" height="194" rx="28" fill="#0a0204"/><rect x="288" y="352" width="136" height="186" rx="24" fill="url(#chk)"/><rect x="288" y="352" width="136" height="186" rx="24" fill="none" stroke="#ff3a3a" stroke-width="2"/>
+<g><circle cx="168" cy="300" r="9" fill="#ff5a5a" opacity=".2"/><circle cx="168" cy="300" r="4" fill="#ff5a5a"/><circle cx="272" cy="300" r="9" fill="#ff5a5a" opacity=".2"/><circle cx="272" cy="300" r="4" fill="#ff5a5a"/><circle cx="168" cy="520" r="9" fill="#ff5a5a" opacity=".2"/><circle cx="168" cy="520" r="4" fill="#ff5a5a"/><circle cx="272" cy="90" r="9" fill="#ff5a5a" opacity=".2"/><circle cx="272" cy="90" r="4" fill="#ff5a5a"/></g>
+</svg>
+<canvas id="game" width="440" height="340" aria-label="Roller City street. Tap or use arrow keys to skate. Doors lead to the club, shop, studio, cinema and ticket kiosk."></canvas>
+</div>
+<p class="help">Tap or drag to skate. Keyboard: arrows or WASD. Skate up the street and walk into a door.</p>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,2,4,.86);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+.ov.on{display:flex}
+.box{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:var(--deep);border:4px solid var(--red);padding:18px}
+.box h2{font:14px/1.6 "Press Start 2P","Courier New",monospace;color:var(--hot);margin:0 0 10px}
+.box p{margin:0 0 12px}
+.tag{display:inline-block;font-size:11px;background:var(--wine);color:#ff9a9a;padding:2px 8px;margin:0 0 12px}
+.list{display:grid;gap:8px;margin:0 0 14px}
+.list .btn{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pick{display:flex;gap:10px;justify-content:center;margin:0 0 14px}
+.pick button{background:var(--deep);border:3px solid var(--wine);padding:6px;cursor:pointer}
+.pick button[aria-pressed=true]{border-color:var(--hot);background:var(--wine)}
+.pick canvas{display:block;image-rendering:pixelated;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--red);color:#fff;padding:8px 14px;z-index:20;display:none;max-width:90vw;text-align:center}
+</style>
+<div class="ov on" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="box" id="box"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+var CONFIG={
+ links:{spotify:"",shop:"",instagram:"https://www.instagram.com/rollerhq/"},
+ tracks:[{t:"Song 1 (soon)",u:""},{t:"Song 2 (soon)",u:""},{t:"Song 3 (soon)",u:""},{t:"Song 4 (soon)",u:""},{t:"Song 5 (soon)",u:""},{t:"Song 6 (soon)",u:""}]
+};
+var W=440,H=680,VW=440,VH=340,camX=0,camY=0,cv=document.getElementById("game"),cx=cv.getContext("2d"),ov=document.getElementById("ov"),box=document.getElementById("box"),toastEl=document.getElementById("toast");
+var SP=[
+[[6,0,12,3,"#2b1510"],[3,3,18,9,"#2b1510"],[6,6,12,9,"#e0a97e"],[6,9,12,3,"#0a0204"],[3,15,18,9,"#c8102e"],[3,21,18,3,"#0a0204"],[3,24,6,6,"#8f0b1f"],[15,24,6,6,"#8f0b1f"]],
+[[3,0,18,6,"#0a0204"],[3,6,3,9,"#0a0204"],[18,6,3,9,"#0a0204"],[6,3,12,12,"#8a5a3c"],[9,9,2,2,"#0a0204"],[14,9,2,2,"#0a0204"],[3,15,18,9,"#6b0f1a"],[3,18,18,3,"#ff3a3a"],[3,24,6,6,"#4a0a14"],[15,24,6,6,"#4a0a14"]],
+[[3,0,18,6,"#3b1a12"],[3,6,18,3,"#c8102e"],[6,9,12,6,"#c98a5e"],[9,11,2,2,"#0a0204"],[14,11,2,2,"#0a0204"],[3,15,18,9,"#a0182a"],[3,19,18,2,"#d9c7b0"],[3,24,6,6,"#6b0f1a"],[15,24,6,6,"#6b0f1a"]]
+];
+var NAMES=["Disco","Bob","Headband"];
+function drawSprite(c,i,x,y,step){
+ x=Math.round(x);y=Math.round(y);
+ c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+33,18,3);
+ var p=SP[i];for(var k=0;k<p.length;k++){c.fillStyle=p[k][4];c.fillRect(x+p[k][0],y+p[k][1],p[k][2],p[k][3])}
+ c.fillStyle="#d9c7b0";c.fillRect(x+step,y+30,9,3);c.fillRect(x+15-step,y+30,9,3);
+}
+var SOLIDS=[[12,20,144,174],[12,214,144,134],[12,368,144,174],[284,20,144,174],[284,214,144,114],[46,592,68,68]];
+var TRIG=[
+ {id:"club",r:[156,146,16,24],ex:[192,160],ax:180,ay:158,d:-1},
+ {id:"shop",r:[156,262,16,24],ex:[192,276],ax:180,ay:274,d:-1},
+ {id:"studio",r:[156,440,16,24],ex:[192,454],ax:180,ay:452,d:-1},
+ {id:"cinema",r:[268,100,16,24],ex:[248,114],ax:258,ay:112,d:1},
+ {id:"tickets",r:[268,262,16,24],ex:[248,276],ax:258,ay:274,d:1}
+];
+function hit(a,b){return a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1]}
+function foot(x,y){return[x+4,y+27,16,6]}
+function blocked(x,y){
+ if(x<0||x>W-24||y<-6||y>H-34)return true;
+ var f=foot(x,y);for(var i=0;i<SOLIDS.length;i++)if(hit(f,SOLIDS[i]))return true;return false;
+}
+function step(e,dx,dy){var nx=e.x+dx,ny=e.y+dy,m=false;if(!blocked(nx,e.y)){e.x=nx;m=true}if(!blocked(e.x,ny)){e.y=ny;m=true}return m}
+var player={x:196,y:540,s:0,walk:false},target=null,keys={},frame=0,moved=false,ring=0,blocking=true,cool=false,lastFocus=null;
+var NPCS=[{x:164,y:120,s:1},{x:262,y:300,s:2},{x:310,y:640,s:0},{x:350,y:590,s:2},{x:310,y:400,s:0},{x:370,y:470,s:1}].map(function(n){n.tx=n.x;n.ty=n.y;n.stuck=0;n.wait=Math.random()*120;return n});
+var ZONES=[[163,40,8,620],[269,40,8,620],[290,574,130,80],[296,362,112,150]];
+function pickTarget(n){var z=ZONES[Math.floor(Math.random()*ZONES.length)];n.tx=z[0]+Math.random()*z[2];n.ty=z[1]+Math.random()*z[3];n.stuck=0}
+var cars=[{x:228,y:300,v:-1.3,f:-1,a:"#c8102e",b:"#8f0b1f"},{x:186,y:120,v:1.05,f:1,a:"#6b0f1a",b:"#4a0a14"}];
+function drawCar(c,k){
+ c.save();c.translate(k.x,Math.round(k.y));if(k.f>0){c.translate(0,56);c.scale(1,-1)}
+ c.fillStyle=k.a;c.fillRect(0,0,26,56);c.fillStyle=k.b;c.fillRect(4,14,18,28);c.fillStyle="#14060a";c.fillRect(6,16,14,8);c.fillRect(6,32,14,8);
+ c.fillStyle="#d9c7b0";c.fillRect(3,0,5,4);c.fillRect(18,0,5,4);c.fillStyle="#ff3a3a";c.fillRect(3,52,5,4);c.fillRect(18,52,5,4);c.restore();
+}
+function arrow(c,x,y,d){
+ c.fillStyle="#ff5a5a";x=Math.round(x);
+ if(d>0){c.fillRect(x,y-5,2,10);c.fillRect(x+2,y-3,2,6);c.fillRect(x+4,y-1,2,2)}else{c.fillRect(x+4,y-5,2,10);c.fillRect(x+2,y-3,2,6);c.fillRect(x,y-1,2,2)}
+}
+function update(dt){
+ frame++;audioTick();
+ if(!blocking){
+  var dx=0,dy=0;
+  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
+  var sp=2*dt;
+  if(dx||dy){target=null;var l=Math.sqrt(dx*dx+dy*dy);dx=dx/l*sp;dy=dy/l*sp}
+  else if(target){var tx=target.x-12,ty=target.y-30,vx=tx-player.x,vy=ty-player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd<3){target=null;dx=0;dy=0}else{dx=vx/dd*sp;dy=vy/dd*sp}}
+  player.walk=false;
+  if(dx||dy){player.walk=step(player,dx,dy);if(!player.walk&&target)target=null;moved=moved||player.walk}
+  var inT=false;
+  for(var i=0;i<TRIG.length;i++){if(hit(foot(player.x,player.y),TRIG[i].r)){inT=true;if(!cool){openRoom(TRIG[i].id);break}}}
+  if(!inT)cool=false;
+ }
+ for(var j=0;j<NPCS.length;j++){
+  var n=NPCS[j];
+  if(n.wait>0){n.wait-=dt;continue}
+  var ax=n.tx-12-n.x,ay=n.ty-30-n.y,ad=Math.sqrt(ax*ax+ay*ay);
+  if(ad<3||n.stuck>40){n.wait=60+Math.random()*180;pickTarget(n);continue}
+  if(!step(n,ax/ad*0.6*dt,ay/ad*0.6*dt))n.stuck++;
+ }
+ for(var q=0;q<cars.length;q++){var k=cars[q];k.y+=k.v*dt;if(k.v>0&&k.y>H+10)k.y=-70;if(k.v<0&&k.y<-70)k.y=H+10}
+ if(ring>0)ring-=dt;
+}
+var stageEl=document.getElementById("stage"),svgEl=stageEl.querySelector("svg");
+function layout(){
+ var m=window.innerWidth<700||window.innerHeight>window.innerWidth;
+ var nw=m?400:440,nh=m?540:340;
+ if(nw!==VW||nh!==VH||!layout.done){VW=nw;VH=nh;cv.width=VW;cv.height=VH;stageEl.style.aspectRatio=VW+"/"+VH;stageEl.style.maxWidth=m?"440px":"620px";stageEl.style.margin=m?"0 auto":"0 auto";layout.done=true}
+}
+function camera(){
+ camX=Math.round((W-VW)/2);camY=Math.round(Math.max(0,Math.min(H-VH,player.y+18-VH/2)));
+ svgEl.setAttribute("viewBox",camX+" "+camY+" "+VW+" "+VH);
+}
+layout();window.addEventListener("resize",layout);
+function render(){
+ camera();
+ cx.setTransform(1,0,0,1,-camX,-camY);
+ cx.clearRect(camX,camY,VW,VH);
+ var b=Math.floor(frame/20)%2*2;
+ for(var i=0;i<TRIG.length;i++)arrow(cx,TRIG[i].ax+(TRIG[i].d>0?b:-b),TRIG[i].ay,TRIG[i].d);
+ for(var c=0;c<cars.length;c++)drawCar(cx,cars[c]);
+ var ents=NPCS.map(function(n){return{y:n.y,x:n.x,s:n.s,w:true}});
+ ents.push({y:player.y,x:player.x,s:player.s,w:player.walk,me:true});
+ ents.sort(function(a,b){return a.y-b.y});
+ var st=Math.floor(frame/8)%2;
+ for(var e=0;e<ents.length;e++)drawSprite(cx,ents[e].s,ents[e].x,ents[e].y+(ents[e].me&&ents[e].w&&st?-1:0),ents[e].w?(st?1:-1):0);
+ if(!moved&&!blocking){
+  cx.fillStyle="#d9c7b0";cx.fillRect(232,548,66,20);cx.beginPath();cx.moveTo(232,554);cx.lineTo(224,558);cx.lineTo(232,562);cx.fill();
+  cx.fillStyle="#14060a";cx.font="bold 11px monospace";cx.textAlign="center";cx.fillText("skate up!",265,562);
+ }
+ if(ring>0&&target){cx.strokeStyle="#ff5a5a";cx.lineWidth=2;cx.strokeRect(Math.round(target.x)-6,Math.round(target.y)-6,12,12)}
+}
+var last=0;
+function loop(t){var dt=Math.min(3,(t-last)/16.67||1);last=t;update(dt);render();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function pt(e){var r=cv.getBoundingClientRect();return{x:camX+(e.clientX-r.left)*VW/r.width,y:camY+(e.clientY-r.top)*VH/r.height}}
+var drag=false;
+cv.addEventListener("pointerdown",function(e){if(blocking)return;drag=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}target=pt(e);ring=24;e.preventDefault()});
+cv.addEventListener("pointermove",function(e){if(drag&&!blocking){target=pt(e);ring=24}});
+cv.addEventListener("pointerup",function(){drag=false});
+cv.addEventListener("pointercancel",function(){drag=false});
+window.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&ov.classList.contains("on")&&started){closeRoom();return}
+ if(blocking)return;
+ var k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","a","d","w","s"].indexOf(k)>-1){keys[k]=true;e.preventDefault()}
+});
+window.addEventListener("keyup",function(e){var k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+window.addEventListener("blur",function(){keys={}});
+function toast(m){toastEl.textContent=m;toastEl.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){toastEl.style.display="none"},2400)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function link(label,url,hint,cls){
+ if(url)return'<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener"><span>'+esc(label)+'</span><span>open</span></a>';
+ return'<button class="btn '+(cls||"")+'" type="button" data-soon="'+esc(hint)+'"><span>'+esc(label)+'</span><span>soon</span></button>';
+}
+var started=false,roomId=null;
+var ROOMS={
+ club:function(){var l=CONFIG.tracks.map(function(t){return link(t.t,t.u||CONFIG.links.spotify,"Prototype: this opens the song on Spotify.")}).join("");
+  return'<h2 id="ovt">THE CLUB</h2><span class="tag">PROTOTYPE: sample list</span><p>Pick a record from the jukebox.</p><div class="list">'+l+'</div>'},
+ shop:function(){return'<h2 id="ovt">THE SHOP</h2><p>Merch rail. Tees, posters and more as they land.</p><div class="list">'+link("Open the merch store",CONFIG.links.shop,"Prototype: this opens the merch store.","hot")+'</div>'},
+ studio:function(){return'<h2 id="ovt">THE STUDIO</h2><span class="tag">LOCKED</span><p>Voice notes and demo snippets open up closer to release. Come back soon.</p>'},
+ cinema:function(){return'<h2 id="ovt">THE CINEMA</h2><span class="tag">COMING SOON</span><p>Videos play here, with a new one added for every single.</p>'},
+ tickets:function(){return'<h2 id="ovt">BOX OFFICE</h2><span class="tag">COMING SOON</span><p>Mailing list sign-up and pre-saves will live here.</p>'},
+ links:function(){return'<h2 id="ovt">ALL LINKS</h2><div class="list">'+link("Spotify",CONFIG.links.spotify,"Prototype: Spotify link goes here.","hot")+link("Shop",CONFIG.links.shop,"Prototype: shop link goes here.")+link("Instagram",CONFIG.links.instagram,"")+'</div>'}
+};
+function openRoom(id){
+ roomId=id;blocking=true;keys={};target=null;drag=false;cool=true;lastFocus=document.activeElement;
+ box.innerHTML=ROOMS[id]()+'<div class="row"><button class="btn" type="button" id="back">'+(id==="links"?"Back to the street":"Back to the street")+'</button></div>';
+ ov.classList.add("on");
+ box.querySelector("#back").addEventListener("click",closeRoom);
+ box.querySelectorAll("[data-soon]").forEach(function(b){b.addEventListener("click",function(){toast(b.getAttribute("data-soon"))})});
+ var f=box.querySelector("a,button");if(f)f.focus();
+}
+function closeRoom(){
+ ov.classList.remove("on");blocking=false;
+ var t=TRIG.filter(function(x){return x.id===roomId})[0];
+ if(t){player.x=t.ex[0]-12;player.y=t.ex[1]-30}
+ roomId=null;if(lastFocus&&lastFocus.focus&&lastFocus!==document.body)try{lastFocus.focus()}catch(x){}
+}
+document.getElementById("skip").addEventListener("click",function(){if(!started)return;openRoom("links")});
+function charSelect(){
+ var h='<h2 id="ovt">ROLLER CITY</h2><p>Pick your skater, then roll into town.</p><div class="pick" id="pick">';
+ for(var i=0;i<3;i++)h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===player.s)+'" aria-label="'+NAMES[i]+' skater"><canvas width="96" height="144"></canvas></button>';
+ h+='</div><div class="row"><button class="btn hot" type="button" id="go">Start skating</button><button class="btn" type="button" id="links0">Skip to links</button></div>';
+ box.innerHTML=h;
+ var bs=box.querySelectorAll("#pick button");
+ bs.forEach(function(b,i){var c=b.querySelector("canvas").getContext("2d");c.imageSmoothingEnabled=false;c.scale(4,4);drawSprite(c,i,0,2,0);
+  b.addEventListener("click",function(){player.s=i;bs.forEach(function(x,j){x.setAttribute("aria-pressed",j===i)})})});
+ document.getElementById("go").addEventListener("click",function(){audioStart();started=true;ov.classList.remove("on");blocking=false});
+ document.getElementById("links0").addEventListener("click",function(){audioStart();started=true;openRoom("links")});
+ document.getElementById("go").focus();
+}
+
+var AUD={streetG:null,ctx:null,on:true,master:null,thump:0,hasSong:false,songG:null,songLp:null,white:null,brown:null,kick:null,next:0,cool:[0,0]};
+try{AUD.on=localStorage.getItem("rc_snd")!=="off"}catch(e){}
+var sndBtn=document.getElementById("snd");
+function sndLabel(){sndBtn.textContent="Sound: "+(AUD.on?"on":"off");sndBtn.setAttribute("aria-pressed",String(AUD.on))}
+sndLabel();
+function noiseBuf(c,brown){var n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),l=0;for(var i=0;i<n;i++){var w=Math.random()*2-1;if(brown){l=(l+0.02*w)/1.02;d[i]=l*3.5}else d[i]=w}return b}
+function loopNoise(c,buf,type,freq,gain,dest){var s=c.createBufferSource();s.buffer=buf;s.loop=true;var f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;var g=c.createGain();g.gain.value=gain;s.connect(f);f.connect(g);g.connect(dest);s.start()}
+function audioStart(){
+ try{
+  if(AUD.ctx){if(AUD.ctx.state==="suspended")AUD.ctx.resume();return}
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  var c=new AC();AUD.ctx=c;
+  AUD.master=c.createGain();AUD.master.gain.value=AUD.on?0.6:0;AUD.master.connect(c.destination);
+  AUD.white=noiseBuf(c,false);AUD.brown=noiseBuf(c,true);
+  loadStreet(c);
+  AUD.kick=c.createBiquadFilter();AUD.kick.type="lowpass";AUD.kick.frequency.value=200;AUD.kick.connect(AUD.master);
+  AUD.next=c.currentTime+0.2;
+  setInterval(sched,100);
+  loadSong(c);
+  if(c.state==="suspended")c.resume();
+ }catch(e){AUD.ctx=null}
+}
+function synthHum(c){loopNoise(c,AUD.brown,"lowpass",420,0.35,AUD.master);loopNoise(c,AUD.white,"bandpass",2400,0.012,AUD.master)}
+function loadStreet(c){
+ try{
+  fetch("street.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+   return new Promise(function(ok,no){c.decodeAudioData(b,ok,no)});
+  }).then(function(buf){
+   if(AUD.ctx!==c)return;
+   var s=c.createBufferSource();s.buffer=buf;s.loop=true;
+   var g=c.createGain();g.gain.value=0.28;s.connect(g);g.connect(AUD.master);s.start();AUD.streetG=g;
+  }).catch(function(){if(AUD.ctx===c)synthHum(c)});
+ }catch(e){synthHum(c)}
+}
+function loadSong(c){
+ try{
+  fetch("outro.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+   return new Promise(function(ok,no){c.decodeAudioData(b,ok,no)});
+  }).then(function(buf){
+   if(AUD.ctx!==c)return;
+   var s=c.createBufferSource();s.buffer=buf;s.loop=true;
+   var lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=700;
+   var g=c.createGain();g.gain.value=0.07;
+   s.connect(lp);lp.connect(g);g.connect(AUD.master);s.start();
+   AUD.songG=g;AUD.songLp=lp;AUD.hasSong=true;
+  }).catch(function(){});
+ }catch(e){}
+}
+function sched(){
+ var c=AUD.ctx;if(!c||c.state!=="running")return;
+ while(AUD.next<c.currentTime+0.3){
+  var t=AUD.next,v=AUD.hasSong?0:AUD.thump;
+  if(v>0.01){
+   var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(46,t+0.14);
+   g.gain.setValueAtTime(v*0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.38);o.connect(g);g.connect(AUD.kick);o.start(t);o.stop(t+0.4);
+   var s=c.createBufferSource();s.buffer=AUD.white;var f=c.createBiquadFilter();f.type="highpass";f.frequency.value=5500;var h=c.createGain();
+   h.gain.setValueAtTime(0.0001,t+0.254);h.gain.linearRampToValueAtTime(v*0.12,t+0.26);h.gain.exponentialRampToValueAtTime(0.0001,t+0.31);
+   s.connect(f);f.connect(h);h.connect(AUD.master);s.start(t+0.25,0,0.1);
+  }
+  AUD.next+=0.508;
+ }
+}
+function whoosh(vol,pan){
+ var c=AUD.ctx;if(!c||vol<0.05)return;
+ var t=c.currentTime,s=c.createBufferSource();s.buffer=AUD.white;
+ var f=c.createBiquadFilter();f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(260,t);f.frequency.linearRampToValueAtTime(720,t+0.9);f.frequency.linearRampToValueAtTime(240,t+1.8);
+ var g=c.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol*0.2,t+0.9);g.gain.linearRampToValueAtTime(0.0001,t+1.8);
+ s.connect(f);f.connect(g);
+ if(c.createStereoPanner){var p=c.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);p.connect(AUD.master)}else g.connect(AUD.master);
+ s.start(t,0,2);s.stop(t+1.9);
+}
+function audioTick(){
+ var c=AUD.ctx;if(!c)return;
+ var dx=156-(player.x+12),dy=158-(player.y+30),d=Math.sqrt(dx*dx+dy*dy);
+ var prox=Math.max(0,1-d/360);if(roomId==="club")prox=1;
+ AUD.thump=prox*prox;
+ if(AUD.streetG)AUD.streetG.gain.setTargetAtTime(blocking?0.06:0.16,c.currentTime,0.3);
+ if(AUD.songG){
+  var tt=c.currentTime;
+  AUD.songG.gain.setTargetAtTime(0.1+0.8*prox*prox,tt,0.25);
+  AUD.songLp.frequency.setTargetAtTime(600*Math.pow(30,prox),tt,0.25);
+ }
+ for(var i=0;i<cars.length;i++){
+  var k=cars[i];
+  if(Math.abs(k.y+28-(player.y+18))<6&&c.currentTime>AUD.cool[i]){AUD.cool[i]=c.currentTime+4;var ddx=k.x+13-(player.x+12);whoosh(Math.max(0,1-Math.abs(ddx)/220),ddx/220)}
+ }
+}
+sndBtn.addEventListener("click",function(){
+ AUD.on=!AUD.on;sndLabel();try{localStorage.setItem("rc_snd",AUD.on?"on":"off")}catch(e){}
+ if(AUD.on)audioStart();
+ if(AUD.master)AUD.master.gain.setTargetAtTime(AUD.on?0.6:0,AUD.ctx.currentTime,0.05);
+});
+document.addEventListener("visibilitychange",function(){
+ if(!AUD.ctx)return;
+ if(document.hidden)AUD.ctx.suspend();else if(AUD.on)AUD.ctx.resume();
+});
+charSelect();
+</script>
+</body>
+</html>
