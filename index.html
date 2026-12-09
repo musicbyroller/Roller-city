@@ -132,7 +132,7 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 <text x="356" y="656" text-anchor="middle" style="font:700 12px monospace;letter-spacing:3px;fill:#ffd36b">PRE-SAVE</text>
 <text x="356" y="667" text-anchor="middle" style="font:700 8px monospace;letter-spacing:6px;fill:#ff5a5a">STAGE</text>
 <rect x="280" y="560" width="8" height="24" fill="#ff3a3a"/>
-<g><circle cx="168" cy="300" r="9" fill="#ff5a5a" opacity=".2"/><circle cx="168" cy="300" r="4" fill="#ff5a5a"/><circle cx="272" cy="300" r="9" fill="#ff5a5a" opacity=".2"/><circle cx="272" cy="300" r="4" fill="#ff5a5a"/><circle cx="168" cy="520" r="9" fill="#ff5a5a" opacity=".2"/><circle cx="168" cy="520" r="4" fill="#ff5a5a"/><circle cx="272" cy="90" r="9" fill="#ff5a5a" opacity=".2"/><circle cx="272" cy="90" r="4" fill="#ff5a5a"/></g>
+
 </svg>
 <canvas id="game" width="440" height="340" aria-label="Roller City street. Tap or use arrow keys to skate. Doors lead to the club, shop, studio, cinema, vinyl shop, pre-save stage and ticket booth."></canvas>
 </div>
@@ -358,6 +358,23 @@ function drawNpc(c,n,x,y,tm){
  var st=Math.floor(frame/8)%2,sw=n.w?(st?1:-1):0,bob=n.w&&st?-1:0;
  drawLook(c,LOOKS[n.look],x,y+bob,sw);
 }
+var LAMPS=[[168,60],[168,215],[168,350],[168,500],[168,610],[272,50],[272,190],[272,330],[272,470],[272,630]];
+var LCOL=[[255,58,58],[255,211,107],[255,236,214],[255,120,180]];
+function drawLamps(c,tm){
+ var ph=tm%1,bar=Math.floor(tm/4)%LCOL.length,k=LCOL[bar],pk=RM?0.55:(0.3+0.7*Math.pow(1-ph,2.2)),i,L,x,y,g,r;
+ for(i=0;i<LAMPS.length;i++){
+  L=LAMPS[i];x=L[0];y=L[1];
+  if(y<camY-50||y>camY+VH+50)continue;
+  r=22+pk*26;
+  g=c.createRadialGradient(x,y,2,x,y,r);
+  g.addColorStop(0,"rgba("+k.join(",")+","+(0.55*pk)+")");
+  g.addColorStop(1,"rgba("+k.join(",")+",0)");
+  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+  c.fillStyle="#0a0204";c.fillRect(x-4,y-1,8,8);c.fillStyle="#3a0a12";c.fillRect(x-3,y,6,6);
+  c.fillStyle="rgb("+k.join(",")+")";c.globalAlpha=0.5+0.5*pk;c.fillRect(x-3,y-4,6,6);c.globalAlpha=1;
+  c.fillStyle="#fff3dc";if(pk>0.7)c.fillRect(x-1,y-2,2,2);
+ }
+}
 function drawBouncer(c,x,y){
  c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+33,24,3);
  var R=[[6,0,14,4,"#0a0204"],[6,4,14,8,"#c98a5e"],[7,7,12,3,"#0a0204"],[0,12,26,14,"#0a0204"],[11,12,4,12,"#d9c7b0"],[12,14,2,9,"#c8102e"],[0,12,4,10,"#14060a"],[22,12,4,10,"#14060a"],[7,26,5,7,"#0a0204"],[14,26,5,7,"#0a0204"],[5,33,8,3,"#d9c7b0"],[13,33,8,3,"#d9c7b0"],[20,6,2,6,"#ff3a3a"]];
@@ -465,6 +482,7 @@ function render(){
  if(hiN>0&&hiB){hiN--;cx.strokeStyle=(Math.floor(hiN/5)%2)?"#ffd36b":"#ff3a3a";cx.lineWidth=2;cx.strokeRect(hiB.r[0]+1,hiB.r[1]+1,hiB.r[2]-2,hiB.r[3]-2)}
  for(var i=0;i<TRIG.length;i++)arrow(cx,TRIG[i].ax+(TRIG[i].d>0?b:-b),TRIG[i].ay,TRIG[i].d);
  for(var c=0;c<cars.length;c++)drawCar(cx,cars[c]);
+ drawLamps(cx,RM?0:tm);
  var ents=[];for(var ni=0;ni<NPCS.length;ni++){var nn=NPCS[ni];if(nn.mode!=="in")ents.push({y:nn.y,x:nn.x,npc:nn})}
  ents.push({y:player.y,x:player.x,s:player.s,w:player.walk,me:true});
  ents.push({y:104,x:160,b:true});
