@@ -176,7 +176,7 @@ var PL=[
 {n:"Sparkle",g:"they",skin:"#6b3f27",hair:"#0a0204",hs:9,top:"#14060a",bot:"#8f0b1f",acc:"lapel",body:"n"}];
 var NAMES=PL.map(function(p){return p.n+" ("+p.g+")"});
 function drawSprite(c,i,x,y,step){drawLook(c,PL[i],x,y,step)}
-var SOLIDS=[[12,20,144,174],[12,214,144,134],[12,368,144,174],[284,20,144,174],[284,214,144,114],[284,352,144,100],[284,462,144,218],[162,128,22,12],[258,82,16,10]];
+var SOLIDS=[[12,20,144,174],[12,214,144,134],[12,368,144,174],[284,20,144,174],[284,214,144,114],[284,352,144,100],[284,462,144,218],[162,128,22,12],[258,54,16,10]];
 var TRIG=[
  {id:"club",r:[156,146,16,24],ex:[192,160],ax:180,ay:158,d:-1},
  {id:"shop",r:[156,262,16,24],ex:[192,276],ax:180,ay:274,d:-1},
@@ -470,7 +470,7 @@ function render(){
  ents.push({y:104,x:160,b:true});
  for(var di=0;di<DANCERS.length;di++)ents.push({y:DANCERS[di].y,x:DANCERS[di].x,s:DANCERS[di].s,ph:DANCERS[di].ph,dn:true});
  ents.push({y:622,x:84+(RM?0:Math.round(Math.sin(tm*0.35)*14)),film:true});
- ents.push({y:56,x:254,dir:true});
+ ents.push({y:28,x:254,dir:true});
  var onFloor=hit(foot(player.x,player.y),[14,558,140,108]);
  ents.sort(function(a,b){return a.y-b.y});
  var st=Math.floor(frame/8)%2;
@@ -488,7 +488,7 @@ function render(){
   if(en.film){drawFilmer(cx,en.x,en.y,RM?0:tm);continue}
   drawSprite(cx,en.s,en.x,en.y+(en.me&&en.w&&st?-1:0),en.w?(st?1:-1):0);
  }
- bubble(cx,252,30,(Math.floor(tm*0.4)%2)?"CUT!":"ACTION!");
+ bubble(cx,252,2,(Math.floor(tm*0.4)%2)?"CUT!":"ACTION!");
  var bdx=173-(player.x+12),bdy=122-(player.y+30);
  if(!blocking&&Math.sqrt(bdx*bdx+bdy*bdy)<110)bubble(cx,188,80,"ID please");
  if(!moved&&!blocking){
