@@ -178,10 +178,6 @@ function arrow(c,x,y,d){
  c.fillStyle="#ff5a5a";x=Math.round(x);
  if(d>0){c.fillRect(x,y-5,2,10);c.fillRect(x+2,y-3,2,6);c.fillRect(x+4,y-1,2,2)}else{c.fillRect(x+4,y-5,2,10);c.fillRect(x+2,y-3,2,6);c.fillRect(x,y-1,2,2)}
 }
-function honk(){
- var c=AUD.ctx;if(!c||!AUD.on)return;
- try{var t=c.currentTime;[0,0.16].forEach(function(o,i){var os=c.createOscillator(),g=c.createGain();os.type="square";os.frequency.value=i?330:392;g.gain.setValueAtTime(0.0001,t+o);g.gain.exponentialRampToValueAtTime(0.12,t+o+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+o+0.14);os.connect(g);g.connect(AUD.master);os.start(t+o);os.stop(t+o+0.16)})}catch(e){}
-}
 function update(dt){
  frame++;audioTick();
  if(!blocking){
@@ -190,7 +186,6 @@ function update(dt){
   var sp=2*dt;
   if(dx||dy){target=null;var l=Math.sqrt(dx*dx+dy*dy);dx=dx/l*sp;dy=dy/l*sp}
   else if(target){var tx=target.x-12,ty=target.y-30,vx=tx-player.x,vy=ty-player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd<3){target=null;dx=0;dy=0}else{dx=vx/dd*sp;dy=vy/dd*sp}}
-  if(player.hurt>0){dx=0;dy=0;target=null}
   player.walk=false;
   if(dx||dy){player.walk=step(player,dx,dy);if(!player.walk&&target)target=null;moved=moved||player.walk}
   var inT=false;
@@ -204,14 +199,8 @@ function update(dt){
   if(ad<3||n.stuck>40){n.wait=60+Math.random()*180;pickTarget(n);continue}
   if(!step(n,ax/ad*0.6*dt,ay/ad*0.6*dt))n.stuck++;
  }
- for(var q=0;q<cars.length;q++){var k=cars[q];k.y+=k.v*dt;if(k.v>0&&k.y>H+10)k.y=-70;if(k.v<0&&k.y<-70)k.y=H+10
-  if(!blocking&&!(player.hurt>0)&&hit([player.x+4,player.y+8,16,26],[k.x,k.y,26,56])){
-   player.hurt=50;target=null;var sd=(player.x+12<k.x+13)?-1:1,nx2=sd<0?158:254;
-   player.x=blocked(nx2,player.y)?(sd<0?166:250):nx2;
-   toast("Whoa! Watch the cars");honk();
-  }
- }
- if(player.hurt>0)player.hurt-=dt;
+ for(var q=0;q<cars.length;q++){var k=cars[q];k.y+=k.v*dt;if(k.v>0&&k.y>H+10)k.y=-70;if(k.v<0&&k.y<-70)k.y=H+10}
+
  if(ring>0)ring-=dt;
 }
 var stageEl=document.getElementById("stage"),svgEl=stageEl.querySelector("svg");
@@ -283,7 +272,6 @@ function render(){
  var st=Math.floor(frame/8)%2;
  for(var e=0;e<ents.length;e++){
   var en=ents[e];
-  if(en.me&&player.hurt>0&&Math.floor(frame/4)%2)continue;
   if(en.dn||(en.me&&onFloor&&!en.w)){
    var pp=en.dn?en.ph:0,bt2=RM?0:(tm+pp),bo=RM?0:-Math.round(Math.abs(Math.sin(bt2*Math.PI))*3),up=RM?0:Math.floor(bt2*2)%2,lg=RM?0:(up?1:-1);
    drawSprite(cx,en.s,en.x,en.y+bo,lg);
@@ -422,13 +410,7 @@ function loadStage(c){
    var lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=600;
    var g=c.createGain();g.gain.value=0;
    s.connect(lp);lp.connect(g);
-   var dry=c.createGain();dry.gain.value=0.8;g.connect(dry);dry.connect(AUD.master);
-   var dl=c.createDelay(1);dl.delayTime.value=0.34;var fb=c.createGain();fb.gain.value=0.4;var fl=c.createBiquadFilter();fl.type="lowpass";fl.frequency.value=2600;
-   var ds=c.createGain();ds.gain.value=0.45;var dw=c.createGain();dw.gain.value=0.5;
-   g.connect(ds);ds.connect(dl);dl.connect(fl);fl.connect(fb);fb.connect(dl);fl.connect(dw);dw.connect(AUD.master);
-   var cv2=c.createConvolver(),n=Math.floor(c.sampleRate*2.4),ib=c.createBuffer(2,n,c.sampleRate);
-   for(var ch=0;ch<2;ch++){var d=ib.getChannelData(ch);for(var q=0;q<n;q++)d[q]=(Math.random()*2-1)*Math.pow(1-q/n,2.6)}
-   cv2.buffer=ib;var rv=c.createGain();rv.gain.value=0.55;g.connect(cv2);cv2.connect(rv);rv.connect(AUD.master);
+   g.connect(AUD.master);
    s.start();
    AUD.stageG=g;AUD.stageLp=lp;
   }).catch(function(){});
@@ -480,7 +462,7 @@ function audioTick(){
  function zr(x,y,w,h){var qx=Math.max(x,Math.min(px,x+w)),qy=Math.max(y,Math.min(py,y+h)),ex=(qx-px)*0.5,ey=qy-py;return Math.sqrt(ex*ex+ey*ey)}
  var sp=Math.max(0,1-zd(276,572)/90,1-zr(14,558,140,108)/70),vp=Math.max(0,1-zd(276,400)/80);
  if(roomId){sp=roomId==="presave"?1:0;vp=roomId==="vinyl"?1:0}
- if(AUD.stageG){var t2=c.currentTime;AUD.stageG.gain.setTargetAtTime(0.6*sp*sp,t2,0.25);AUD.stageLp.frequency.setTargetAtTime(500*Math.pow(36,sp),t2,0.25)}
+ if(AUD.stageG){var t2=c.currentTime;AUD.stageG.gain.setTargetAtTime(0.8*sp*sp,t2,0.25);AUD.stageLp.frequency.setTargetAtTime(500*Math.pow(36,sp),t2,0.25)}
  if(AUD.vinylG){var t3=c.currentTime;AUD.vinylG.gain.setTargetAtTime(1.3*vp*vp,t3,0.25);AUD.vinylLp.frequency.setTargetAtTime(500*Math.pow(36,vp),t3,0.25)}
  if(AUD.streetG)AUD.streetG.gain.setTargetAtTime(blocking?0.06:0.16,c.currentTime,0.3);
  if(AUD.songG){
