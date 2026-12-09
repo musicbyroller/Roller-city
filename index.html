@@ -439,7 +439,7 @@ function charSelect(){
  document.getElementById("go").focus();
 }
 
-var AUD={vinylG:null,vinylLp:null,stageG:null,stageLp:null,streetG:null,ctx:null,on:true,master:null,thump:0,hasSong:false,songG:null,songLp:null,white:null,brown:null,kick:null,next:0,cool:[0,0]};
+var AUD={beepG:null,vinylG:null,vinylLp:null,stageG:null,stageLp:null,streetG:null,ctx:null,on:true,master:null,thump:0,hasSong:false,songG:null,songLp:null,white:null,brown:null,kick:null,next:0,cool:[0,0]};
 try{AUD.on=localStorage.getItem("rc_snd")!=="off"}catch(e){}
 var sndBtn=document.getElementById("snd");
 function sndLabel(){sndBtn.textContent="Sound: "+(AUD.on?"on":"off");sndBtn.setAttribute("aria-pressed",String(AUD.on))}
@@ -457,7 +457,7 @@ function audioStart(){
   AUD.kick=c.createBiquadFilter();AUD.kick.type="lowpass";AUD.kick.frequency.value=200;AUD.kick.connect(AUD.master);
   AUD.next=c.currentTime+0.2;
   setInterval(sched,100);
-  loadSong(c);loadStage(c);loadVinyl(c);
+  loadSong(c);loadStage(c);loadVinyl(c);loadBeep(c);
   if(c.state==="suspended")c.resume();
  }catch(e){AUD.ctx=null}
 }
@@ -472,6 +472,18 @@ function loadStreet(c){
    var g=c.createGain();g.gain.value=0.28;s.connect(g);g.connect(AUD.master);s.start();AUD.streetG=g;
   }).catch(function(){if(AUD.ctx===c)synthHum(c)});
  }catch(e){synthHum(c)}
+}
+function loadBeep(c){
+ try{
+  fetch("beep.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+   return new Promise(function(ok,no){c.decodeAudioData(b,ok,no)});
+  }).then(function(buf){
+   if(AUD.ctx!==c)return;
+   var s=c.createBufferSource();s.buffer=buf;s.loop=true;
+   var g=c.createGain();g.gain.value=0;s.connect(g);g.connect(AUD.master);s.start();
+   AUD.beepG=g;
+  }).catch(function(){});
+ }catch(e){}
 }
 function loadVinyl(c){
  try{
@@ -550,6 +562,8 @@ function audioTick(){
  var sp=Math.max(0,1-zd(276,572)/90,1-zr(14,558,140,108)/70),vp=Math.max(0,1-zd(276,400)/80);
  if(roomId){sp=roomId==="presave"?1:0;vp=roomId==="vinyl"?1:0}
  if(AUD.stageG){var t2=c.currentTime;AUD.stageG.gain.setTargetAtTime(0.8*sp*sp,t2,0.25);AUD.stageLp.frequency.setTargetAtTime(500*Math.pow(36,sp),t2,0.25)}
+ var bp=Math.max(0,1-zd(156,274)/55)*(1-prox);if(roomId)bp=roomId==="shop"?0.8:0;
+ if(AUD.beepG)AUD.beepG.gain.setTargetAtTime(0.9*bp*bp,c.currentTime,0.15);
  if(AUD.vinylG){var t3=c.currentTime;AUD.vinylG.gain.setTargetAtTime(1.3*vp*vp,t3,0.25);AUD.vinylLp.frequency.setTargetAtTime(500*Math.pow(36,vp),t3,0.25)}
  if(AUD.streetG)AUD.streetG.gain.setTargetAtTime(blocking?0.06:0.16,c.currentTime,0.3);
  if(AUD.songG){

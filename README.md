@@ -9,6 +9,7 @@ Live: https://musicbyroller.github.io/Roller-city/
 - `outro.mp3` plays quietly in the street and louder near the club.
 - `presave.mp3` is a ~46s loop that plays near the Pre-Save Stage and Dance Floor.
 - `vinyl.mp3` is a ~30s loop that plays near the Vinyl Shop.
+- `beep.mp3` is a scanner beep that loops near the Shop door.
 - `street.mp3` is the city ambience.
 
 ## Updating links
