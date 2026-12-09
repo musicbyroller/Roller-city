@@ -84,10 +84,16 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 <rect x="14" y="538" width="140" height="2" fill="#c8102e"/>
 <rect x="152" y="440" width="8" height="24" fill="#ff3a3a"/>
 <rect x="284" y="20" width="144" height="174" fill="#0a0204"/><rect x="286" y="22" width="140" height="170" fill="#5a0c17"/>
-<rect x="296" y="34" width="120" height="30" fill="#0a0204" stroke="#ff3a3a" stroke-width="2"/><rect x="300" y="37" width="112" height="4" fill="url(#bulb)"/><rect x="300" y="57" width="112" height="4" fill="url(#bulb)"/>
-<text x="356" y="54" text-anchor="middle" style="font:700 13px monospace;letter-spacing:4px;fill:#ff5a5a">CINEMA</text>
-<circle cx="356" cy="116" r="28" fill="#0a0204"/><circle cx="356" cy="101" r="6" fill="#5a0c17"/><circle cx="370" cy="112" r="6" fill="#5a0c17"/><circle cx="365" cy="129" r="6" fill="#5a0c17"/><circle cx="347" cy="129" r="6" fill="#5a0c17"/><circle cx="342" cy="112" r="6" fill="#5a0c17"/><circle cx="356" cy="116" r="4" fill="#c8102e"/>
-<rect x="286" y="176" width="140" height="14" fill="url(#spr)"/>
+<rect x="294" y="28" width="124" height="26" fill="#0a0204" stroke="#ff3a3a" stroke-width="2"/>
+<text x="356" y="46" text-anchor="middle" style="font:700 13px monospace;letter-spacing:5px;fill:#ffd36b">CINEMA</text>
+<rect x="294" y="58" width="124" height="14" fill="#0a0204" stroke="#c8102e" stroke-width="2"/><text x="356" y="68" text-anchor="middle" style="font:700 8px monospace;letter-spacing:2px;fill:#ff5a5a">NOW SHOWING</text>
+<rect x="294" y="76" width="124" height="60" fill="#0a0204"/><rect x="298" y="80" width="116" height="46" fill="#14060a"/>
+<rect x="298" y="118" width="116" height="8" fill="#7a1520"/><rect x="346" y="102" width="6" height="10" fill="#c8102e"/><rect x="346" y="96" width="6" height="6" fill="#c98a5e"/>
+<circle cx="304" cy="131" r="4" fill="#4a0a14"/><circle cx="317" cy="131" r="4" fill="#4a0a14"/><circle cx="330" cy="131" r="4" fill="#4a0a14"/><circle cx="343" cy="131" r="4" fill="#4a0a14"/><circle cx="356" cy="131" r="4" fill="#4a0a14"/><circle cx="369" cy="131" r="4" fill="#4a0a14"/><circle cx="382" cy="131" r="4" fill="#4a0a14"/><circle cx="395" cy="131" r="4" fill="#4a0a14"/><circle cx="408" cy="131" r="4" fill="#4a0a14"/>
+<circle cx="316" cy="162" r="14" fill="#0a0204"/><circle cx="316" cy="162" r="10" fill="none" stroke="#3a0a12" stroke-width="2"/><circle cx="316" cy="162" r="3" fill="#c8102e"/>
+<rect x="342" y="152" width="28" height="16" fill="#0a0204"/><circle cx="356" cy="160" r="5" fill="#3a0a12"/><circle cx="356" cy="160" r="2" fill="#ffd36b"/>
+<rect x="380" y="140" width="36" height="6" fill="#c8102e"/><rect x="382" y="146" width="32" height="28" fill="#0a0204"/><rect x="385" y="149" width="26" height="22" fill="#3a0a12"/><rect x="384" y="174" width="28" height="6" fill="#c8102e"/>
+<rect x="286" y="184" width="140" height="8" fill="#0a0204"/><rect x="288" y="186" width="4" height="4" fill="#5a0c17"/><rect x="298" y="186" width="4" height="4" fill="#5a0c17"/><rect x="308" y="186" width="4" height="4" fill="#5a0c17"/><rect x="318" y="186" width="4" height="4" fill="#5a0c17"/><rect x="328" y="186" width="4" height="4" fill="#5a0c17"/><rect x="338" y="186" width="4" height="4" fill="#5a0c17"/><rect x="348" y="186" width="4" height="4" fill="#5a0c17"/><rect x="358" y="186" width="4" height="4" fill="#5a0c17"/><rect x="368" y="186" width="4" height="4" fill="#5a0c17"/><rect x="378" y="186" width="4" height="4" fill="#5a0c17"/><rect x="388" y="186" width="4" height="4" fill="#5a0c17"/><rect x="398" y="186" width="4" height="4" fill="#5a0c17"/><rect x="408" y="186" width="4" height="4" fill="#5a0c17"/><rect x="418" y="186" width="4" height="4" fill="#5a0c17"/>
 <rect x="280" y="100" width="8" height="24" fill="#ff3a3a"/>
 <rect x="284" y="214" width="144" height="114" fill="#0a0204"/><rect x="286" y="216" width="140" height="110" fill="#6b0f1a"/>
 <rect x="294" y="220" width="124" height="26" fill="#0a0204" stroke="#ff3a3a" stroke-width="2"/>
@@ -296,6 +302,23 @@ function render(){
   for(var hi=0;hi<7;hi++){var hx=36+15*hi,sw=Math.round(Math.sin(tm*1.1+hi*0.8)*2),hc=SC[hi];cx.fillStyle="#d9c7b0";cx.fillRect(hx+5,270,2,3);cx.fillStyle=hc;cx.fillRect(hx+sw,273,12,3);cx.fillRect(hx+1+sw,276,10,13);cx.fillRect(hx-2+sw,273,3,6);cx.fillRect(hx+11+sw,273,3,6);if(hi===(tb0%7)){cx.fillStyle="rgba(255,255,255,.3)";cx.fillRect(hx+sw,273,12,3);cx.fillRect(hx+1+sw,276,10,4)}}
   var tg=Math.sin(tm*1.8)*0.45,tgx=126+Math.sin(tg)*12,tgy=296+Math.cos(tg)*12;cx.fillStyle="#2a0509";cx.fillRect(118,294,20,26);cx.strokeStyle="#d9c7b0";cx.lineWidth=1;cx.beginPath();cx.moveTo(127,296);cx.lineTo(tgx,tgy);cx.stroke();cx.fillStyle="#d9c7b0";cx.fillRect(Math.round(tgx)-4,Math.round(tgy),8,10);cx.fillStyle="#c8102e";cx.fillRect(Math.round(tgx)-1,Math.round(tgy)+3,2,2);
   var gl=((tm*0.18)%1)*170-30;cx.save();cx.beginPath();cx.rect(25,267,118,68);cx.clip();cx.fillStyle="rgba(255,236,214,.13)";cx.beginPath();cx.moveTo(gl,267);cx.lineTo(gl+14,267);cx.lineTo(gl-10,335);cx.lineTo(gl-24,335);cx.closePath();cx.fill();cx.restore();
+  for(var cb2=0;cb2<13;cb2++){cx.fillStyle=((cb2+tb0)%3===0)?"#ffd36b":"rgba(255,211,107,.22)";cx.fillRect(298+cb2*9,30,4,2);cx.fillRect(298+cb2*9,50,4,2)}
+  cx.fillStyle="rgba(255,211,107,"+(0.08+0.07*Math.sin(tm*3))+")";cx.fillRect(296,30,120,22);
+  cx.fillStyle="rgba(255,58,58,"+((Math.floor(tm/2)%2)?0.45:0.1)+")";cx.fillRect(295,59,122,12);
+  cx.save();cx.beginPath();cx.rect(298,80,116,46);cx.clip();
+  cx.fillStyle="#14060a";cx.fillRect(298,80,116,46);
+  for(var sl=0;sl<8;sl++){var slx=298+(((sl*17-tm*70)%116)+116)%116;cx.fillStyle="rgba(255,90,90,.3)";cx.fillRect(Math.round(slx),84+(sl*7)%30,14,1)}
+  cx.fillStyle="#c8102e";cx.beginPath();cx.arc(392,96,10,0,6.2832);cx.fill();for(var dg=0;dg<5;dg++){var da=tm*0.8+dg*1.3;cx.fillStyle="#ffd9d0";cx.fillRect(Math.round(392+Math.cos(da)*6),Math.round(96+Math.sin(da)*6),2,2)}
+  cx.fillStyle="#7a1520";cx.fillRect(298,118,116,8);for(var gt=0;gt<16;gt++){var gx=298+(((gt*8-tm*50)%128)+128)%128-8;cx.fillStyle="#9a1c2a";cx.fillRect(Math.round(gx),118,4,4);cx.fillRect(Math.round(gx)+4,122,4,4)}
+  var kx=Math.round(340+Math.sin(tm*0.6)*34),ky=Math.round(Math.abs(Math.sin(tm*3))*2),sg=Math.floor(tm*2)%2;
+  cx.fillStyle="#c98a5e";cx.fillRect(kx+1,94-ky,5,5);cx.fillStyle="#0a0204";cx.fillRect(kx,92-ky,7,3);cx.fillStyle="#c8102e";cx.fillRect(kx,99-ky,7,7);cx.fillStyle="#0a0204";cx.fillRect(kx+(sg?0:2),106-ky,2,6);cx.fillRect(kx+(sg?5:3),106-ky,2,6);cx.fillStyle="#d9c7b0";cx.fillRect(kx+(sg?-1:1),111-ky,4,2);cx.fillRect(kx+(sg?5:3),111-ky,4,2);
+  cx.fillStyle="rgba(255,236,214,"+(0.05+0.05*Math.abs(Math.sin(tm*23)))+")";cx.fillRect(298,80,116,46);
+  cx.restore();
+  var rr=tm*2.2;cx.fillStyle="#0a0204";cx.beginPath();cx.arc(316,162,14,0,6.2832);cx.fill();for(var rs=0;rs<6;rs++){cx.fillStyle="#5a0c17";cx.beginPath();cx.arc(316+Math.cos(rr+rs*1.047)*8,162+Math.sin(rr+rs*1.047)*8,2.6,0,6.2832);cx.fill()}cx.strokeStyle="#c8102e";cx.lineWidth=1;cx.beginPath();cx.arc(316,162,13,0,6.2832);cx.stroke();cx.fillStyle="#c8102e";cx.beginPath();cx.arc(316,162,3,0,6.2832);cx.fill();
+  cx.fillStyle="rgba(255,211,107,"+(0.4+0.5*Math.abs(Math.sin(tm*17)))+")";cx.beginPath();cx.arc(356,160,2.4,0,6.2832);cx.fill();
+  cx.fillStyle="#3a0a12";cx.fillRect(385,149,26,22);
+  for(var pk=0;pk<9;pk++){var bh=Math.round(Math.abs(Math.sin(tm*3+pk*1.7))*(9+(pk%3)*4)),pxx=386+pk*3;cx.fillStyle=(pk%2)?"#d9c7b0":"#ffd36b";cx.fillRect(pxx,167-bh,3,3)}
+  cx.fillStyle="#0a0204";cx.fillRect(286,184,140,8);var so=Math.floor(tm*8)%10;for(var hs=-1;hs<15;hs++){cx.fillStyle="#5a0c17";cx.fillRect(288+hs*10+so,186,4,4)}
   for(var sp=0;sp<9;sp++){var sa=sp*0.7+tm*0.5,sr=30+(sp%3)*9,on=Math.sin(tm*3+sp*2)>0.3;if(on){cx.fillStyle="#fff2e0";var sx0=Math.round(76+Math.cos(sa)*sr),sy0=Math.round(86+Math.sin(sa)*sr*0.8);cx.fillRect(sx0,sy0,3,3);cx.fillRect(sx0-2,sy0+1,7,1)}}
   for(var lb=0;lb<10;lb++){cx.fillStyle=((lb+tb)%3===0)?"rgba("+cb[(lb+tb)%4]+",1)":"rgba(255,211,107,.2)";cx.fillRect(146,28+lb*12,6,6)}
   cx.fillStyle="rgba("+cb[tb%4]+","+(0.22*(1-tm%1))+")";cx.fillRect(78,150,70,16);
