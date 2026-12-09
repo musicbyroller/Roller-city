@@ -8,6 +8,7 @@ Live: https://musicbyroller.github.io/Roller-city/
 - `index.html` is the whole game (one file, no build step).
 - `outro.mp3` plays quietly in the street and louder near the club.
 - `presave.mp3` is a ~40s loop that plays near the Pre-Save Stage.
+- `vinyl.mp3` is a ~30s loop that plays near the Vinyl Shop.
 - `street.mp3` is the city ambience.
 
 ## Updating links
