@@ -266,6 +266,16 @@ function drawPerf(c,x,y,who,tm){
   c.fillStyle="#0a0204";c.fillRect(x-5,y+32,2,6);c.fillRect(x+27,y+32,2,6);
  }
 }
+function drawFilmer(c,x,y,tm){
+ var i,R,sk="#b87a52",hr="#2a1208",hr2="#4a2312",rec=Math.floor(tm*1.5)%2,tilt=Math.round(Math.sin(tm*1.2));
+ c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+35,18,3);
+ R=[[5,29,8,3,"#d9c7b0"],[12,29,8,3,"#d9c7b0"],[3,26,9,3,"#8f0b1f"],[12,26,9,3,"#8f0b1f"],[5,21,6,6,"#c8102e"],[13,21,6,6,"#c8102e"],[3,13,18,9,"#d9c7b0"],[7,13,10,2,"#c8102e"],[6,5,12,9,sk],[2,-3,20,8,hr],[0,1,24,9,hr],[1,8,4,9,hr],[19,8,4,9,hr],[3,-1,4,3,hr2],[11,-2,5,3,hr2],[17,0,4,3,hr2],[2,5,3,3,hr2],[19,6,3,3,hr2],[9,8,2,2,"#0a0204"],[14,8,2,2,"#0a0204"],[10,12,4,1,"#c8102e"],[1,13,3,8,"#d9c7b0"],[1,21,3,3,sk]];
+ for(i=0;i<R.length;i++){c.fillStyle=R[i][4];c.fillRect(x+R[i][0],y+R[i][1],R[i][2],R[i][3])}
+ c.fillStyle="#d9c7b0";c.fillRect(x+20,y+13,3,3);c.fillRect(x+21,y+3,3,11);c.fillStyle=sk;c.fillRect(x+21,y+1,3,3);
+ c.fillStyle="#0a0204";c.fillRect(x+19+tilt,y-9,7,10);c.fillStyle="#3a0a12";c.fillRect(x+21+tilt,y-7,3,3);
+ c.fillStyle=rec?"#ff3a3a":"#5a0c17";c.fillRect(x+24+tilt,y-8,2,2);
+ if(rec){c.fillStyle="#ff3a3a";c.font="bold 7px monospace";c.textAlign="center";c.fillText("REC",x+12,y-12)}
+}
 function drawBouncer(c,x,y){
  c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+33,24,3);
  var R=[[6,0,14,4,"#0a0204"],[6,4,14,8,"#c98a5e"],[7,7,12,3,"#0a0204"],[0,12,26,14,"#0a0204"],[11,12,4,12,"#d9c7b0"],[12,14,2,9,"#c8102e"],[0,12,4,10,"#14060a"],[22,12,4,10,"#14060a"],[7,26,5,7,"#0a0204"],[14,26,5,7,"#0a0204"],[5,33,8,3,"#d9c7b0"],[13,33,8,3,"#d9c7b0"],[20,6,2,6,"#ff3a3a"]];
@@ -377,6 +387,7 @@ function render(){
  ents.push({y:player.y,x:player.x,s:player.s,w:player.walk,me:true});
  ents.push({y:104,x:160,b:true});
  for(var di=0;di<DANCERS.length;di++)ents.push({y:DANCERS[di].y,x:DANCERS[di].x,s:DANCERS[di].s,ph:DANCERS[di].ph,dn:true});
+ ents.push({y:622,x:84+(RM?0:Math.round(Math.sin(tm*0.35)*14)),film:true});
  var onFloor=hit(foot(player.x,player.y),[14,558,140,108]);
  ents.sort(function(a,b){return a.y-b.y});
  var st=Math.floor(frame/8)%2;
@@ -389,6 +400,7 @@ function render(){
    continue;
   }
   if(en.b){drawBouncer(cx,en.x,en.y);continue}
+  if(en.film){drawFilmer(cx,en.x,en.y,RM?0:tm);continue}
   drawSprite(cx,en.s,en.x,en.y+(en.me&&en.w&&st?-1:0),en.w?(st?1:-1):0);
  }
  var bdx=173-(player.x+12),bdy=122-(player.y+30);
