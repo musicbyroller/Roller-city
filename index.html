@@ -137,7 +137,7 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 </svg>
 <canvas id="game" width="440" height="340" aria-label="Roller City street. Tap or use arrow keys to skate. Doors lead to the club, shop, studio, cinema, vinyl shop, pre-save stage and ticket booth."></canvas>
 </div>
-<p class="help">Tap or drag to skate. Keyboard: arrows or WASD. Skate up the street and walk into a door.</p>
+<p class="help">Tap or drag to skate, or tap a building to go straight there. Keyboard: arrows or WASD.</p>
 </main>
 
 <style>
@@ -217,10 +217,10 @@ function update(dt){
   var dx=0,dy=0;
   if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
   var sp=2*dt;
-  if(dx||dy){target=null;var l=Math.sqrt(dx*dx+dy*dy);dx=dx/l*sp;dy=dy/l*sp}
-  else if(target){var tx=target.x-12,ty=target.y-30,vx=tx-player.x,vy=ty-player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd<3){target=null;dx=0;dy=0}else{dx=vx/dd*sp;dy=vy/dd*sp}}
+  if(dx||dy){target=null;path=[];var l=Math.sqrt(dx*dx+dy*dy);dx=dx/l*sp;dy=dy/l*sp}
+  else if(target){var tx=target.x-12,ty=target.y-30,vx=tx-player.x,vy=ty-player.y,dd=Math.sqrt(vx*vx+vy*vy);if(dd<3){target=path.length?path.shift():null;dx=0;dy=0}else{dx=vx/dd*sp;dy=vy/dd*sp}}
   player.walk=false;
-  if(dx||dy){player.walk=step(player,dx,dy);if(!player.walk&&target)target=null;moved=moved||player.walk}
+  if(dx||dy){player.walk=step(player,dx,dy);if(!player.walk&&target){target=null;path=[]}moved=moved||player.walk}
   var inT=false;
   for(var i=0;i<TRIG.length;i++){if(hit(foot(player.x,player.y),TRIG[i].r)){inT=true;if(!cool){openRoom(TRIG[i].id);break}}}
   if(!inT)cool=false;
@@ -348,6 +348,7 @@ function render(){
   for(var bk=0;bk<10;bk++){cx.fillStyle=((bk+bt)%2)?"rgba(255,211,107,.95)":"rgba(255,211,107,.18)";cx.fillRect(298+bk*12,572,8,8)}
  }
  var b=Math.floor(frame/20)%2*2;
+ if(hiN>0&&hiB){hiN--;cx.strokeStyle=(Math.floor(hiN/5)%2)?"#ffd36b":"#ff3a3a";cx.lineWidth=2;cx.strokeRect(hiB.r[0]+1,hiB.r[1]+1,hiB.r[2]-2,hiB.r[3]-2)}
  for(var i=0;i<TRIG.length;i++)arrow(cx,TRIG[i].ax+(TRIG[i].d>0?b:-b),TRIG[i].ay,TRIG[i].d);
  for(var c=0;c<cars.length;c++)drawCar(cx,cars[c]);
  var ents=NPCS.map(function(n){return{y:n.y,x:n.x,s:n.s,w:true}});
@@ -380,9 +381,18 @@ var last=0;
 function loop(t){var dt=Math.min(3,(t-last)/16.67||1);last=t;update(dt);render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function pt(e){var r=cv.getBoundingClientRect();return{x:camX+(e.clientX-r.left)*VW/r.width,y:camY+(e.clientY-r.top)*VH/r.height}}
-var drag=false;
-cv.addEventListener("pointerdown",function(e){if(blocking)return;drag=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}target=pt(e);ring=24;e.preventDefault()});
-cv.addEventListener("pointermove",function(e){if(drag&&!blocking){target=pt(e);ring=24}});
+var drag=false,path=[],hiB=null,hiN=0,dX=0,dY=0;
+var BUILD=[{id:"club",r:[12,20,144,174]},{id:"shop",r:[12,214,144,134]},{id:"studio",r:[12,368,144,174]},{id:"cinema",r:[284,20,144,174]},{id:"tickets",r:[284,214,144,114]},{id:"vinyl",r:[284,352,144,100]},{id:"presave",r:[284,462,144,218]}];
+function buildAt(p){for(var i=0;i<BUILD.length;i++){var r=BUILD[i].r;if(p.x>=r[0]&&p.x<=r[0]+r[2]&&p.y>=r[1]&&p.y<=r[1]+r[3])return BUILD[i]}return null}
+function startRoute(b){
+ var d=null;for(var i=0;i<TRIG.length;i++)if(TRIG[i].id===b.id)d=TRIG[i];if(!d)return false;
+ var fx=player.x+12,fy=player.y+30,dy2=d.r[1]+12,pts=[];
+ if(fx<176||fx>264)pts.push({x:220,y:fy});
+ pts.push({x:220,y:dy2});pts.push({x:d.r[0]+8,y:dy2});
+ path=pts;target=path.shift();hiB=b;hiN=40;ring=0;return true;
+}
+cv.addEventListener("pointerdown",function(e){if(blocking)return;drag=true;dX=e.clientX;dY=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(x){}var p=pt(e),b=buildAt(p);if(b&&startRoute(b)){e.preventDefault();return}path=[];target=p;ring=24;e.preventDefault()});
+cv.addEventListener("pointermove",function(e){if(drag&&!blocking){if(path.length||hiN>0){if(Math.abs(e.clientX-dX)+Math.abs(e.clientY-dY)<12)return;path=[];hiN=0}target=pt(e);ring=24}});
 cv.addEventListener("pointerup",function(){drag=false});
 cv.addEventListener("pointercancel",function(){drag=false});
 window.addEventListener("keydown",function(e){
@@ -412,7 +422,7 @@ var ROOMS={
  links:function(){return'<h2 id="ovt">ALL LINKS</h2><div class="list">'+link("Spotify",CONFIG.links.spotify,"Prototype: Spotify link goes here.","hot")+link("Shop",CONFIG.links.shop,"Prototype: shop link goes here.")+link("Pre-save",CONFIG.links.presave,"Pre-save link coming soon.")+link("Vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.")+link("Instagram",CONFIG.links.instagram,"")+'</div>'}
 };
 function openRoom(id){
- roomId=id;blocking=true;keys={};target=null;drag=false;cool=true;lastFocus=document.activeElement;
+ roomId=id;blocking=true;keys={};target=null;path=[];hiN=0;drag=false;cool=true;lastFocus=document.activeElement;
  box.innerHTML=ROOMS[id]()+'<div class="row"><button class="btn" type="button" id="back">'+(id==="links"?"Back to the street":"Back to the street")+'</button></div>';
  ov.classList.add("on");
  box.querySelector("#back").addEventListener("click",closeRoom);
