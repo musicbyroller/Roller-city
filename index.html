@@ -205,10 +205,21 @@ function camera(){
  svgEl.setAttribute("viewBox",camX+" "+camY+" "+VW+" "+VH);
 }
 layout();window.addEventListener("resize",layout);
+var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
 function render(){
  camera();
  cx.setTransform(1,0,0,1,-camX,-camY);
  cx.clearRect(camX,camY,VW,VH);
+ if(!RM){
+  var tm=performance.now()/508,ph=tm%1,bt=Math.floor(tm)%4,LC=["255,58,58","255,211,107","255,236,214"];
+  for(var li=0;li<3;li++){
+   var lx=[306,356,406][li],lc=LC[(bt+li)%3],sw=Math.sin(tm*0.8+li*2)*14;
+   cx.fillStyle="rgba("+lc+","+(0.06+0.22*(1-ph))+")";
+   cx.beginPath();cx.moveTo(lx,478);cx.lineTo(lx-24+sw,566);cx.lineTo(lx+24+sw,566);cx.closePath();cx.fill();
+  }
+  cx.fillStyle="rgba("+LC[(bt+1)%3]+","+(0.55*(1-ph))+")";cx.fillRect(336,496,40,56);
+  for(var bk=0;bk<10;bk++){cx.fillStyle=((bk+bt)%2)?"rgba(255,211,107,.95)":"rgba(255,211,107,.18)";cx.fillRect(298+bk*12,572,8,8)}
+ }
  var b=Math.floor(frame/20)%2*2;
  for(var i=0;i<TRIG.length;i++)arrow(cx,TRIG[i].ax+(TRIG[i].d>0?b:-b),TRIG[i].ay,TRIG[i].d);
  for(var c=0;c<cars.length;c++)drawCar(cx,cars[c]);
