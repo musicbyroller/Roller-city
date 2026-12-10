@@ -1668,7 +1668,7 @@ function iSay(list,Q){
 }
 var svgArcEl=document.getElementById("arcSvg"),svgPubEl=document.getElementById("pubSvg");
 /* ---------- RETRO GAME SHOP ---------- */
-var GM_SOLIDS=[[0,0,440,72],[48,80,80,88],[180,80,80,88],[312,80,80,88],[0,196,44,150],[304,372,136,60],[48,232,80,92],[180,232,80,92],[312,232,80,92]];
+var GM_SOLIDS=[[0,0,440,72],[48,80,80,88],[180,80,80,88],[312,80,80,88],[304,372,136,60],[48,232,80,92],[180,232,80,92],[312,232,80,92]];
 var GM_TRIG=[{id:"out",r:[44,414,52,26],ex:[70,396]}];
 var GM_ROOM={g1:"arc1",g2:"arc2",g3:"arc3",g4:"arc4",g5:"arc5",g6:"arc6"};
 var GM_TIP={g1:"SKATE DODGE · PLAY!",g2:"PENALTIES · PLAY!",g3:"GRAND PRIX · PLAY!",g4:"ROLLER DANCE · PLAY!",g5:"GAME 5 · COMING SOON",g6:"GAME 6 · COMING SOON"};
@@ -1724,9 +1724,6 @@ function gmBuild(){
   CC(x+22,155,4,"#0a0408");CC(x+22,153,2.4,"#c8c8c8");
   CC(x+46,156,3,"#ff3a3a");CC(x+56,156,3,"#ffd36b");CC(x+66,156,3,"#6fd3ff");
   RR(x+30,164,20,8,"#0a0408");RR(x+36,166,8,3,"#ffd36b")}G.restore()}
- /* left shelving */
- RR(0,196,44,150,"#2a140c");RR(0,196,44,3,"#4a2418");
- for(j=0;j<5;j++){var sy2=198+j*30;RR(2,sy2+22,40,4,"#4a2418");for(i=0;i<4;i++){RR(5+i*9,sy2+2+((i+j)%3),7,20-((i+j)%3),cc2[(i+j*2)%6]);RR(6+i*9,sy2+5+((i+j)%3),5,4,"#14060a")}}
  G.save();G.translate(0,110);
  /* counter */
  RR(304,262,136,10,"#6b3826");RR(304,272,136,50,"#4a2418");RR(304,262,136,2,"#8a5a3c");RR(304,318,136,4,"#2a140c");
