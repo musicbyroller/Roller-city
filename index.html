@@ -1671,7 +1671,7 @@ var svgArcEl=document.getElementById("arcSvg"),svgPubEl=document.getElementById(
 var GM_SOLIDS=[[0,0,440,72],[48,80,80,88],[180,80,80,88],[312,80,80,88],[0,196,44,150],[304,262,136,60],[172,262,96,78]];
 var GM_TRIG=[{id:"out",r:[44,414,52,26],ex:[70,396]}];
 var GM_ROOM={g1:"arc1",g2:"arc2",g3:"arc3"};
-var GM_TIP={g1:"SKATE DODGE · PLAY!",g2:"GAME 2 · COMING SOON",g3:"GAME 3 · COMING SOON"};
+var GM_TIP={g1:"SKATE DODGE · PLAY!",g2:"PENALTIES · PLAY!",g3:"GAME 3 · COMING SOON"};
 var GMBUILD=[{id:"g1",r:[44,76,88,100],sx:88,sy:196},{id:"g2",r:[176,76,88,100],sx:220,sy:196},{id:"g3",r:[308,76,88,100],sx:352,sy:196},{id:"out",r:[34,404,72,36]}];
 var GM_CAB=[["#c8102e","#8f0b1f","#ffd36b"],["#ff8c3c","#b8561a","#ffd36b"],["#ff5aa0","#b83a74","#ffd36b"]];
 var INV1=["00100000100","00010001000","00111111100","01101110110","11111111111","10111111101","10100000101","00011011000"];
@@ -1700,7 +1700,7 @@ function gmBuild(){
  for(i=0;i<3;i++){x=CX[i];var k=GM_CAB[i];
   RR(x-4,172,88,6,"rgba(0,0,0,.45)");
   RR(x,80,80,92,k[1]);RR(x+2,80,76,92,k[0]);RR(x,80,4,92,k[1]);RR(x+76,80,4,92,k[1]);
-  RR(x+6,82,68,14,"#0a0408");if(i===0)TX("SKATE DODGE",x+40,93,8,k[2],null,1);else TX("GAME "+(i+1),x+40,93,10,k[2],null,1);
+  RR(x+6,82,68,14,"#0a0408");if(i===0)TX("SKATE DODGE",x+40,93,8,k[2],null,1);else if(i===1)TX("PENALTIES",x+40,93,8,k[2],null,1);else TX("GAME "+(i+1),x+40,93,10,k[2],null,1);
   RR(x+8,98,64,44,"#0a0408");RR(x+11,101,58,38,"#050205");
   RR(x+4,146,72,16,k[1]);RR(x+8,148,64,2,k[0]);
   CC(x+22,155,4,"#0a0408");CC(x+22,153,2.4,"#c8c8c8");
@@ -1742,7 +1742,7 @@ function renderArcade(){
   PX(f,ix,108,3,["#6aff9b","#ff9be4","#6fd3ff"][i]);
   PX(f,ix+(i%2?-8:10),108,1,"#ffd36b");
   RR(x+14,132,52,1,"#2a4a8a");
-  if(fxo?Math.floor(tm*1.5)%2===0:true)TX(i===0?"PLAY ME!":"COMING SOON",x+40,128,7,"#ffd36b");
+  if(fxo?Math.floor(tm*1.5)%2===0:true)TX(i<2?"PLAY ME!":"COMING SOON",x+40,128,7,"#ffd36b");
   cx.restore();
   var gl=cx.createRadialGradient(x+40,120,6,x+40,120,70);gl.addColorStop(0,"rgba(255,120,200,"+(fxo?0.10+0.04*Math.sin(tm*5+i):0.1)+")");gl.addColorStop(1,"rgba(255,120,200,0)");cx.fillStyle=gl;cx.fillRect(x-30,60,140,200)}
  /* tv demo */
@@ -1998,8 +1998,112 @@ ROOMS.arc1.after=function(){
  cv2.addEventListener("click",function(){if(over)start()});
  last=performance.now();raf=requestAnimationFrame(frame3);
 };
+/* ---------- GAME 2: PENALTY SHOOTOUT ---------- */
+ROOMS.arc2=function(){
+ var w=0;try{w=+localStorage.getItem("rc_pens")||0}catch(e){}
+ return'<h2 id="ovt">PENALTY SHOOTOUT</h2><span class="tag" id="pnbest">WINS: '+w+'</span><canvas id="pnc" width="220" height="300" style="width:100%;max-width:280px;display:block;margin:10px auto;border:3px solid #8f0b1f;background:#0d3b1c;cursor:pointer;touch-action:manipulation;image-rendering:pixelated" aria-label="Penalty shootout game"></canvas><p id="pnp" style="text-align:center;margin:0 0 8px">Pick your team. Best of 5 each: you take a penalty, then you keep goal against theirs.</p><div id="pnr"></div><div class="list" id="pnl"><button class="btn hot" type="button" id="pnt0"><span>Roller Reds</span><span>red + white</span></button><button class="btn" type="button" id="pnt1"><span>Rink Claret</span><span>claret + blue</span></button></div>';
+};
+ROOMS.arc2.after=function(){
+ var cv2=document.getElementById("pnc"),c=cv2.getContext("2d"),msg=document.getElementById("pnp"),rew=document.getElementById("pnr"),lst=document.getElementById("pnl"),wEl=document.getElementById("pnbest");
+ c.imageSmoothingEnabled=false;
+ var TEAMS=[{n:"ROLLER REDS",b:"#d8132b",s:"#ffffff",sh:"#ffffff",so:"#d8132b"},{n:"RINK CLARET",b:"#7b1e3a",s:"#8fc9ee",sh:"#f3f3f3",so:"#8fc9ee"}];
+ var alive=true,raf=0,last=0,me=0,op=1,st="idle",turn="you",ys=0,cs=0,kY=0,kC=0,hist={y:[],c:[]},sweep=0,aimX=110,aimY=100,sp=1,ball=null,keeper={x:110,tx:110},t=0,col=1,pick=-1,res="",resT=0,tgt={x:110,y:100,out:false},keysP={};
+ track("pens/open");
+ function kitFig(x,y,T,sc,back){c.fillStyle="rgba(0,0,0,.35)";c.fillRect(x-7*sc,y+22*sc,14*sc,3);
+  c.fillStyle=T.so;c.fillRect(x-5*sc,y+16*sc,4*sc,7*sc);c.fillRect(x+1*sc,y+16*sc,4*sc,7*sc);
+  c.fillStyle=T.sh;c.fillRect(x-6*sc,y+11*sc,12*sc,6*sc);
+  c.fillStyle=T.b;c.fillRect(x-6*sc,y+2*sc,12*sc,10*sc);
+  c.fillStyle=T.s;c.fillRect(x-9*sc,y+2*sc,3*sc,8*sc);c.fillRect(x+6*sc,y+2*sc,3*sc,8*sc);
+  c.fillStyle="#d49a72";c.fillRect(x-4*sc,y-5*sc,8*sc,7*sc);c.fillStyle="#2a1a12";c.fillRect(x-4*sc,y-6*sc,8*sc,back?7*sc:3*sc)}
+ function keeperFig(x,y,dive){c.fillStyle="#ffd24a";c.fillRect(x-6,y,12,12);c.fillStyle="#1d1d1d";c.fillRect(x-5,y+12,10,7);
+  c.fillStyle="#ffd24a";var d=dive?Math.sign(keeper.tx-x||0)*10:0;c.fillRect(x-14+d,y-6,5,10);c.fillRect(x+9+d,y-6,5,10);c.fillStyle="#fff";c.fillRect(x-15+d,y-8,7,5);c.fillRect(x+8+d,y-8,7,5);
+  c.fillStyle="#d49a72";c.fillRect(x-4,y-7,8,7)}
+ function setMsg(m){msg.textContent=m}
+ function begin(i){me=i;op=1-i;ys=cs=kY=kC=0;hist={y:[],c:[]};turn="you";rew.innerHTML="";lst.style.display="none";track("pens/start");track("pens/team/"+i);nextKick()}
+ function nextKick(){
+  ball=null;pick=-1;keeper.x=keeper.tx=110;
+  if(turn==="you"){st="aimx";sweep=0;sp=1.1+kY*0.12;setMsg("Your penalty "+(kY+1)+". Tap to set direction, tap again for height.")}
+  else{st="runup";t=0;setMsg("Their penalty "+(kC+1)+". Tap left, middle or right to dive (or use arrows)!")}
+ }
+ function colOf(x){return Math.max(0,Math.min(2,Math.floor((x-40)/46.67)))}
+ function launch(){
+  var shotX=tgt.x,shotY=tgt.y,out=shotX<40||shotX>180||shotY<70||shotY>140;
+  if(turn==="you"){keeper.tx=[63,110,157][Math.floor(Math.random()*3)];res=out?"miss":(colOf(shotX)===colOf(keeper.tx)&&Math.random()<0.8?"save":"goal")}
+  else{keeper.tx=[63,110,157][pick<0?1:pick];res=out?"miss":(pick>=0&&colOf(shotX)===pick?"save":"goal")}
+  ball={t:0,sx:110,sy:262,x:110,y:262};st="shot";
+ }
+ function finishKick(){
+  var ok=res==="goal";
+  if(turn==="you"){kY++;if(ok)ys++;hist.y.push(ok)}else{kC++;if(ok)cs++;hist.c.push(ok)}
+  st="result";resT=0;
+  setMsg(res==="goal"?"GOAL!":res==="save"?(turn==="you"?"Saved by the keeper!":"YOU SAVED IT!"):"Missed! "+(turn==="you"?"Off target.":"They missed!"));
+ }
+ function after(){
+  var remY=Math.max(0,5-kY),remC=Math.max(0,5-kC);
+  var done=(kY<=5&&kC<=5&&(ys>cs+remC||cs>ys+remY))||(kY===kC&&kY>=5&&ys!==cs)||(kY>=5&&kC>=5&&kY===kC&&ys!==cs);
+  if(kY===kC&&kY>=5&&ys===cs){/* sudden death continues */}
+  if(done){end();return}
+  turn=turn==="you"?"cpu":"you";nextKick();
+ }
+ function end(){
+  st="over";var win=ys>cs;track(win?"pens/win":"pens/lose");
+  lst.style.display="";lst.innerHTML='<button class="btn hot" type="button" id="pnagain"><span>Play again</span><span>go</span></button>';
+  document.getElementById("pnagain").addEventListener("click",function(){lst.innerHTML="";pickTeam()});
+  setMsg(win?"YOU WIN "+ys+"-"+cs+"!":"You lost "+ys+"-"+cs+". Go again?");
+  if(win){var w=0;try{w=(+localStorage.getItem("rc_pens")||0)+1;localStorage.setItem("rc_pens",String(w))}catch(e){}wEl.textContent="WINS: "+w;
+   rew.innerHTML='<p style="text-align:center;margin:0 0 8px">Champions! Here is your reward:</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"Guest list link coming soon.","hot")+'</div>';
+   var a=rew.querySelector("a");if(a)a.addEventListener("click",function(){track("click/pens/guestlist")});var b2=rew.querySelector("[data-soon]");if(b2)b2.addEventListener("click",function(){toast(b2.getAttribute("data-soon"))})}
+ }
+ function pickTeam(){st="idle";lst.innerHTML='<button class="btn hot" type="button" id="pnt0"><span>Roller Reds</span><span>red + white</span></button><button class="btn" type="button" id="pnt1"><span>Rink Claret</span><span>claret + blue</span></button>';lst.style.display="";bind();setMsg("Pick your team.")}
+ function bind(){var a=document.getElementById("pnt0"),b=document.getElementById("pnt1");if(a)a.addEventListener("click",function(){begin(0)});if(b)b.addEventListener("click",function(){begin(1)})}
+ bind();
+ function tap(px){
+  if(st==="aimx"){aimX=sweepX();st="aimy";sweep=0}
+  else if(st==="aimy"){aimY=sweepY();tgt={x:aimX,y:aimY};launch()}
+  else if(st==="runup"&&px!=null){pick=Math.max(0,Math.min(2,Math.floor(px/(220/3))))}
+ }
+ function sweepX(){return 110+Math.sin(sweep)*88}
+ function sweepY(){return 105+Math.sin(sweep)*52}
+ cv2.addEventListener("pointerdown",function(e){var r=cv2.getBoundingClientRect();tap((e.clientX-r.left)*220/r.width)});
+ function kd(e){var k=e.key;if(k==="ArrowLeft"||k==="ArrowRight"||k===" "||k==="Enter"&&document.activeElement===document.body){e.preventDefault();e.stopPropagation();
+  if(k==="ArrowLeft")pick=st==="runup"?Math.max(0,(pick<0?1:pick)-1):pick;else if(k==="ArrowRight")pick=st==="runup"?Math.min(2,(pick<0?1:pick)+1):pick;else tap(null)}}
+ window.addEventListener("keydown",kd,true);
+ function frame(now){
+  if(!alive)return;var dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(st==="aimx"||st==="aimy")sweep+=dt*sp*4.2;
+  if(st==="runup"){t+=dt;if(t>1.5){var out=Math.random()<0.15,cx=40+Math.random()*140;tgt={x:out?(Math.random()<.5?24:196):cx,y:out?60+Math.random()*80:78+Math.random()*52};launch()}}
+  if(st==="shot"&&ball){ball.t+=dt;var k=Math.min(1,ball.t/0.5);ball.x=ball.sx+(tgt.x-ball.sx)*k;ball.y=ball.sy+(tgt.y-ball.sy)*k-Math.sin(k*Math.PI)*18;keeper.x+=(keeper.tx-keeper.x)*Math.min(1,dt*9);if(k>=1&&ball.t>0.75)finishKick()}
+  if(st==="result"){resT+=dt;keeper.x+=(keeper.tx-keeper.x)*Math.min(1,dt*9);if(resT>1.3)after()}
+  draw();raf=requestAnimationFrame(frame);
+ }
+ function dots(x,arr,rem){for(var i=0;i<Math.max(5,arr.length);i++){c.fillStyle=i<arr.length?(arr[i]?"#5be37a":"#ff5a5a"):"#3a4a3f";c.fillRect(x+i*9,22,6,6)}}
+ function draw(){
+  c.fillStyle="#0d3b1c";c.fillRect(0,0,220,300);
+  for(var i=0;i<8;i++){c.fillStyle=i%2?"#0f4521":"#0d3b1c";c.fillRect(0,150+i*19,220,19)}
+  c.fillStyle="#0a2d15";c.fillRect(0,0,220,66);
+  c.strokeStyle="#e9f0e9";c.lineWidth=2;c.strokeRect(40,70,140,70);
+  c.fillStyle="rgba(255,255,255,.18)";for(var gx=44;gx<180;gx+=8)c.fillRect(gx,70,1,70);for(var gy=74;gy<140;gy+=8)c.fillRect(40,gy,140,1);
+  c.fillStyle="#e9f0e9";c.fillRect(110-2,262-1,0,0);c.fillRect(106,248,8,2);
+  c.strokeStyle="rgba(233,240,233,.6)";c.strokeRect(70,140,80,20);
+  keeperFig(Math.round(keeper.x),118,st==="shot"||st==="result");
+  if(st!=="idle"&&st!=="over"){var T=TEAMS[turn==="you"?me:op];kitFig(110,246,T,1.4,true)}
+  if(ball){c.fillStyle="#fff";var r=Math.max(2,6-ball.t*5);c.beginPath();c.arc(ball.x,ball.y,r,0,6.2832);c.fill();c.fillStyle="#111";c.fillRect(ball.x-1,ball.y-1,2,2)}
+  else if(st!=="idle"&&st!=="over"){c.fillStyle="#fff";c.beginPath();c.arc(110,262,6,0,6.2832);c.fill();c.fillStyle="#111";c.fillRect(109,261,2,2)}
+  if(st==="aimx"){c.strokeStyle="#ffd36b";c.beginPath();c.moveTo(sweepX(),66);c.lineTo(sweepX(),146);c.stroke()}
+  if(st==="aimy"){c.strokeStyle="#ffd36b";c.beginPath();c.moveTo(aimX,66);c.lineTo(aimX,146);c.stroke();c.beginPath();c.moveTo(24,sweepY());c.lineTo(196,sweepY());c.stroke()}
+  if(st==="runup"){for(var j=0;j<3;j++){c.fillStyle=pick===j?"rgba(255,211,107,.35)":"rgba(255,255,255,.08)";c.fillRect(40+j*46.67,70,46.67,70)}}
+  c.fillStyle="rgba(10,2,4,.78)";c.fillRect(0,0,220,32);c.font="bold 9px monospace";c.textAlign="left";c.fillStyle="#ffd36b";
+  c.fillText(st==="idle"?"PENALTIES":TEAMS[me].n+" "+ys,4,12);c.textAlign="right";c.fillText(st==="idle"?"":cs+" "+TEAMS[op].n,216,12);
+  if(st!=="idle"){dots(4,hist.y);c.textAlign="right";for(var q=0;q<Math.max(5,hist.c.length);q++){c.fillStyle=q<hist.c.length?(hist.c[q]?"#5be37a":"#ff5a5a"):"#3a4a3f";c.fillRect(216-(Math.max(5,hist.c.length)-q)*9,22,6,6)}}
+  if(st==="result"||st==="over"){c.textAlign="center";c.font="bold 22px monospace";c.fillStyle=res==="goal"?"#5be37a":"#ff7a7a";if(st==="result")c.fillText(res==="goal"?"GOAL!":res==="save"?"SAVED!":"MISS!",110,200)}
+  if(st==="idle"){c.fillStyle="rgba(10,2,4,.6)";c.fillRect(0,180,220,60);c.textAlign="center";c.font="bold 12px monospace";c.fillStyle="#ffd36b";c.fillText("CHOOSE YOUR TEAM",110,214)}
+ }
+ var obs=new MutationObserver(function(){if(!ov.classList.contains("on")||!document.getElementById("pnc")){alive=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",kd,true);obs.disconnect()}});
+ obs.observe(ov,{attributes:true,childList:true,subtree:true});
+ last=performance.now();raf=requestAnimationFrame(frame);
+};
 ROOMS.jubel=function(){return'<h2 id="ovt">JUBEL ON TAP</h2><span class="tag">AT THE BAR</span><p>Pull up a stool. The taps are pouring Jubel tonight.</p><div class="list">'+link("Find out more about Jubel",CONFIG.links.jubel||"","Jubel link coming soon.","hot")+'</div>'};
-for(var ai=2;ai<=3;ai++)(function(n){ROOMS["arc"+n]=function(){return'<h2 id="ovt">ARCADE CABINET '+n+'</h2><span class="tag">COMING SOON</span><p>This cabinet is still warming up. A Roller mini game is on its way. Join the guest list and you will hear first when it lands.</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"Guest list link coming soon.","hot")+'</div>'}})(ai);
+for(var ai=3;ai<=3;ai++)(function(n){ROOMS["arc"+n]=function(){return'<h2 id="ovt">ARCADE CABINET '+n+'</h2><span class="tag">COMING SOON</span><p>This cabinet is still warming up. A Roller mini game is on its way. Join the guest list and you will hear first when it lands.</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"Guest list link coming soon.","hot")+'</div>'}})(ai);
 
 function openRoom(id){
  track("room/"+id);roomId=id;blocking=true;keys={};target=null;path=[];hiN=0;drag=false;cool=true;lastFocus=document.activeElement;
