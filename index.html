@@ -1708,6 +1708,16 @@ function gmBuild(){
    RR(x-6,156,92,22,"#241848");RR(x-6,156,92,3,"#6fd3ff");RR(x-6,175,92,3,"#0a0618");
    for(j=0;j<4;j++){RR(x-2+j*21,160,19,14,"#120a2a");ARW(G,x+7.5+j*21,167,11,j,DN_COL[j],"#0a0204")}
    RR(x-9,128,3,50,"#c8c8c8");RR(x+86,128,3,50,"#c8c8c8");RR(x-9,128,12,3,"#c8c8c8");RR(x+77,128,12,3,"#c8c8c8")}
+  else if(i===2){/* sit-down racing cabinet */
+   RR(x-2,80,84,96,"#06091a");RR(x,80,80,96,"#12214a");RR(x,80,4,96,"#e9f0e9");RR(x+4,80,4,96,"#c8102e");RR(x+72,80,4,96,"#c8102e");RR(x+76,80,4,96,"#e9f0e9");
+   RR(x+8,82,64,14,"#0a0408");for(j=0;j<16;j++){RR(x+8+j*4,92+(j%2)*2,4,2,j%2?"#fff":"#111")}TX("GRAND PRIX",x+40,91,8,"#ffd36b",null,1);
+   RR(x+8,98,64,46,"#0a0408");RR(x+11,101,58,38,"#050205");RR(x+8,144,64,2,"#6fd3ff");
+   RR(x+2,146,76,16,"#0a1030");RR(x+2,146,76,2,"#2a8fd8");
+   CC(x+40,158,12,"#0a0a10");CC(x+40,158,9,"#2a2a34");CC(x+40,158,6,"#12214a");RR(x+28,157,24,3,"#2a2a34");RR(x+39,147,2,22,"#2a2a34");CC(x+40,158,3,"#c8102e");
+   RR(x+64,150,4,12,"#8a8a94");CC(x+66,149,3,"#ff3a3a");CC(x+14,152,2,"#6aff9b");CC(x+20,152,2,"#ffd36b");
+   RR(x+22,166,36,10,"#1a1a24");RR(x+26,162,28,8,"#23232c");/* seat back */
+   RR(x+18,174,44,14,"#8f0b1f");RR(x+20,174,40,3,"#c8102e");RR(x+22,188,36,6,"#0a0408");/* cushion + pedals */
+   RR(x+30,192,6,4,"#c8c8c8");RR(x+44,192,6,4,"#c8c8c8")}
   else{RR(x+6,82,68,14,"#0a0408");if(i===0)TX("SKATE DODGE",x+40,93,8,k[2],null,1);else if(i===1)TX("PENALTIES",x+40,93,8,k[2],null,1);else if(i===2)TX("GRAND PRIX",x+40,93,8,k[2],null,1);else TX("GAME "+(i+1),x+40,93,9,k[2],null,1);
   RR(x+8,98,64,44,"#0a0408");RR(x+11,101,58,38,"#050205");
   RR(x+4,146,72,16,k[1]);RR(x+8,148,64,2,k[0]);
@@ -1733,7 +1743,7 @@ function gmBuild(){
  /* exit */
  RR(44,534,52,26,"#14060a");RR(44,534,52,2,"#3a1a30");TX("EXIT",70,552,10,"#6aff9b",null,2);
 }
-var GM_Q=["Six cabinets, three games so far. More soon!","Tap a cabinet to see what is on it","Bring your own coins. Kidding, free play!","Beat my score on the board","That TV is our demo loop"];
+var GM_Q=["Six cabinets, four games so far. More soon!","Tap a cabinet to see what is on it","Bring your own coins. Kidding, free play!","Beat my score on the board","That TV is our demo loop"];
 function renderArcade(){
  camera();cx.setTransform(1,0,0,1,-camX,-camY);cx.clearRect(camX,camY,VW,VH);G=cx;
  if(!GMC)gmBuild();G=cx;cx.drawImage(GMC,0,0);
@@ -1764,13 +1774,16 @@ function renderArcade(){
    RR(Math.round(kx)-3,Y+10,6,6,"#ffd24a");RR(Math.round(kx)-6,Y+8,3,4,"#ffd24a");RR(Math.round(kx)+3,Y+8,3,4,"#ffd24a");RR(Math.round(kx)-2,Y+7,4,3,"#e0a97e");
    var bx=X+29+(tgx-(X+29))*pr,by=Y+32-(32-10)*pr;RR(Math.round(bx)-1,Math.round(by)-1,3,3,"#fff");
    RR(X+26,Y+30,6,7,"#d8132b");RR(X+26,Y+28,6,3,"#e0a97e");RR(X+24,Y+31,2,4,"#fff");RR(X+32,Y+31,2,4,"#fff");
-  }else{/* grand prix */
-   RR(X,Y,58,38,"#1d4a22");
-   cx.lineWidth=9;cx.strokeStyle="#e9f0e9";cx.beginPath();cx.ellipse(X+29,Y+19,19,10,0,0,6.2832);cx.stroke();
-   cx.lineWidth=7;cx.strokeStyle="#3b3b44";cx.beginPath();cx.ellipse(X+29,Y+19,19,10,0,0,6.2832);cx.stroke();
-   cx.lineWidth=1;cx.strokeStyle="#c8102e";cx.setLineDash([3,3]);cx.beginPath();cx.ellipse(X+29,Y+19,23,14,0,0,6.2832);cx.stroke();cx.setLineDash([]);
-   var cols=["#ff5fc8","#ffd24a","#2a8fd8"];for(var q=0;q<3;q++){var an=T*1.3-q*0.7,ccx=X+29+Math.cos(an)*19,ccy=Y+19+Math.sin(an)*10;RR(Math.round(ccx)-2,Math.round(ccy)-1,5,3,cols[q])}
-   RR(X+2,Y+2,20,6,"#0a0204");TX("ROLLER",X+12,Y+5,5,"#ffd36b");
+  }else{/* grand prix: pseudo-3D road */
+   RR(X,Y,58,15,"#ff9be4");RR(X,Y+9,58,6,"#ffd36b");CC(X+40,Y+11,6,"#ff5a5a");RR(X,Y+15,58,23,"#1d6a2a");
+   var cur=Math.sin(T*0.45)*14,sc=(T*7);
+   for(var r=0;r<23;r++){var yy=Y+15+r,w=5+r*1.9,ccx=X+29+cur*(1-r/23)*(1-r/23),ph=Math.floor(r*r*0.07-sc)%2!==0;
+    RR(Math.round(ccx-w-3),yy,Math.round(w*2+6),1,ph?"#c8102e":"#e9f0e9");
+    RR(Math.round(ccx-w),yy,Math.round(w*2),1,ph?"#3b3b46":"#464654");
+    if(!ph&&r>3)RR(Math.round(ccx-1),yy,2,1,"#e9f0e9");
+    if(r%4===1){RR(Math.round(ccx-w-8),yy-3,3,4,"#0f4521")}}
+   var bx=X+29+Math.round(Math.sin(T*0.9)*5);RR(bx-5,Y+29,10,5,"#ff5fc8");RR(bx-6,Y+31,2,4,"#111");RR(bx+4,Y+31,2,4,"#111");RR(bx-3,Y+27,6,3,"#ff9be4");RR(bx-4,Y+34,8,1,"#0a0204");
+   RR(X+2,Y+2,20,6,"#0a0204");TX("1ST",X+12,Y+6,5,"#ffd36b");
   }
   RR(x+14,132,52,1,"#2a4a8a");
   if(fxo?Math.floor(tm*1.5)%2===0:true)TX("PLAY ME!",x+40,128,7,"#ffd36b");
