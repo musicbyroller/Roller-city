@@ -469,7 +469,7 @@ function leaveCinema(){
  player.x=236;player.y=84;target=null;path=[];keys={};cool=true;
  svgCinemaEl.style.display="none";svgEl.style.display="block";studioStop();
 }
-function sitDown(){sat=true;player.x=249;player.y=171;player.walk=false;target=null;path=[];keys={}}
+function sitDown(){sat=true;player.x=249;player.y=171;player.walk=false;target=null;path=[];keys={};openRoom("cinema")}
 function standUp(){sat=false;player.x=222;player.y=171;player.walk=false}
 function trigger(id){if(id==="out"){if(scene==="cinema")leaveCinema();else leaveStudio()}else if(id==="studio")enterStudio();else if(id==="cinema")enterCinema();else if(id==="sit")sitDown();else openRoom(id)}
 var SOLIDS=[[12,20,144,174],[12,214,144,134],[12,368,144,174],[284,20,144,174],[284,214,144,114],[284,352,144,100],[284,462,144,218],[162,128,22,12],[258,54,16,10]];
