@@ -760,7 +760,7 @@ function renderVinyl(){
  cx.fillStyle="rgba(10,2,4,.85)";cx.fillRect(170,358,100,22);cx.strokeStyle="#ffd36b";cx.lineWidth=1;cx.strokeRect(170.5,358.5,99,21);cx.font="bold 9px monospace";cx.textAlign="center";cx.fillStyle="#ffd36b";cx.fillText("\u25c2 BACK TO STREET",220,373);
  bubble(cx,220,118,VSQ[Math.floor(now/3200)%4]);
 }
-function trigger(id){track("enter/"+id);if(id==="tickets")enterBooth();else if(id==="out"){if(scene==="cinema")leaveCinema();else if(scene==="shop")leaveShop();else leaveStudio()}else if(id==="vinyl")enterVinyl();else if(id==="shop")enterShop();else if(id==="studio")enterStudio();else if(id==="cinema")enterCinema();else if(id==="sit")sitDown();else openRoom(id)}
+function trigger(id){if(id!=="out")track("enter/"+id);if(id==="tickets")enterBooth();else if(id==="out"){if(scene==="cinema")leaveCinema();else if(scene==="shop")leaveShop();else leaveStudio()}else if(id==="vinyl")enterVinyl();else if(id==="shop")enterShop();else if(id==="studio")enterStudio();else if(id==="cinema")enterCinema();else if(id==="sit")sitDown();else openRoom(id)}
 var SOLIDS=[[12,20,144,174],[12,214,144,134],[12,368,144,174],[284,20,144,174],[284,214,144,114],[284,352,144,100],[284,462,144,218],[162,128,22,12],[258,54,16,10]];
 var TRIG=[
  {id:"club",r:[156,146,16,24],ex:[192,160],ax:180,ay:158,d:-1},
