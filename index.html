@@ -1738,9 +1738,32 @@ function renderArcade(){
  for(i=0;i<3;i++){x=CX[i];cx.save();cx.beginPath();cx.rect(x+11,101,58,38);cx.clip();
   RR(x+11,101,58,38,"#050205");
   if(fxo){for(var sy=0;sy<38;sy+=3){RR(x+11,101+sy,58,1,"rgba(255,255,255,.04)")}}
-  var f=(fxo?Math.floor(tm*2+i):0)%2?INV2:INV1,ix=x+17+Math.round(Math.sin(tm*0.8+i)*(fxo?14:0));
-  PX(f,ix,108,3,["#6aff9b","#ff9be4","#6fd3ff"][i]);
-  PX(f,ix+(i%2?-8:10),108,1,"#ffd36b");
+  var T=fxo?tm:0,X=x+11,Y=101;
+  if(i===0){/* skate dodge */
+   RR(X,Y,58,38,"#0b0305");RR(X,Y,8,38,"#2b0c11");RR(X+50,Y,8,38,"#2b0c11");
+   var so=Math.floor((T*14)%16);for(var q=-1;q<4;q++){RR(X+28,Y+q*16+so,2,8,"#7a1520")}
+   RR(X+8,Y,1,38,"#c8102e");RR(X+49,Y,1,38,"#c8102e");
+   var cy1=Y-10+((T*22)%58);RR(X+14,Math.round(cy1),9,14,"#ff8c3c");RR(X+15,Math.round(cy1)+3,7,3,"#0a0204");
+   var cy2=Y-6+((T*22+30)%58);RR(X+37,Math.round(cy2),5,6,"#ff8c3c");RR(X+37,Math.round(cy2)+2,5,1,"#fff");
+   var cy3=Y-4+((T*22+14)%58);RR(X+26,Math.round(cy3),5,5,"#ffd36b");RR(X+28,Math.round(cy3)+2,1,1,"#0a0204");
+   var sk=X+25+Math.round(Math.sin(T*2.2)*13);RR(sk,Y+26,7,6,"#c8102e");RR(sk+1,Y+22,5,5,"#e0a97e");RR(sk+1,Y+21,5,2,"#2a1a12");RR(sk,Y+32,7,2,"#d9c7b0");
+  }else if(i===1){/* penalties */
+   RR(X,Y,58,38,"#0d3b1c");RR(X,Y+22,58,8,"#0f4521");RR(X,Y+30,58,8,"#0d3b1c");
+   RR(X+9,Y+2,40,2,"#e9f0e9");RR(X+9,Y+2,2,16,"#e9f0e9");RR(X+47,Y+2,2,16,"#e9f0e9");
+   for(var gx=0;gx<40;gx+=4)RR(X+9+gx,Y+4,1,14,"rgba(255,255,255,.25)");
+   var ph=(T*0.8)%3,ph2=Math.floor(T*0.8/3)%2,kx=X+29+(ph<1.5?Math.sin(T*3)*4:(Math.floor(T*0.8/3)%2?-10:10));
+   var tgx=Math.floor(T*0.8/3)%2?X+17:X+41;var pr=Math.min(1,ph/1.4);
+   RR(Math.round(kx)-3,Y+10,6,6,"#ffd24a");RR(Math.round(kx)-6,Y+8,3,4,"#ffd24a");RR(Math.round(kx)+3,Y+8,3,4,"#ffd24a");RR(Math.round(kx)-2,Y+7,4,3,"#e0a97e");
+   var bx=X+29+(tgx-(X+29))*pr,by=Y+32-(32-10)*pr;RR(Math.round(bx)-1,Math.round(by)-1,3,3,"#fff");
+   RR(X+26,Y+30,6,7,"#d8132b");RR(X+26,Y+28,6,3,"#e0a97e");RR(X+24,Y+31,2,4,"#fff");RR(X+32,Y+31,2,4,"#fff");
+  }else{/* grand prix */
+   RR(X,Y,58,38,"#1d4a22");
+   cx.lineWidth=9;cx.strokeStyle="#e9f0e9";cx.beginPath();cx.ellipse(X+29,Y+19,19,10,0,0,6.2832);cx.stroke();
+   cx.lineWidth=7;cx.strokeStyle="#3b3b44";cx.beginPath();cx.ellipse(X+29,Y+19,19,10,0,0,6.2832);cx.stroke();
+   cx.lineWidth=1;cx.strokeStyle="#c8102e";cx.setLineDash([3,3]);cx.beginPath();cx.ellipse(X+29,Y+19,23,14,0,0,6.2832);cx.stroke();cx.setLineDash([]);
+   var cols=["#ff5fc8","#ffd24a","#2a8fd8"];for(var q=0;q<3;q++){var an=T*1.3-q*0.7,ccx=X+29+Math.cos(an)*19,ccy=Y+19+Math.sin(an)*10;RR(Math.round(ccx)-2,Math.round(ccy)-1,5,3,cols[q])}
+   RR(X+2,Y+2,20,6,"#0a0204");TX("ROLLER",X+12,Y+5,5,"#ffd36b");
+  }
   RR(x+14,132,52,1,"#2a4a8a");
   if(fxo?Math.floor(tm*1.5)%2===0:true)TX("PLAY ME!",x+40,128,7,"#ffd36b");
   cx.restore();
