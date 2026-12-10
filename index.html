@@ -26,7 +26,8 @@ button,a{font:inherit}
 .stage{position:relative;width:100%;aspect-ratio:440/340;border:3px solid var(--wine);background:#14060a;overflow:hidden}
 .stage svg,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
-.help{margin:8px 0 0;font-size:12px;color:#b78b8b}
+.help{margin:10px 0 0;font-size:12px;color:#b78b8b;text-align:center}
+@media (max-width:600px){.bar{flex-direction:column;align-items:stretch;gap:8px}.logo{text-align:center;font-size:13px}.bar .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}.bar .btn{padding:6px 4px;font-size:12px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}.help{padding:0 6px}}
 </style>
 <div class="bar"><h1 class="logo">ROLLER CITY</h1><div class="row"><button class="btn" id="snd" type="button" aria-pressed="true">Sound: on</button><button class="btn" id="fx" type="button" aria-pressed="true">Effects: on</button><button class="btn" id="skip" type="button">Skip to links</button></div></div>
 <div class="stage" id="stage">
