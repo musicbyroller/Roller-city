@@ -245,7 +245,7 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 <script>
 // EDIT HERE: paste your real links between the quotes. Empty links show a "soon" button.
 var CONFIG={
- links:{spotify:"https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",shop:"",vinyl:"https://elasticstage.com/roller",presave:"",instagram:"https://www.instagram.com/rollerhq/"},
+ links:{spotify:"https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",shop:"",vinyl:"https://elasticstage.com/roller",presave:"",instagram:"https://www.instagram.com/rollerhq/",youtube:"https://www.youtube.com/@ROLLER_HQ"},
  voiceNotes:[{t:"Voice note 1 (soon)",u:""},{t:"Voice note 2 (soon)",u:""},{t:"Voice note 3 (soon)",u:""}],
  demos:[{t:"Demo 1 (soon)",u:""},{t:"Demo 2 (soon)",u:""},{t:"Demo 3 (soon)",u:""}],
  tracks:[{t:"Song 1 (soon)",u:""},{t:"Song 2 (soon)",u:""},{t:"Song 3 (soon)",u:""},{t:"Song 4 (soon)",u:""},{t:"Song 5 (soon)",u:""},{t:"Song 6 (soon)",u:""}]
@@ -774,11 +774,11 @@ var ROOMS={
  voicenotes:function(){return'<h2 id="ovt">VOICE NOTES</h2><span class="tag">FROM THE MAKING OF THE ALBUM</span><p>The unpolished first ideas, recorded unsure and unfinished. Tap to listen.</p><div class="list">'+clips(CONFIG.voiceNotes,"Voice note coming soon.")+'</div>'},
  demos:function(){return'<h2 id="ovt">DEMOS</h2><span class="tag">EARLY VERSIONS</span><p>Early takes before the songs became songs. Tap to listen.</p><div class="list">'+clips(CONFIG.demos,"Demo coming soon.")+'</div>'},
  studio:function(){return'<h2 id="ovt">THE STUDIO</h2><span class="tag">LOCKED</span><p>Voice notes and demo snippets open up closer to release. Come back soon.</p>'},
- cinema:function(){return'<h2 id="ovt">THE CINEMA</h2><span class="tag">COMING SOON</span><p>Videos play here, with a new one added for every single.</p>'},
+ cinema:function(){return'<h2 id="ovt">THE CINEMA</h2><p>Music videos and behind-the-scenes, with a new one for every single.</p><div class="list">'+link("Watch on YouTube",CONFIG.links.youtube,"YouTube link coming soon.","hot")+'</div>'},
  vinyl:function(){return'<h2 id="ovt">VINYL SHOP</h2><p>Limited pressings, shipped from our Elastic Stage store.</p><div class="list">'+link("Shop vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.","hot")+'</div>'},
  presave:function(){return'<h2 id="ovt">PRE-SAVE STAGE</h2><p>Step up and pre-save the album so it lands in your library on release day.</p><div class="list">'+link("Pre-save the album",CONFIG.links.presave,"Pre-save link coming soon.","hot")+'</div>'},
  tickets:function(){return'<h2 id="ovt">TICKET BOOTH</h2><span class="tag">COMING SOON</span><p>Join the list for first dibs on tickets, drops and news.</p>'},
- links:function(){return'<h2 id="ovt">ALL LINKS</h2><div class="list">'+link("Spotify",CONFIG.links.spotify,"Prototype: Spotify link goes here.","hot")+link("Shop",CONFIG.links.shop,"Prototype: shop link goes here.")+link("Pre-save",CONFIG.links.presave,"Pre-save link coming soon.")+link("Vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.")+link("Instagram",CONFIG.links.instagram,"")+'</div>'}
+ links:function(){return'<h2 id="ovt">ALL LINKS</h2><div class="list">'+link("Spotify",CONFIG.links.spotify,"Prototype: Spotify link goes here.","hot")+link("Shop",CONFIG.links.shop,"Prototype: shop link goes here.")+link("Pre-save",CONFIG.links.presave,"Pre-save link coming soon.")+link("Vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.")+link("YouTube",CONFIG.links.youtube,"")+link("Instagram",CONFIG.links.instagram,"")+'</div>'}
 };
 function openRoom(id){
  roomId=id;blocking=true;keys={};target=null;path=[];hiN=0;drag=false;cool=true;lastFocus=document.activeElement;
