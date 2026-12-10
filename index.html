@@ -1788,7 +1788,8 @@ function audioTick(){
  if(roomId){sp=roomId==="presave"?1:0;vp=roomId==="vinyl"?1:0}
  if(scene==="shop")vp=blocking?0.6:0.85;
  if(scene==="vinyl")vp=blocking?0.6:1;
- if(AUD.crowdG)AUD.crowdG.gain.setTargetAtTime(scene==="street"?0.55*sp*sp:0,c.currentTime,0.3);
+ var cs=roomId?(roomId==="presave"?1:0):Math.max(0,1-zd(276,572)/100);
+ if(AUD.crowdG)AUD.crowdG.gain.setTargetAtTime(scene==="street"?0.55*cs*cs:0,c.currentTime,0.3);
  if(AUD.stageG){var t2=c.currentTime,gp=0.8*sp*sp,fp=500*Math.pow(36,sp),gc=0,fc=fp;
   if(scene==="club"){gc=blocking?0.5:0.85;fc=blocking?2500:18000}
   else if(scene==="street"&&!roomId){gc=0.5*prox*prox;fc=350+250*prox}
