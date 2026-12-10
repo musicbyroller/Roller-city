@@ -19,3 +19,7 @@ Open `index.html` and edit the `CONFIG` block near the top of the script: `spoti
 - Check Jackson and MATTII are both happy for the audio files and song titles to be public.
 - Replace `street.mp3` with your own recording or a licensed clip.
 - Have a music lawyer review any label, publishing or sync deal before signing.
+
+
+## Custom domain
+The site is served at https://rollerhq.co.uk (GoDaddy DNS to GitHub Pages). The `CNAME` file in this repo must stay in place.
