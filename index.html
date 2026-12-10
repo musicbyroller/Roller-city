@@ -634,6 +634,7 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 // EDIT HERE: paste your real links between the quotes. Empty links show a "soon" button.
 var CONFIG={
  links:{spotify:"https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",shop:"",vinyl:"https://elasticstage.com/roller",presave:"",instagram:"https://www.instagram.com/rollerhq/",youtube:"https://www.youtube.com/@ROLLER_HQ",laylo:""},
+ analytics:"",
  shows:[],
  vinyls:[{t:"ROLLER: THE ALBUM (LP)",d:"The self-titled debut album on vinyl. Editions, colours and prices are in the Elastic Stage store.",u:""}],
  merch:{tee:{t:"T-SHIRTS",d:"Roller tees. Colours, sizes and prices will be here when the store opens.",u:""},hoodie:{t:"HOODIES",d:"Roller hoodies. Colours, sizes and prices will be here when the store opens.",u:""},poster:{t:"POSTERS AND PRINTS",d:"Posters and prints. Details will be here when the store opens.",u:""},tote:{t:"TOTE BAGS",d:"Roller tote bags. Details will be here when the store opens.",u:""},cap:{t:"CAPS",d:"Roller caps. Details will be here when the store opens.",u:""},stickers:{t:"STICKERS",d:"Roller stickers. Details will be here when the store opens.",u:""}},
@@ -759,7 +760,7 @@ function renderVinyl(){
  cx.fillStyle="rgba(10,2,4,.85)";cx.fillRect(170,358,100,22);cx.strokeStyle="#ffd36b";cx.lineWidth=1;cx.strokeRect(170.5,358.5,99,21);cx.font="bold 9px monospace";cx.textAlign="center";cx.fillStyle="#ffd36b";cx.fillText("\u25c2 BACK TO STREET",220,373);
  bubble(cx,220,118,VSQ[Math.floor(now/3200)%4]);
 }
-function trigger(id){if(id==="tickets")enterBooth();else if(id==="out"){if(scene==="cinema")leaveCinema();else if(scene==="shop")leaveShop();else leaveStudio()}else if(id==="vinyl")enterVinyl();else if(id==="shop")enterShop();else if(id==="studio")enterStudio();else if(id==="cinema")enterCinema();else if(id==="sit")sitDown();else openRoom(id)}
+function trigger(id){track("enter/"+id);if(id==="tickets")enterBooth();else if(id==="out"){if(scene==="cinema")leaveCinema();else if(scene==="shop")leaveShop();else leaveStudio()}else if(id==="vinyl")enterVinyl();else if(id==="shop")enterShop();else if(id==="studio")enterStudio();else if(id==="cinema")enterCinema();else if(id==="sit")sitDown();else openRoom(id)}
 var SOLIDS=[[12,20,144,174],[12,214,144,134],[12,368,144,174],[284,20,144,174],[284,214,144,114],[284,352,144,100],[284,462,144,218],[162,128,22,12],[258,54,16,10]];
 var TRIG=[
  {id:"club",r:[156,146,16,24],ex:[192,160],ax:180,ay:158,d:-1},
@@ -1422,9 +1423,11 @@ window.addEventListener("blur",function(){keys={}});
 function toast(m){toastEl.textContent=m;toastEl.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){toastEl.style.display="none"},2400)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function link(label,url,hint,cls){
- if(url)return'<a class="btn '+(cls||"")+'" href="'+esc(url)+'" target="_blank" rel="noopener"><span>'+esc(label)+'</span><span>open</span></a>';
- return'<button class="btn '+(cls||"")+'" type="button" data-soon="'+esc(hint)+'"><span>'+esc(label)+'</span><span>soon</span></button>';
+ if(url)return'<a class="btn '+(cls||"")+'" data-l="'+esc(label)+'" href="'+esc(url)+'" target="_blank" rel="noopener"><span>'+esc(label)+'</span><span>open</span></a>';
+ return'<button class="btn '+(cls||"")+'" type="button" data-l="'+esc(label)+'" data-soon="'+esc(hint)+'"><span>'+esc(label)+'</span><span>soon</span></button>';
 }
+function track(n){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:String(n).replace(/\s+/g,"-").toLowerCase(),title:String(n),event:true})}catch(e){}}
+(function(){var c=(CONFIG.analytics||"").trim();if(!c)return;window.goatcounter={no_onload:false};var sc=document.createElement("script");sc.async=true;sc.setAttribute("data-goatcounter","https://"+c+".goatcounter.com/count");sc.src="https://gc.zgo.at/count.js";document.head.appendChild(sc)})();
 var started=false,roomId=null,clipAudio=null;
 function stopClip(){if(clipAudio){try{clipAudio.pause()}catch(e){}clipAudio=null}}
 function clips(list,hint){return list.map(function(c){return c.u?'<button class="btn" type="button" data-play="'+esc(c.u)+'"><span>'+esc(c.t)+'</span><span>play</span></button>':link(c.t,"",hint)}).join("")}
@@ -1449,12 +1452,13 @@ function vinylPage(i){var v=(CONFIG.vinyls||[])[i];
  return'<h2 id="ovt">MORE PRESSINGS</h2><span class="tag">COMING SOON</span><p>Another pressing is on its way. Have a look in the store in the meantime.</p><div class="list">'+link("Visit the Elastic Stage store",CONFIG.links.vinyl,"Vinyl store link coming soon.","hot")+'</div>'}
 for(var vi=0;vi<6;vi++)(function(i){ROOMS["vinyl"+i]=function(){return vinylPage(i)}})(vi);
 function openRoom(id){
- roomId=id;blocking=true;keys={};target=null;path=[];hiN=0;drag=false;cool=true;lastFocus=document.activeElement;
+ track("room/"+id);roomId=id;blocking=true;keys={};target=null;path=[];hiN=0;drag=false;cool=true;lastFocus=document.activeElement;
  box.innerHTML=ROOMS[id]()+'<div class="row"><button class="btn" type="button" id="back">'+(scene==="studio"?"Back to the studio":scene==="cinema"?"Back to the cinema":scene==="shop"?"Back to the merch":scene==="vinyl"?"Back to the vinyl shop":"Back to the street")+'</button></div>';
  ov.classList.add("on");
  box.querySelector("#back").addEventListener("click",closeRoom);
+ box.querySelectorAll("a[data-l]").forEach(function(a){a.addEventListener("click",function(){track("click/"+roomId+"/"+a.getAttribute("data-l"))})});
  box.querySelectorAll("[data-play]").forEach(function(b){b.addEventListener("click",function(){stopClip();clipAudio=new Audio(b.getAttribute("data-play"));var pr=clipAudio.play();if(pr&&pr.catch)pr.catch(function(){toast("Could not play that one.")})})});
- box.querySelectorAll("[data-soon]").forEach(function(b){b.addEventListener("click",function(){toast(b.getAttribute("data-soon"))})});
+ box.querySelectorAll("[data-soon]").forEach(function(b){b.addEventListener("click",function(){track("soon/"+roomId+"/"+(b.getAttribute("data-l")||""));toast(b.getAttribute("data-soon"))})});
  var f=box.querySelector("a,button");if(f)f.focus();
 }
 function closeRoom(){
