@@ -1628,7 +1628,7 @@ function audioStart(){
   AUD.kick=c.createBiquadFilter();AUD.kick.type="lowpass";AUD.kick.frequency.value=200;AUD.kick.connect(AUD.master);
   AUD.next=c.currentTime+0.2;
   setInterval(sched,100);
-  loadSong(c);loadStage(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);
+  loadSong(c);loadStage(c);loadCrowd(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);
   if(c.state==="suspended")c.resume();
  }catch(e){AUD.ctx=null}
 }
@@ -1724,6 +1724,19 @@ function loadStage(c){
   }).catch(function(){});
  }catch(e){}
 }
+function loadCrowd(c){
+ try{
+  fetch("crowd.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+   return new Promise(function(ok,no){c.decodeAudioData(b,ok,no)});
+  }).then(function(buf){
+   if(AUD.ctx!==c)return;
+   var s=c.createBufferSource();s.buffer=buf;s.loop=true;
+   var g=c.createGain();g.gain.value=0;
+   s.connect(g);g.connect(AUD.master);s.start();
+   AUD.crowdG=g;
+  }).catch(function(){});
+ }catch(e){}
+}
 function loadSong(c){
  try{
   fetch("outro.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
@@ -1769,10 +1782,11 @@ function audioTick(){
  if(scene==="club")prox=blocking?0.6:1;
  AUD.thump=prox*prox;
  function zr(x,y,w,h){var qx=Math.max(x,Math.min(px,x+w)),qy=Math.max(y,Math.min(py,y+h)),ex=(qx-px)*0.5,ey=qy-py;return Math.sqrt(ex*ex+ey*ey)}
- var sp=Math.max(0,1-zd(276,572)/90,1-zr(14,558,140,108)/70),vp=Math.max(0,1-zd(276,400)/80);
+ var sp=Math.max(0,1-zd(276,572)/135,1-zr(14,558,140,108)/110),vp=Math.max(0,1-zd(276,400)/80);
  if(roomId){sp=roomId==="presave"?1:0;vp=roomId==="vinyl"?1:0}
  if(scene==="shop")vp=blocking?0.6:0.85;
  if(scene==="vinyl")vp=blocking?0.6:1;
+ if(AUD.crowdG)AUD.crowdG.gain.setTargetAtTime(scene==="street"?0.55*sp*sp:0,c.currentTime,0.3);
  if(AUD.stageG){var t2=c.currentTime,gp=0.8*sp*sp,fp=500*Math.pow(36,sp),gc=0,fc=fp;
   if(scene==="club"){gc=blocking?0.5:0.85;fc=blocking?2500:18000}
   else if(scene==="street"&&!roomId){gc=0.5*prox*prox;fc=350+250*prox}
