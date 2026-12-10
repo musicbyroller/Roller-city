@@ -520,10 +520,10 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 <text x="83" y="26" text-anchor="middle" style="font:700 7px monospace;fill:#ffd36b">GUEST</text><text x="83" y="38" text-anchor="middle" style="font:700 8px monospace;fill:#14060a">LIST</text><rect x="68" y="43" width="30" height="2" fill="#14060a"/><rect x="68" y="48" width="22" height="2" fill="#14060a"/><rect x="68" y="53" width="26" height="2" fill="#c8102e"/>
 <rect x="336" y="12" width="76" height="52" fill="#14060a"/><rect x="336" y="12" width="76" height="52" fill="none" stroke="#6b3a1a" stroke-width="3"/>
 <text x="374" y="27" text-anchor="middle" style="font:700 9px monospace;letter-spacing:2px;fill:#ffd36b">SHOWS</text><rect x="344" y="33" width="60" height="2" fill="#d9c7b0" opacity=".7"/><rect x="344" y="41" width="48" height="2" fill="#d9c7b0" opacity=".5"/><rect x="344" y="49" width="54" height="2" fill="#d9c7b0" opacity=".35"/>
-<rect x="8" y="84" width="56" height="70" fill="#5a0c1c"/><rect x="8" y="84" width="56" height="4" fill="#8f0b1f"/><rect x="12" y="92" width="48" height="44" fill="#14060a"/><rect x="14" y="94" width="44" height="40" fill="#2a1018"/>
+<g transform="translate(0,30)"><rect x="8" y="84" width="56" height="70" fill="#5a0c1c"/><rect x="8" y="84" width="56" height="4" fill="#8f0b1f"/><rect x="12" y="92" width="48" height="44" fill="#14060a"/><rect x="14" y="94" width="44" height="40" fill="#2a1018"/>
 <rect x="18" y="98" width="36" height="6" fill="#ffd36b"/><rect x="18" y="108" width="36" height="6" fill="#ff9be4"/><rect x="18" y="118" width="36" height="6" fill="#ff5a5a"/><circle cx="36" cy="128" r="3" fill="#d9c7b0"/>
 <rect x="12" y="140" width="48" height="8" fill="#14060a"/><rect x="16" y="143" width="6" height="2" fill="#ffd36b"/><rect x="26" y="143" width="6" height="2" fill="#ff5a5a"/><rect x="36" y="143" width="6" height="2" fill="#ff9be4"/>
-<text x="36" y="80" text-anchor="middle" style="font:700 8px monospace;letter-spacing:2px;fill:#ffd36b">JUKEBOX</text>
+<text x="36" y="80" text-anchor="middle" style="font:700 8px monospace;letter-spacing:2px;fill:#ffd36b">JUKEBOX</text></g>
 <rect x="348" y="92" width="84" height="22" fill="#14060a"/><text x="390" y="108" text-anchor="middle" style="font:700 10px monospace;letter-spacing:1px;fill:#ff9be4">PRE-SAVE</text><text x="390" y="108" text-anchor="middle" style="font:700 10px monospace;letter-spacing:1px;fill:#ff3a8a;opacity:.45" dx="1">PRE-SAVE</text>
 <rect x="392" y="124" width="48" height="140" fill="#1c0a14"/><rect x="396" y="132" width="40" height="3" fill="#3a1a30"/><rect x="396" y="156" width="40" height="3" fill="#3a1a30"/><rect x="396" y="180" width="40" height="3" fill="#3a1a30"/>
 <rect x="400" y="120" width="4" height="12" fill="#ffd36b"/><rect x="410" y="122" width="4" height="10" fill="#ff5a5a"/><rect x="420" y="120" width="4" height="12" fill="#ff9be4"/><rect x="428" y="122" width="4" height="10" fill="#6fd3ff"/>
@@ -731,11 +731,11 @@ function leaveShop(){
  player.x=180;player.y=246;target=null;path=[];keys={};cool=true;
  svgShopEl.style.display="none";svgEl.style.display="block";
 }
-var CL_SOLIDS=[[0,0,440,72],[146,72,148,30],[8,84,56,70],[338,128,102,134]];
+var CL_SOLIDS=[[0,0,440,72],[146,72,148,30],[8,114,56,70],[338,128,102,134]];
 var CL_TRIG=[{id:"out",r:[44,414,52,26],ex:[70,396]}];
 var CL_ROOM={juke:"club",decks:"club",board:"tickets",poster:"guestlist",bar:"presave"};
 var CL_TIP={juke:"JUKEBOX",decks:"THE DECKS",board:"SHOW DATES",poster:"GUEST LIST",bar:"PRE-SAVE AT THE BAR"};
-var CLBUILD=[{id:"juke",r:[4,80,64,80],sx:40,sy:172},{id:"decks",r:[146,36,148,68],sx:220,sy:122},{id:"board",r:[332,8,84,60],sx:372,sy:104},{id:"poster",r:[56,8,54,60],sx:82,sy:104},{id:"bar",r:[336,90,104,176],sx:318,sy:196},{id:"out",r:[34,404,72,36]}];
+var CLBUILD=[{id:"juke",r:[4,110,64,80],sx:40,sy:202},{id:"decks",r:[146,36,148,68],sx:220,sy:122},{id:"board",r:[332,8,84,60],sx:372,sy:104},{id:"poster",r:[56,8,54,60],sx:82,sy:104},{id:"bar",r:[336,90,104,176],sx:318,sy:196},{id:"out",r:[34,404,72,36]}];
 var CL_FL=[96,168,240,168],clDanced=false;
 function enterClub(){
  if(scene==="club")return;
