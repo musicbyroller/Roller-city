@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Courier New",monospace;min-height:100vh;display:flex;justify-content:center}
 button,a{font:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nofx *,.nofx *::before,.nofx *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -279,7 +279,7 @@ layout();window.addEventListener("resize",layout);
 var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
 try{var fxs=localStorage.getItem("rc_fx");if(fxs==="on")RM=false;else if(fxs==="off")RM=true}catch(e){}
 var fxBtn=document.getElementById("fx");
-function fxLabel(){fxBtn.textContent="Effects: "+(RM?"off":"on");fxBtn.setAttribute("aria-pressed",String(!RM))}
+function fxLabel(){document.documentElement.classList.toggle("nofx",RM);fxBtn.textContent="Effects: "+(RM?"off":"on");fxBtn.setAttribute("aria-pressed",String(!RM))}
 fxLabel();
 fxBtn.addEventListener("click",function(){RM=!RM;try{localStorage.setItem("rc_fx",RM?"off":"on")}catch(e){}fxLabel()});
 function drawPerf(c,x,y,who,tm){
