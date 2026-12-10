@@ -624,9 +624,11 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 .pick button{background:var(--deep);border:3px solid var(--wine);padding:6px;cursor:pointer}
 .pick button[aria-pressed=true]{border-color:var(--hot);background:var(--wine)}
 .pick canvas{display:block;image-rendering:pixelated;cursor:pointer}
+#cc{position:fixed;left:8px;right:8px;bottom:8px;z-index:15;background:var(--deep);border:3px solid var(--red);padding:10px 12px;display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:620px;margin:0 auto;font-size:13px}#cc p{margin:0;flex:1 1 220px}#cc .row{display:flex;gap:8px}#cc .btn{min-height:36px;padding:6px 12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--red);color:#fff;padding:8px 14px;z-index:20;display:none;max-width:90vw;text-align:center}
 </style>
 <div class="ov on" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="box" id="box"></div></div>
+<div id="cc" role="dialog" aria-label="Cookie choice"><p>We use Meta advertising cookies (a Meta Pixel) to measure our ads. Okay with that?</p><div class="row"><button class="btn" type="button" id="ccN">No thanks</button><button class="btn" type="button" id="ccY" style="border-color:#ffd36b">Accept</button></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -1667,6 +1669,17 @@ document.addEventListener("visibilitychange",function(){
  if(document.hidden)AUD.ctx.suspend();else if(AUD.on)AUD.ctx.resume();
 });
 charSelect();
+</script>
+<script>
+/* Meta Pixel: only loads after the visitor accepts (UK cookie rules) */
+function loadMetaPixel(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1174166131775869');fbq('track','PageView')}
+(function(){var cc=document.getElementById("cc"),v=null;try{v=localStorage.getItem("rc_cookies")}catch(e){}
+ if(v==="yes"){loadMetaPixel();return}if(v==="no")return;
+ cc.style.display="flex";
+ function set(x){try{localStorage.setItem("rc_cookies",x)}catch(e){}cc.style.display="none";if(x==="yes")loadMetaPixel()}
+ document.getElementById("ccY").addEventListener("click",function(){set("yes")});
+ document.getElementById("ccN").addEventListener("click",function(){set("no")});
+})();
 </script>
 </body>
 </html>
