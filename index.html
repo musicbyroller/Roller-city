@@ -28,7 +28,7 @@ button,a{font:inherit}
 canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 .help{margin:8px 0 0;font-size:12px;color:#b78b8b}
 </style>
-<div class="bar"><h1 class="logo">ROLLER CITY</h1><div class="row"><button class="btn" id="snd" type="button" aria-pressed="true">Sound: on</button><button class="btn" id="skip" type="button">Skip to links</button></div></div>
+<div class="bar"><h1 class="logo">ROLLER CITY</h1><div class="row"><button class="btn" id="snd" type="button" aria-pressed="true">Sound: on</button><button class="btn" id="fx" type="button" aria-pressed="true">Effects: on</button><button class="btn" id="skip" type="button">Skip to links</button></div></div>
 <div class="stage" id="stage">
 <svg viewBox="0 0 440 680" shape-rendering="crispEdges" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -277,6 +277,11 @@ function camera(){
 }
 layout();window.addEventListener("resize",layout);
 var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+try{var fxs=localStorage.getItem("rc_fx");if(fxs==="on")RM=false;else if(fxs==="off")RM=true}catch(e){}
+var fxBtn=document.getElementById("fx");
+function fxLabel(){fxBtn.textContent="Effects: "+(RM?"off":"on");fxBtn.setAttribute("aria-pressed",String(!RM))}
+fxLabel();
+fxBtn.addEventListener("click",function(){RM=!RM;try{localStorage.setItem("rc_fx",RM?"off":"on")}catch(e){}fxLabel()});
 function drawPerf(c,x,y,who,tm){
  var bop=Math.round(Math.abs(Math.sin(tm*Math.PI))*2),sk=who?"#e0a97e":"#c98a5e",hr=who?"#3b1a12":"#14060a",Y=y-bop,i,R;
  c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+35,18,3);
