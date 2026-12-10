@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Roller City</title>
-<meta name="claude:search" content="A top-down pixel-art city game for a band's link in bio. Walk a skating character around a 70s red-and-black street and into a club, shop, studio, cinema, vinyl shop, pre-save stage, dance floor and ticket booth, where each door opens songs, merch and other links. Looks like a retro Club Penguin-style town game. Also called a link in bio game or interactive music hub.">
+<meta name="claude:search" content="A top-down pixel-art city game for a band's link in bio. Walk a skating character around a 70s red-and-black street and into a club, merch shop, studio, cinema, vinyl shop, pre-save stage, dance floor and ticket booth, where each door opens songs, merch and other links. Looks like a retro Club Penguin-style town game. Also called a link in bio game or interactive music hub.">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e0406;--ink:#e9d9c3;--red:#c8102e;--hot:#ff3a3a;--deep:#14060a;--wine:#4a0a14}
@@ -65,7 +65,7 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 <rect x="152" y="146" width="8" height="24" fill="#ff3a3a"/>
 <rect x="12" y="214" width="144" height="134" fill="#0a0204"/><rect x="14" y="216" width="140" height="130" fill="#4a0a14"/>
 <rect x="22" y="220" width="128" height="20" fill="#0a0204" stroke="#ff3a3a" stroke-width="2"/>
-<text x="86" y="234" text-anchor="middle" style="font:700 12px monospace;letter-spacing:6px;fill:#ffd36b">SHOP</text>
+<text x="86" y="234" text-anchor="middle" style="font:700 12px monospace;letter-spacing:6px;fill:#ffd36b">MERCH</text>
 <rect x="22" y="243" width="38" height="13" fill="#0a0204" stroke="#c8102e" stroke-width="2"/><text x="41" y="253" text-anchor="middle" style="font:700 8px monospace;letter-spacing:2px;fill:#ff5a5a">OPEN</text>
 <rect x="22" y="258" width="124" height="6" fill="url(#awn)"/><rect x="22" y="258" width="124" height="2" fill="#0a0204"/>
 <rect x="22" y="264" width="124" height="74" fill="#0a0204"/><rect x="25" y="267" width="118" height="68" fill="#2a0509"/>
@@ -503,7 +503,7 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 <rect y="424" width="440" height="16" fill="#3a0a1e"/><rect y="422" width="440" height="3" fill="#0a0204"/>
 <rect x="40" y="410" width="60" height="30" fill="#0a0204"/><rect x="44" y="414" width="52" height="26" fill="#3a0a12"/><rect x="40" y="404" width="60" height="6" fill="#c8102e" opacity=".6"/><text x="70" y="434" text-anchor="middle" style="font:700 8px monospace;letter-spacing:3px;fill:#ffd36b">EXIT</text>
 </svg>
-<canvas id="game" width="440" height="340" aria-label="Roller City street. Tap or use arrow keys to skate. Doors lead to the club, shop, studio, cinema, vinyl shop, pre-save stage and ticket booth."></canvas>
+<canvas id="game" width="440" height="340" aria-label="Roller City street. Tap or use arrow keys to skate. Doors lead to the club, merch, studio, cinema, vinyl shop, pre-save stage and ticket booth."></canvas>
 </div>
 <p class="help">Tap or drag to skate, or tap a building to go straight there. Keyboard: arrows or WASD.</p>
 </main>
@@ -588,13 +588,13 @@ function enterShop(){
  if(scene==="shop")return;
  STR={W:W,H:H,SOL:SOLIDS,TRIG:TRIG};scene="shop";W=440;H=440;SOLIDS=SH_SOLIDS;TRIG=SH_TRIG;arrive=null;
  player.x=56;player.y=340;target=null;path=[];hiN=0;keys={};cool=true;
- svgEl.style.display="none";svgShopEl.style.display="block";studioPlay();
+ svgEl.style.display="none";svgShopEl.style.display="block";
 }
 function leaveShop(){
  if(scene!=="shop")return;
  W=STR.W;H=STR.H;SOLIDS=STR.SOL;TRIG=STR.TRIG;scene="street";arrive=null;
  player.x=180;player.y=246;target=null;path=[];keys={};cool=true;
- svgShopEl.style.display="none";svgEl.style.display="block";studioStop();
+ svgShopEl.style.display="none";svgEl.style.display="block";
 }
 function trigger(id){if(id==="out"){if(scene==="cinema")leaveCinema();else if(scene==="shop")leaveShop();else leaveStudio()}else if(id==="shop")enterShop();else if(id==="studio")enterStudio();else if(id==="cinema")enterCinema();else if(id==="sit")sitDown();else openRoom(id)}
 var SOLIDS=[[12,20,144,174],[12,214,144,134],[12,368,144,174],[284,20,144,174],[284,214,144,114],[284,352,144,100],[284,462,144,218],[162,128,22,12],[258,54,16,10]];
@@ -1231,7 +1231,7 @@ function merchPage(id){var m=CONFIG.merch[id],u=m.u||CONFIG.links.shop;return'<h
 var ROOMS={
  club:function(){var l=CONFIG.tracks.map(function(t){return link(t.t,t.u||CONFIG.links.spotify,"This opens Roller on Spotify.")}).join("");
   return'<h2 id="ovt">THE CLUB</h2><span class="tag">THE ALBUM</span><p>Pick a record from the jukebox.</p><div class="list">'+l+'</div>'},
- shop:function(){return'<h2 id="ovt">THE SHOP</h2><p>Merch rail. Tees, posters and more as they land.</p><div class="list">'+link("Open the merch store",CONFIG.links.shop,"Prototype: this opens the merch store.","hot")+'</div>'},
+ shop:function(){return'<h2 id="ovt">MERCH</h2><p>Merch rail. Tees, posters and more as they land.</p><div class="list">'+link("Open the merch store",CONFIG.links.shop,"Prototype: this opens the merch store.","hot")+'</div>'},
  voicenotes:function(){return'<h2 id="ovt">VOICE NOTES</h2><span class="tag">FROM THE MAKING OF THE ALBUM</span><p>The unpolished first ideas, recorded unsure and unfinished. Tap to listen.</p><div class="list">'+clips(CONFIG.voiceNotes,"Voice note coming soon.")+'</div>'},
  demos:function(){return'<h2 id="ovt">DEMOS</h2><span class="tag">EARLY VERSIONS</span><p>Early takes before the songs became songs. Tap to listen.</p><div class="list">'+clips(CONFIG.demos,"Demo coming soon.")+'</div>'},
  studio:function(){return'<h2 id="ovt">THE STUDIO</h2><span class="tag">LOCKED</span><p>Voice notes and demo snippets open up closer to release. Come back soon.</p>'},
@@ -1240,11 +1240,11 @@ var ROOMS={
  vinyl:function(){return'<h2 id="ovt">VINYL SHOP</h2><p>Limited pressings, shipped from our Elastic Stage store.</p><div class="list">'+link("Shop vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.","hot")+'</div>'},
  presave:function(){return'<h2 id="ovt">PRE-SAVE STAGE</h2><p>Step up and pre-save the album so it lands in your library on release day.</p><div class="list">'+link("Pre-save the album",CONFIG.links.presave,"Pre-save link coming soon.","hot")+'</div>'},
  tickets:function(){return'<h2 id="ovt">TICKET BOOTH</h2><span class="tag">COMING SOON</span><p>Join the list for first dibs on tickets, drops and news.</p>'},
- links:function(){return'<h2 id="ovt">ALL LINKS</h2><div class="list">'+link("Spotify",CONFIG.links.spotify,"Prototype: Spotify link goes here.","hot")+link("Shop",CONFIG.links.shop,"Prototype: shop link goes here.")+link("Pre-save",CONFIG.links.presave,"Pre-save link coming soon.")+link("Vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.")+link("YouTube",CONFIG.links.youtube,"")+link("Instagram",CONFIG.links.instagram,"")+'</div>'}
+ links:function(){return'<h2 id="ovt">ALL LINKS</h2><div class="list">'+link("Spotify",CONFIG.links.spotify,"Prototype: Spotify link goes here.","hot")+link("Merch",CONFIG.links.shop,"Merch link coming soon.")+link("Pre-save",CONFIG.links.presave,"Pre-save link coming soon.")+link("Vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.")+link("YouTube",CONFIG.links.youtube,"")+link("Instagram",CONFIG.links.instagram,"")+'</div>'}
 };
 function openRoom(id){
  roomId=id;blocking=true;keys={};target=null;path=[];hiN=0;drag=false;cool=true;lastFocus=document.activeElement;
- box.innerHTML=ROOMS[id]()+'<div class="row"><button class="btn" type="button" id="back">'+(scene==="studio"?"Back to the studio":scene==="cinema"?"Back to the cinema":scene==="shop"?"Back to the shop":"Back to the street")+'</button></div>';
+ box.innerHTML=ROOMS[id]()+'<div class="row"><button class="btn" type="button" id="back">'+(scene==="studio"?"Back to the studio":scene==="cinema"?"Back to the cinema":scene==="shop"?"Back to the merch":"Back to the street")+'</button></div>';
  ov.classList.add("on");
  box.querySelector("#back").addEventListener("click",closeRoom);
  box.querySelectorAll("[data-play]").forEach(function(b){b.addEventListener("click",function(){stopClip();clipAudio=new Audio(b.getAttribute("data-play"));var pr=clipAudio.play();if(pr&&pr.catch)pr.catch(function(){toast("Could not play that one.")})})});
@@ -1431,13 +1431,14 @@ function audioTick(){
  function zr(x,y,w,h){var qx=Math.max(x,Math.min(px,x+w)),qy=Math.max(y,Math.min(py,y+h)),ex=(qx-px)*0.5,ey=qy-py;return Math.sqrt(ex*ex+ey*ey)}
  var sp=Math.max(0,1-zd(276,572)/90,1-zr(14,558,140,108)/70),vp=Math.max(0,1-zd(276,400)/80);
  if(roomId){sp=roomId==="presave"?1:0;vp=roomId==="vinyl"?1:0}
+ if(scene==="shop")vp=blocking?0.6:0.85;
  if(AUD.stageG){var t2=c.currentTime;AUD.stageG.gain.setTargetAtTime(0.8*sp*sp,t2,0.25);AUD.stageLp.frequency.setTargetAtTime(500*Math.pow(36,sp),t2,0.25)}
  var bp=Math.max(0,1-zd(156,274)/55)*(1-prox);if(roomId)bp=roomId==="shop"?0.8:0;
  if(AUD.beepG)AUD.beepG.gain.setTargetAtTime(0.9*bp*bp,c.currentTime,0.15);
  if(AUD.vinylG){var t3=c.currentTime;AUD.vinylG.gain.setTargetAtTime(1.3*vp*vp,t3,0.25);AUD.vinylLp.frequency.setTargetAtTime(500*Math.pow(36,vp),t3,0.25)}
  if(AUD.streetG)AUD.streetG.gain.setTargetAtTime(scene!=="street"?0:(blocking?0.06:0.16),c.currentTime,0.3);
  if(AUD.cinG)AUD.cinG.gain.setTargetAtTime(scene==="cinema"?(blocking?0.5:0.9):0,c.currentTime,0.35);
- if(AUD.studioG)AUD.studioG.gain.setTargetAtTime((scene==="studio"||scene==="shop")?(blocking?0.4:0.85):0,c.currentTime,0.35);
+ if(AUD.studioG)AUD.studioG.gain.setTargetAtTime(scene==="studio"?(blocking?0.4:0.85):0,c.currentTime,0.35);
  if(AUD.songG){
   var tt=c.currentTime;
   AUD.songG.gain.setTargetAtTime(scene==="street"?0.1+0.8*prox*prox:0,tt,0.25);
