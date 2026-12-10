@@ -156,8 +156,16 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 <g fill="#d9c7b0"><rect x="120" y="156" width="3" height="20"/><rect x="132" y="156" width="3" height="20"/><rect x="144" y="156" width="3" height="20"/><rect x="156" y="156" width="3" height="20"/><rect x="168" y="156" width="3" height="20"/><rect x="180" y="156" width="3" height="20"/><rect x="192" y="156" width="3" height="20"/><rect x="204" y="156" width="3" height="20"/><rect x="216" y="156" width="3" height="20"/><rect x="228" y="156" width="3" height="20"/><rect x="240" y="156" width="3" height="20"/><rect x="252" y="156" width="3" height="20"/><rect x="264" y="156" width="3" height="20"/><rect x="276" y="156" width="3" height="20"/><rect x="288" y="156" width="3" height="20"/><rect x="300" y="156" width="3" height="20"/></g>
 <rect x="96" y="76" width="34" height="46" fill="#0a0204"/><circle cx="113" cy="90" r="5" fill="#3a0a12"/><circle cx="113" cy="107" r="11" fill="#3a0a12"/><circle cx="113" cy="107" r="5" fill="#c8102e"/>
 <rect x="296" y="76" width="34" height="46" fill="#0a0204"/><circle cx="313" cy="90" r="5" fill="#3a0a12"/><circle cx="313" cy="107" r="11" fill="#3a0a12"/><circle cx="313" cy="107" r="5" fill="#c8102e"/>
-<rect x="344" y="72" width="84" height="104" fill="#0a0204"/><rect x="348" y="76" width="76" height="96" fill="#2a0509"/><rect x="348" y="76" width="76" height="16" fill="url(#foam)"/>
-<rect x="402" y="104" width="2" height="48" fill="#d9c7b0"/><circle cx="403" cy="100" r="7" fill="none" stroke="#d9c7b0" stroke-width="2"/>
+<rect x="344" y="72" width="84" height="104" fill="#0a0204"/><rect x="348" y="76" width="76" height="96" fill="#1c0620"/>
+<g fill="#3a0f3c"><rect x="352" y="94" width="6" height="52"/><rect x="364" y="94" width="6" height="52"/><rect x="376" y="94" width="6" height="52"/><rect x="388" y="94" width="6" height="52"/><rect x="400" y="94" width="6" height="52"/><rect x="412" y="94" width="6" height="52"/></g>
+<g fill="#5a1a5c"><rect x="354" y="94" width="2" height="52"/><rect x="366" y="94" width="2" height="52"/><rect x="378" y="94" width="2" height="52"/><rect x="390" y="94" width="2" height="52"/><rect x="402" y="94" width="2" height="52"/><rect x="414" y="94" width="2" height="52"/></g>
+<rect x="348" y="146" width="76" height="26" fill="#2a0509"/><rect x="348" y="146" width="76" height="2" fill="#ff5fd0"/>
+<rect x="352" y="80" width="46" height="10" fill="#0a0204" stroke="#ff5fd0" stroke-width="1"/><text x="375" y="88" text-anchor="middle" style="font:700 7px monospace;letter-spacing:2px;fill:#ff9be4">ROLLER</text>
+<rect x="351" y="100" width="2" height="6" fill="#d9c7b0"/><rect x="349" y="98" width="6" height="2" fill="#d9c7b0"/><rect x="348" y="106" width="8" height="6" fill="#0a0204"/><rect x="349" y="107" width="6" height="4" fill="#d9c7b0"/>
+<rect x="352" y="140" width="14" height="3" fill="#8f0b1f"/><rect x="354" y="143" width="2" height="12" fill="#d9c7b0"/><rect x="362" y="143" width="2" height="12" fill="#d9c7b0"/><rect x="352" y="152" width="14" height="2" fill="#0a0204"/>
+<g fill="#f2e8d5"><rect x="392" y="156" width="9" height="6"/><rect x="404" y="160" width="8" height="6"/><rect x="380" y="162" width="8" height="5"/><rect x="414" y="154" width="7" height="6"/></g>
+<g fill="#8f6a6a"><rect x="393" y="158" width="6" height="1"/><rect x="393" y="160" width="4" height="1"/><rect x="405" y="162" width="5" height="1"/><rect x="381" y="164" width="5" height="1"/></g>
+<rect x="418" y="112" width="2" height="38" fill="#d9c7b0"/><rect x="414" y="150" width="10" height="3" fill="#0a0204"/><rect x="396" y="110" width="24" height="2" fill="#d9c7b0"/>
 <text x="386" y="188" text-anchor="middle" style="font:700 7px monospace;letter-spacing:2px;fill:#ff5a5a">VOCAL BOOTH</text>
 <rect x="20" y="198" width="92" height="18" fill="#0a0204" stroke="#ff3a3a" stroke-width="2"/><text x="66" y="211" text-anchor="middle" style="font:700 8px monospace;letter-spacing:1px;fill:#ffd36b">VOICE NOTES</text>
 <rect x="24" y="222" width="84" height="36" fill="#0a0204"/><rect x="27" y="225" width="78" height="30" fill="#6b0f1a"/>
@@ -457,6 +465,17 @@ function bubble(c,x,y,t){
  c.fillStyle="#14060a";c.textAlign="center";c.fillText(t,x,y+12);
 }
 function render(){if(scene==="studio")renderStudio();else renderStreet()}
+function drawVocal(c,x,y,tm){
+ var bop=Math.round(Math.abs(Math.sin(tm*Math.PI))*2),ph=Math.floor(tm/2)%3,X=x+(ph===2?5:0),Y=y-bop+(ph===2?1:0),sk="#c98a5e",hr="#14060a",i,R;
+ c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+35,18,3);
+ R=[[5,29,8,3,"#d9c7b0"],[12,29,8,3,"#d9c7b0"],[4,26,8,3,"#8f0b1f"],[12,26,8,3,"#8f0b1f"],[5,21,6,6,"#c8102e"],[13,21,6,6,"#c8102e"],[3,12,18,10,"#c8102e"],[7,12,3,9,"#8f0b1f"],[14,12,3,9,"#8f0b1f"],[10,12,4,6,"#d9c7b0"],[6,4,12,8,sk],[6,0,12,4,hr],[5,2,2,6,hr],[17,2,2,6,hr],[9,7,2,2,"#0a0204"],[14,7,2,2,"#0a0204"],[9,10,6,2,hr]];
+ for(i=0;i<R.length;i++){c.fillStyle=R[i][4];c.fillRect(X+R[i][0],Y+R[i][1],R[i][2],R[i][3])}
+ if(Math.floor(tm*2)%2){c.fillStyle="#0a0204";c.fillRect(X+10,Y+11,4,2)}
+ c.fillStyle="#ff9be4";c.fillRect(X+4,Y-2,16,2);c.fillRect(X+3,Y,2,4);c.fillRect(X+19,Y,2,4);
+ c.fillStyle="#0a0204";c.fillRect(X+2,Y+4,4,6);c.fillRect(X+18,Y+4,4,6);c.fillStyle="#ff5fd0";c.fillRect(X+2,Y+4,1,6);c.fillRect(X+21,Y+4,1,6);
+ var R2=ph===0?[[0,9,3,10,"#c8102e"],[0,4,4,4,sk],[21,9,3,10,"#c8102e"],[20,4,4,4,sk]]:ph===1?[[1,-6,3,18,"#c8102e"],[1,-9,3,3,sk],[20,-6,3,18,"#c8102e"],[20,-9,3,3,sk]]:[[1,12,3,9,"#c8102e"],[1,21,3,3,sk],[20,12,8,3,"#c8102e"],[28,11,3,4,sk]];
+ for(i=0;i<R2.length;i++){c.fillStyle=R2[i][4];c.fillRect(X+R2[i][0],Y+R2[i][1],R2[i][2],R2[i][3])}
+}
 var STQ=[[0,"was that ok?"],[1,"keep that one"],[1,"go again?"],[0,"one more take"]];
 function renderStudio(){
  camera();cx.setTransform(1,0,0,1,-camX,-camY);cx.clearRect(camX,camY,VW,VH);
@@ -472,11 +491,19 @@ function renderStudio(){
  var bn=fxo?Math.round(Math.abs(Math.sin(tm*Math.PI))*3):0;
  cx.fillStyle="#ff5a5a";
  [[66,282],[376,312]].forEach(function(z){var yy=z[1]+(fxo?bn:1);cx.fillRect(z[0]-6,yy-6,12,2);cx.fillRect(z[0]-4,yy-4,8,2);cx.fillRect(z[0]-2,yy-2,4,2)});
+ cx.fillStyle="#0a0204";cx.fillRect(388,106,5,10);cx.fillStyle="#d9c7b0";cx.fillRect(393,107,2,8);
+ cx.fillStyle="rgba(20,6,10,.55)";cx.fillRect(386,103,2,16);cx.fillStyle="#d9c7b0";cx.fillRect(385,102,4,1);cx.fillRect(385,119,4,1);
+ cx.fillStyle=(fxo&&beat%2===0)?"#ff9be4":"#a0409a";cx.fillRect(352,80,46,1);cx.fillRect(352,89,46,1);
+ for(i=0;i<10;i++){var on=fxo?((beat+i)%3===0):(i%2===0);cx.fillStyle=on?(i%2?"#ffd36b":"#ff9be4"):"#4a2a40";cx.fillRect(350+i*7,76+((i%2)?2:0),3,3);if(on&&fxo){cx.fillStyle="rgba(255,190,240,.25)";cx.fillRect(349+i*7,75+((i%2)?2:0),5,5)}}
+ var ba=t0*0.8;cx.fillStyle="#0a0204";cx.fillRect(410,76,2,6);cx.fillStyle="#c9c2d8";cx.fillRect(405,82,12,12);cx.fillStyle="#ffffff";
+ for(i=0;i<6;i++){var gx=405+((i*5+Math.floor(ba*6))%12),gy=82+((i*7)%12);cx.fillRect(gx,gy,2,2)}
+ cx.fillStyle="#8a7fa8";cx.fillRect(405,88,12,2);cx.fillRect(409,82,2,12);
+ if(fxo){for(i=0;i<5;i++){var sa=ba+i*1.26;cx.fillStyle="rgba(255,"+(150+i*20)+",230,"+(0.3+0.4*Math.abs(Math.sin(sa*2)))+")";cx.fillRect(Math.round(386+Math.cos(sa)*34),Math.round(125+Math.sin(sa*1.3)*22),3,3)}}
  var ents=[{y:player.y,me:1},{y:100,j:1},{y:96,m:1}];ents.sort(function(a,b){return a.y-b.y});
  var st=Math.floor(frame/8)%2;
  for(i=0;i<ents.length;i++){var en=ents[i];
   if(en.j)drawPerf(cx,196,100,1,t0);
-  else if(en.m){drawPerf(cx,356,96,0,t0)}
+  else if(en.m){drawVocal(cx,360,98,t0)}
   else drawSprite(cx,player.s,player.x,player.y+(player.walk&&st?-1:0),player.walk?(st?1:-1):0);
  }
  cx.fillStyle="rgba(255,210,210,.10)";cx.fillRect(348,92,76,80);cx.fillStyle="rgba(255,255,255,.12)";cx.fillRect(352,96,3,60);cx.fillRect(360,96,1,40);
