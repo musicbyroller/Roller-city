@@ -1773,7 +1773,10 @@ function audioTick(){
  if(roomId){sp=roomId==="presave"?1:0;vp=roomId==="vinyl"?1:0}
  if(scene==="shop")vp=blocking?0.6:0.85;
  if(scene==="vinyl")vp=blocking?0.6:1;
- if(AUD.stageG){var t2=c.currentTime;AUD.stageG.gain.setTargetAtTime(0.8*sp*sp,t2,0.25);AUD.stageLp.frequency.setTargetAtTime(500*Math.pow(36,sp),t2,0.25)}
+ if(AUD.stageG){var t2=c.currentTime,gp=0.8*sp*sp,fp=500*Math.pow(36,sp),gc=0,fc=fp;
+  if(scene==="club"){gc=blocking?0.5:0.85;fc=blocking?2500:18000}
+  else if(scene==="street"&&!roomId){gc=0.5*prox*prox;fc=350+250*prox}
+  AUD.stageG.gain.setTargetAtTime(Math.max(gp,gc),t2,0.25);AUD.stageLp.frequency.setTargetAtTime(gc>gp?fc:fp,t2,0.25)}
  var bp=Math.max(0,1-zd(156,274)/55)*(1-prox);if(roomId)bp=roomId==="shop"?0.8:0;
  if(AUD.beepG)AUD.beepG.gain.setTargetAtTime(0.9*bp*bp,c.currentTime,0.15);
  if(AUD.vinylG){var t3=c.currentTime;AUD.vinylG.gain.setTargetAtTime(1.3*vp*vp,t3,0.25);AUD.vinylLp.frequency.setTargetAtTime(500*Math.pow(36,vp),t3,0.25)}
@@ -1782,7 +1785,7 @@ function audioTick(){
  if(AUD.studioG)AUD.studioG.gain.setTargetAtTime(scene==="studio"?(blocking?0.4:0.85):0,c.currentTime,0.35);
  if(AUD.songG){
   var tt=c.currentTime;
-  AUD.songG.gain.setTargetAtTime((scene==="street"||scene==="club")?0.1+0.8*prox*prox:0,tt,0.25);
+  AUD.songG.gain.setTargetAtTime(0,tt,0.25);
   AUD.songLp.frequency.setTargetAtTime(600*Math.pow(30,prox),tt,0.25);
  }
  if(scene==="street")for(var i=0;i<cars.length;i++){
