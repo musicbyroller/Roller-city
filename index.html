@@ -758,6 +758,19 @@ function clubRoute(b){
 }
 var CL_SQ=["the bass is shaking the floor","step on the dance floor","tap the decks for the album","pre-save at the bar"];
 var CL_DJ=[0,4];
+function drawJacksonDJ(c,x,y,tm){
+ var S=1.3,ax=x+12,ay=y+38,nod=Math.floor(tm*2)%2,Y=y+nod,i,R,sk="#e0a97e",hr="#3b1a12";
+ c.save();c.translate(ax,ay);c.scale(S,S);c.translate(-ax,-ay);
+ R=[[3,10,18,11,"#c8102e"],[11,10,2,11,"#8f0b1f"],[5,19,14,9,"#3a0a12"],[5,19,14,1,"#6b0f1a"],[10,9,4,2,sk],[6,0,12,10,hr],[5,4,1,4,sk],[18,4,1,4,sk],[7,0,10,2,"#4a2418"],[3,20,3,10,"#c8102e"],[18,20,3,10,"#c8102e"]];
+ for(i=0;i<R.length;i++){c.fillStyle=R[i][4];c.fillRect(x+R[i][0],Y+R[i][1],R[i][2],R[i][3])}
+ c.fillStyle="#d9c7b0";c.fillRect(x+7,Y+9,10,2);c.fillStyle="#0a0204";c.fillRect(x+3,Y+10,5,5);c.fillRect(x+16,Y+10,5,5);c.fillStyle="#d9c7b0";c.fillRect(x+3,Y+10,5,1);c.fillRect(x+16,Y+10,5,1);
+ c.fillStyle=sk;c.fillRect(x+7,Y+4,10,7);c.fillStyle=hr;c.fillRect(x+6,Y,12,4);c.fillRect(x+5,Y+2,2,5);c.fillRect(x+17,Y+2,2,5);
+ c.fillStyle="#0a0204";c.fillRect(x+9,Y+6,2,2);c.fillRect(x+14,Y+6,2,2);c.fillStyle="#8f4a2a";c.fillRect(x+10,Y+9,4,1);
+ c.fillStyle="#d9c7b0";c.fillRect(x+7,Y+9,0,0);c.fillStyle="#0a0204";c.fillRect(x+3,Y+5,4,6);c.fillRect(x+17,Y+5,4,6);c.fillRect(x+5,Y+2,14,1);
+ c.restore();
+}
+function clubSay(c,x,y,t){c.font="bold 10px monospace";var w=c.measureText(t).width+12;x=Math.max(w/2+4,Math.min(436-w/2,x));bubble(c,x,y,t)}
+var CL_NPCQ=["Tap the decks for the album","Jukebox has every track","Stand on the floor to dance","Show dates are on the board","Pre-save at the bar","Join the guest list poster"];
 function renderClub(){
  camera();cx.setTransform(1,0,0,1,-camX,-camY);cx.clearRect(camX,camY,VW,VH);
  var tm=performance.now()/508,fxo=!RM,beat=Math.floor(tm),fr=tm-beat,i,gx,gy,st=Math.floor(frame/8)%2;
@@ -782,8 +795,10 @@ function renderClub(){
  var bt=beat%2;
  // DJs behind the decks
  var dj0=Math.round(Math.sin(tm*3.1)*3),dj1=Math.round(Math.sin(tm*3.1+2)*3);
- drawLook(cx,PL[0],170,34+(fxo?bt:0),0);drawLook(cx,PL[4],246,34+(fxo?1-bt:0),0);
- cx.fillStyle=PL[0].skin;cx.fillRect(177+dj0,77,4,3);cx.fillRect(250+dj1,77,4,3);
+ cx.save();cx.beginPath();cx.rect(0,0,440,78);cx.clip();
+ drawVocal(cx,172,44,fxo?tm%2:0);drawJacksonDJ(cx,244,44,fxo?tm:0);
+ cx.restore();
+ cx.fillStyle="#c98a5e";cx.fillRect(179+dj0,80,5,3);cx.fillStyle="#e0a97e";cx.fillRect(254+dj1,80,5,3);
  for(i=0;i<ents.length;i++){var en=ents[i];
   if(en.me){
    var sw=dn?(bt?1:-1):(player.walk?(st?1:-1):0),by=dn?(bt?-3:0):(player.walk&&st?-1:0),bx=dn?(bt?2:-2):0;
@@ -805,7 +820,9 @@ function renderClub(){
  var nr=clubNear();if(nr&&!blocking)bubble(cx,pcx,player.y-12,CL_TIP[nr]);
  else if(onFl&&!blocking&&!player.walk)bubble(cx,pcx,player.y-12,"DANCING!");
  if(hiN>0&&hiB){hiN--;cx.strokeStyle=(Math.floor(hiN/5)%2)?"#ffd36b":"#ff3a3a";cx.lineWidth=2;cx.strokeRect(hiB.r[0]+1,hiB.r[1]+1,hiB.r[2]-2,hiB.r[3]-2)}
- bubble(cx,300,384,CL_SQ[Math.floor(performance.now()/3200)%4]);
+ var SP=[[184,6,0],[256,6,1],[DP[0][0]+12,DP[0][1]-22,2],[DP[1][0]+12,DP[1][1]-22,3],[404,142,4],[DP[3][0]+12,DP[3][1]-22,5]],sk2=Math.floor(performance.now()/3200)%6,near2=-1,nd=2500;
+ for(i=0;i<SP.length;i++){var ndx=SP[i][0]-pcx,ndy=(i<2?84:SP[i][1]+30)-pcy,d2=ndx*ndx+ndy*ndy;if(d2<nd){nd=d2;near2=i}}
+ var si=near2>=0?near2:sk2;if(!blocking)clubSay(cx,SP[si][0],SP[si][1],CL_NPCQ[SP[si][2]]);
 }
 var BQ=["Well hello there, superstar! Welcome to the Roller box office!","Shows? Nothing announced just yet, but trust me, something is rolling your way.","Join the list and you will hear first when dates drop. Tickets, news, the lot.","Go on, glide on over and sign up. Groovy!"];
 var bq=0,bt=0,bsent=0;
