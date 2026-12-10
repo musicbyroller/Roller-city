@@ -1621,7 +1621,7 @@ function charSelect(){
  document.getElementById("go").focus();
 }
 
-var AUD={beepG:null,vinylG:null,vinylLp:null,stageG:null,stageLp:null,streetG:null,ctx:null,on:true,master:null,thump:0,hasSong:false,songG:null,songLp:null,white:null,brown:null,kick:null,next:0,cool:[0,0]};
+var AUD={beepG:null,vinylG:null,vinylLp:null,stageG:null,stageLp:null,streetG:null,ctx:null,on:true,master:null,thump:0,hasSong:true,songG:null,songLp:null,white:null,brown:null,kick:null,next:0,cool:[0,0]};
 try{AUD.on=localStorage.getItem("rc_snd")!=="off"}catch(e){}
 var sndBtn=document.getElementById("snd");
 function sndLabel(){sndBtn.textContent="Sound: "+(AUD.on?"on":"off");sndBtn.setAttribute("aria-pressed",String(AUD.on))}
