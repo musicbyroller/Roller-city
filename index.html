@@ -2105,7 +2105,7 @@ ROOMS.arc2.after=function(){
 /* ---------- GAME 3: ROLLER GRAND PRIX ---------- */
 ROOMS.arc3=function(){
  var b="";try{b=localStorage.getItem("rc_f1")||""}catch(e){}
- return'<h2 id="ovt">ROLLER GRAND PRIX</h2><span class="tag" id="f1best">BEST LAP: '+(b?(+b/1000).toFixed(2)+"s":"--")+'</span><canvas id="f1c" width="220" height="300" style="width:100%;max-width:280px;display:block;margin:10px auto;border:3px solid #8f0b1f;background:#1d4a22;touch-action:none;image-rendering:pixelated" aria-label="Top-down racing game"></canvas><p id="f1p" style="text-align:center;margin:0 0 8px">Pick your car. Your car sticks to the track: HOLD your finger (or space / up arrow) to drive, let go to brake. Tilt, slide your finger or use left/right to change lane and overtake. 3 laps, 5 cars.</p><div id="f1r"></div><div class="list" id="f1l"><button class="btn hot" type="button" data-c="0"><span>Red car</span><span>go</span></button><button class="btn" type="button" data-c="1"><span>Claret car</span><span>go</span></button><button class="btn" type="button" data-c="2"><span>Roller pink car</span><span>go</span></button></div>';
+ return'<h2 id="ovt">ROLLER GRAND PRIX</h2><span class="tag" id="f1best">BEST LAP: '+(b?(+b/1000).toFixed(2)+"s":"--")+'</span><canvas id="f1c" width="220" height="300" style="width:100%;max-width:280px;display:block;margin:10px auto;border:3px solid #8f0b1f;background:#1d4a22;touch-action:none;image-rendering:pixelated" aria-label="Top-down racing game"></canvas><p id="f1p" style="text-align:center;margin:0 0 8px">Pick your car. Your car sticks to the track: The car drives itself. HOLD your finger (or space) to move to the right of the track, let go to go back to the left. Dodge the other cars, and get close behind one on a straight for a ROLLER TURBO. 3 laps, 5 cars.</p><div id="f1r"></div><div class="list" id="f1l"><button class="btn hot" type="button" data-c="0"><span>Red car</span><span>go</span></button><button class="btn" type="button" data-c="1"><span>Claret car</span><span>go</span></button><button class="btn" type="button" data-c="2"><span>Roller pink car</span><span>go</span></button></div>';
 };
 ROOMS.arc3.after=function(){
  var cv2=document.getElementById("f1c"),c=cv2.getContext("2d"),msg=document.getElementById("f1p"),rew=document.getElementById("f1r"),lst=document.getElementById("f1l"),bEl=document.getElementById("f1best");
@@ -2139,24 +2139,24 @@ ROOMS.arc3.after=function(){
  var LIV=[["#d8132b","#ffffff"],["#7b1e3a","#8fc9ee"],["#ff5fc8","#ffffff"],["#2a8fd8","#ffffff"],["#ffd24a","#222222"],["#e9f0e9","#c8102e"]];
  var gasT=false,gasK=false,touchX=null,SEG=0,cars=[],me=null,st="idle",cd=0,raceT=0,steerKey=0,touchS=0,tilt=0,tiltOn=false,tiltT=0,lapT=0,finishInfo=null,col=0;
  track("f1/open");
- function mk(i,livery,ai){var idx=8+i*7,a=ang(idx),lat=(i%2?1:-1)*11;var x=P[idx][0]-Math.sin(a)*lat,y=P[idx][1]+Math.cos(a)*lat;return{x:x,y:y,h:a,v:0,idx:idx,laps:0,ai:ai,liv:livery,lane:(Math.random()-.5)*16,vm:128+Math.random()*16,fin:false,off:false}}
+ function mk(i,livery,ai){var idx=8+i*7,a=ang(idx),lat=(i%2?1:-1)*11;var x=P[idx][0]-Math.sin(a)*lat,y=P[idx][1]+Math.cos(a)*lat;return{x:x,y:y,h:a,v:0,idx:idx,laps:0,ai:ai,liv:livery,lane:(Math.random()<.5?-1:1)*(8+Math.random()*5),vm:128+Math.random()*16,fin:false,off:false}}
  function setup(){cars=[];var l=[0,1,2,3,4,5].filter(function(z){return z!==col});me=mk(4,LIV[col],false);me.rail=true;me.u=me.idx;me.lat=0;me.x=P[me.idx][0];me.y=P[me.idx][1];me.h=ang(me.idx);cars.push(me);for(var i=0;i<4;i++)cars.push(mk(i,LIV[l[i]],true));raceT=0;lapT=0;finishInfo=null;rew.innerHTML=""}
  function near(o){var b=1e9,bi=o.idx;for(var d=-6;d<=22;d++){var i=(o.idx+d+N)%N,dx=P[i][0]-o.x,dy=P[i][1]-o.y,q=dx*dx+dy*dy;if(q<b){b=q;bi=i}}var prev=o.idx;o.idx=bi;if(prev>N*0.75&&bi<N*0.25){o.laps++;o.lapped=true}else if(prev<N*0.25&&bi>N*0.75){o.laps--}return Math.sqrt(b)}
  function prog(o){return o.laps*N+o.idx}
  function pos(){var p=prog(me),r=1;cars.forEach(function(o){if(o!==me&&prog(o)>=p)r++});return r}
  function ord(n){return n+(n===1?"st":n===2?"nd":n===3?"rd":"th")}
  function startRace(){setup();st="cd";cd=3.2;msg.textContent="Get ready...";lst.style.display="none";track("f1/start");track("f1/car/"+col)}
- function permit(){try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){DeviceOrientationEvent.requestPermission().catch(function(){})}}catch(e){}}
- function onTilt(e){if(e.gamma==null)return;var a=0;try{a=(screen.orientation&&screen.orientation.angle)||window.orientation||0}catch(x){}var g=e.gamma;if(a===90)g=-e.beta;else if(a===270||a===-90)g=e.beta;else if(a===180)g=-g;tilt=Math.max(-1,Math.min(1,g/22));tiltOn=true;tiltT=performance.now()}
- window.addEventListener("deviceorientation",onTilt);
- lst.addEventListener("click",function(e){var b=e.target.closest("button[data-c]");if(!b)return;col=+b.getAttribute("data-c");permit();startRace()});
+ 
+ 
+ 
+ lst.addEventListener("click",function(e){var b=e.target.closest("button[data-c]");if(!b)return;col=+b.getAttribute("data-c");startRace()});
  function sx(e){var r=cv2.getBoundingClientRect();return (e.clientX-r.left)/r.width}
  var dragging=false;
  cv2.addEventListener("pointerdown",function(e){dragging=true;try{cv2.setPointerCapture(e.pointerId)}catch(x){}touchX=sx(e);gasT=true});
  cv2.addEventListener("pointermove",function(e){if(dragging){touchX=sx(e)}});
  function rel(){dragging=false;gasT=false;touchX=null}cv2.addEventListener("pointerup",rel);cv2.addEventListener("pointercancel",rel);
- function kd(e){if(e.key==="ArrowUp"||e.key===" "){e.preventDefault();e.stopPropagation();gasK=true}else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();steerKey=e.key==="ArrowLeft"?-1:1}}
- function ku(e){if(e.key==="ArrowUp"||e.key===" ")gasK=false;if(e.key==="ArrowLeft"&&steerKey<0||e.key==="ArrowRight"&&steerKey>0)steerKey=0}
+ function kd(e){if(e.key==="ArrowUp"||e.key===" "||e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();e.stopPropagation();gasK=true}}
+ function ku(e){if(e.key==="ArrowUp"||e.key===" "||e.key==="ArrowRight"||e.key==="ArrowDown")gasK=false}
  window.addEventListener("keydown",kd,true);window.addEventListener("keyup",ku,true);
  function finish(){
   st="done";var p=pos();finishInfo=p;track("f1/finish/"+p);
@@ -2166,9 +2166,12 @@ ROOMS.arc3.after=function(){
  }
  (function(){var t=0;for(var i=0;i<N;i++){var a=P[i],b=P[(i+1)%N];t+=Math.hypot(b[0]-a[0],b[1]-a[1])}SEG=t/N})();
  function railStep(o,dt,s){
-  var gas=gasT||gasK||window.AUTO;o.lat+=(s*17-o.lat)*Math.min(1,dt*6);
-  var vmax=150*(1-Math.min(0.3,CURV[o.idx]*1.6));
-  if(gas){o.v=o.v<vmax?Math.min(vmax,o.v+110*dt):Math.max(vmax,o.v-140*dt)}else o.v=Math.max(0,o.v-150*dt);
+  o.lat+=(s*17-o.lat)*Math.min(1,dt*6);
+  var vmax=142*(1-Math.min(0.3,CURV[o.idx]*1.6)),tb=false;
+  if(CURV[o.idx]<0.06){for(var q=0;q<cars.length;q++){var oc=cars[q];if(oc===o)continue;var pd=(prog(oc)-prog(o))*SEG;if(pd>0&&pd<60){tb=true;break}}}
+  if(tb)o.tbT=0.5;else if(o.tbT>0)o.tbT-=dt;o.turbo=o.tbT>0;
+  if(o.turbo)vmax*=1.13;
+  o.v=o.v<vmax?Math.min(vmax,o.v+120*dt):Math.max(vmax,o.v-140*dt);
   var pu=o.u;o.u+=o.v*dt/SEG;if(o.u>=N){o.u-=N;o.laps++;o.lapped=true}
   var i=Math.floor(o.u),f=o.u-i,a=P[i%N],b=P[(i+1)%N];o.idx=i%N;
   var h=ang(o.idx),nh=ang(o.idx+1),dh=nh-h;while(dh>Math.PI)dh-=6.2832;while(dh<-Math.PI)dh+=6.2832;o.h=h+dh*f;
@@ -2185,15 +2188,15 @@ ROOMS.arc3.after=function(){
  function aiSteer(o){var j=(o.idx+7)%N,a=ang(j),tx=P[j][0]-Math.sin(a)*o.lane,ty=P[j][1]+Math.cos(a)*o.lane,want=Math.atan2(ty-o.y,tx-o.x),d=want-o.h;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return Math.max(-1,Math.min(1,d*3))}
  function frame(now){
   if(!alive)return;var dt=Math.min(0.05,(now-last)/1000);last=now;
-  if(st==="cd"){cd-=dt;if(cd<=0){st="race";raceT=0;lapT=0;msg.textContent="HOLD to drive, let go to brake!"}}
+  if(st==="cd"){cd-=dt;if(cd<=0){st="race";raceT=0;lapT=0;msg.textContent="Hold = right, let go = left. Dodge and draft!"}}
   if(st==="race"||st==="cd"){
-   var s=0;if(steerKey)s=steerKey;else if(touchX!=null)s=Math.max(-1,Math.min(1,(touchX-0.5)*2.6));else if(tiltOn&&now-tiltT<600)s=Math.abs(tilt)<0.08?0:tilt;
+   var s=(gasT||gasK)?1:-1;
    if(st==="race"){raceT+=dt;cars.forEach(function(o){if(o.fin){return}step(o,dt,o.ai?aiSteer(o):s);if(o.lapped){o.lapped=false;if(o===me&&o.laps>0){var lt=raceT-lapT;lapT=raceT;var b=0;try{b=+localStorage.getItem("rc_f1")||0}catch(e){}if(!b||lt*1000<b){try{localStorage.setItem("rc_f1",String(Math.round(lt*1000)))}catch(e){}bEl.textContent="BEST LAP: "+lt.toFixed(2)+"s"}}if(o===me&&o.laps>=LAPS)finish()}});
     for(var a=0;a<cars.length;a++)for(var b2=a+1;b2<cars.length;b2++){var A=cars[a],B=cars[b2],dx=B.x-A.x,dy=B.y-A.y,dd=Math.sqrt(dx*dx+dy*dy);if(dd<11&&dd>0){var pu=(11-dd)/2;A.x-=dx/dd*pu;A.y-=dy/dd*pu;B.x+=dx/dd*pu;B.y+=dy/dd*pu;A.v*=0.985;B.v*=0.985}}}
   }
   draw();raf=requestAnimationFrame(frame);
  }
- function car(o){c.save();c.translate(o.x,o.y);c.rotate(o.h);c.fillStyle="rgba(0,0,0,.35)";c.fillRect(-7,-3,15,7);c.fillStyle="#111";c.fillRect(-7,-5,4,3);c.fillRect(-7,3,4,3);c.fillRect(3,-5,4,3);c.fillRect(3,3,4,3);c.fillStyle=o.liv[0];c.fillRect(-6,-2,13,5);c.fillRect(5,-1,5,3);c.fillStyle=o.liv[1];c.fillRect(-8,-4,2,9);c.fillRect(9,-3,2,7);c.fillRect(-1,-1,4,3);c.fillStyle="#111";c.fillRect(1,0,2,1);c.restore()}
+ function car(o){c.save();c.translate(o.x,o.y);c.rotate(o.h);c.fillStyle="rgba(0,0,0,.35)";c.fillRect(-7,-3,15,7);c.fillStyle="#111";c.fillRect(-7,-5,4,3);c.fillRect(-7,3,4,3);c.fillRect(3,-5,4,3);c.fillRect(3,3,4,3);if(o.turbo){c.fillStyle=Math.floor(performance.now()/60)%2?"#ffd36b":"#ff5a2a";c.fillRect(-15,-1,8,3);c.fillStyle="#fff";c.fillRect(-11,0,4,1)}c.fillStyle=o.liv[0];c.fillRect(-6,-2,13,5);c.fillRect(5,-1,5,3);c.fillStyle=o.liv[1];c.fillRect(-8,-4,2,9);c.fillRect(9,-3,2,7);c.fillRect(-1,-1,4,3);c.fillStyle="#111";c.fillRect(1,0,2,1);c.restore()}
  function draw(){
   var cx=me?me.x-110+Math.cos(me.h)*30:0,cy=me?me.y-150+Math.sin(me.h)*30:0;if(!me){cx=P[0][0]-110;cy=P[0][1]-150}
   cx=Math.max(0,Math.min(W-220,cx));cy=Math.max(0,Math.min(H-300,cy));
@@ -2201,11 +2204,12 @@ ROOMS.arc3.after=function(){
   c.save();c.translate(-Math.round(cx),-Math.round(cy));cars.forEach(car);c.restore();
   c.fillStyle="rgba(10,2,4,.75)";c.fillRect(0,0,220,18);c.font="bold 10px monospace";c.textAlign="left";c.fillStyle="#ffd36b";
   if(me){c.fillText(ord(pos())+"/5",5,13);c.textAlign="center";c.fillText("LAP "+Math.min(LAPS,me.laps+1)+"/"+LAPS,110,13);c.textAlign="right";c.fillText(raceT.toFixed(1)+"s",215,13)}else{c.textAlign="center";c.fillText("ROLLER GRAND PRIX",110,13)}
+  if(st==="race"&&me&&me.turbo){c.textAlign="center";c.font="bold 16px monospace";c.fillStyle=Math.floor(performance.now()/100)%2?"#ff9be4":"#ffd36b";c.fillText("ROLLER TURBO!",110,44)}
   if(st==="cd"){c.textAlign="center";c.font="bold 48px monospace";c.fillStyle="#ffd36b";c.fillText(cd>2.2?"3":cd>1.2?"2":cd>0.2?"1":"GO",110,150)}
   if(st==="race"&&raceT<1.2){c.textAlign="center";c.font="bold 30px monospace";c.fillStyle="#5be37a";c.fillText("GO!",110,150)}
   if(st==="done"){c.fillStyle="rgba(10,2,4,.7)";c.fillRect(0,110,220,70);c.textAlign="center";c.font="bold 20px monospace";c.fillStyle=finishInfo===1?"#5be37a":"#ffd36b";c.fillText(finishInfo===1?"WINNER!":ord(finishInfo)+" PLACE",110,142);c.font="bold 10px monospace";c.fillStyle="#d9c7b0";c.fillText(raceT.toFixed(1)+"s",110,162)}
  }
- var obs=new MutationObserver(function(){if(!ov.classList.contains("on")||!document.getElementById("f1c")){alive=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",kd,true);window.removeEventListener("keyup",ku,true);window.removeEventListener("deviceorientation",onTilt);obs.disconnect()}});
+ var obs=new MutationObserver(function(){if(!ov.classList.contains("on")||!document.getElementById("f1c")){alive=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",kd,true);window.removeEventListener("keyup",ku,true);obs.disconnect()}});
  obs.observe(ov,{attributes:true,childList:true,subtree:true});
  last=performance.now();raf=requestAnimationFrame(frame);
 };
