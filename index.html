@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Roller City</title>
+<meta name="description" content="Roller City: skate round a pixel-art town to hear the album, shop merch and vinyl, watch the videos and get pre-saves, shows and news from Roller (MATTII and Jackson Homer).">
+<meta name="theme-color" content="#14060a">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Roller City">
+<meta property="og:title" content="Roller City - the world of Roller">
+<meta property="og:description" content="Skate into the club, studio, cinema and more. Music, merch, vinyl and pre-saves from Roller.">
+<meta property="og:url" content="https://rollerhq.co.uk/"><meta property="og:image" content="https://rollerhq.co.uk/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The red and black pixel-art street of Roller City with the merch shop, studio, ticket booth and vinyl shop.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://rollerhq.co.uk/og.png">
+<link rel="canonical" href="https://rollerhq.co.uk/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2314060a'/%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8102e'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2314060a'/%3E%3Ccircle cx='8' cy='8' r='1.5' fill='%23ffd36b'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A top-down pixel-art city game for a band's link in bio. Walk a skating character around a 70s red-and-black street and into a club, merch shop, studio, cinema, vinyl shop, pre-save stage, dance floor and ticket booth, where each door opens songs, merch and other links. Looks like a retro Club Penguin-style town game. Also called a link in bio game or interactive music hub.">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -15,6 +24,7 @@ button,a{font:inherit}
 </style>
 </head>
 <body>
+<noscript><p style="padding:16px;color:#e9d9c3;font:14px monospace">Roller City needs JavaScript. Roller links: <a style="color:#ff5a5a" href="https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj">Spotify</a> | <a style="color:#ff5a5a" href="https://www.instagram.com/rollerhq/">Instagram</a> | <a style="color:#ff5a5a" href="https://www.youtube.com/@ROLLER_HQ">YouTube</a> | <a style="color:#ff5a5a" href="https://elasticstage.com/roller">Vinyl</a></p></noscript>
 <main id="app" style="width:100%;max-width:1100px;padding:12px">
 <style>
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
@@ -1630,7 +1640,7 @@ function audioStart(){
   AUD.kick=c.createBiquadFilter();AUD.kick.type="lowpass";AUD.kick.frequency.value=200;AUD.kick.connect(AUD.master);
   AUD.next=c.currentTime+0.2;
   setInterval(sched,100);
-  loadSong(c);loadStage(c);loadCrowd(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);
+  loadStage(c);loadCrowd(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);
   if(c.state==="suspended")c.resume();
  }catch(e){AUD.ctx=null}
 }
