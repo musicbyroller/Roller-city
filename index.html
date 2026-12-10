@@ -759,10 +759,12 @@ function clubRoute(b){
 var CL_SQ=["the bass is shaking the floor","step on the dance floor","tap the decks for the album","pre-save at the bar"];
 var CL_DJ=[0,4];
 function drawJacksonDJ(c,x,y,tm){
- var S=1.3,ax=x+12,ay=y+38,nod=Math.floor(tm*2)%2,Y=y+nod,i,R,sk="#e0a97e",hr="#3b1a12";
+ var S=1,ax=x+12,ay=y+38,nod=Math.floor(tm*2)%2,Y=y+nod,i,R,sk="#e0a97e",hr="#3b1a12";
  c.save();c.translate(ax,ay);c.scale(S,S);c.translate(-ax,-ay);
- R=[[3,10,18,11,"#c8102e"],[11,10,2,11,"#8f0b1f"],[5,19,14,9,"#3a0a12"],[5,19,14,1,"#6b0f1a"],[10,9,4,2,sk],[6,0,12,10,hr],[5,4,1,4,sk],[18,4,1,4,sk],[7,0,10,2,"#4a2418"],[3,20,3,10,"#c8102e"],[18,20,3,10,"#c8102e"]];
+ R=[[3,10,18,11,"#c8102e"],[11,10,2,11,"#8f0b1f"],[5,19,14,9,"#3a0a12"],[5,19,14,1,"#6b0f1a"],[10,9,4,2,sk],[6,0,12,10,hr],[5,4,1,4,sk],[18,4,1,4,sk],[7,0,10,2,"#4a2418"],[5,28,6,4,"#14060a"],[13,28,6,4,"#14060a"]];
+ var up=Math.floor(tm/2)%2,AR=up?[[0,9,3,10,"#c8102e"],[0,4,4,4,sk],[21,-6,3,18,"#c8102e"],[20,-9,3,3,sk]]:[[0,9,3,10,"#c8102e"],[0,4,4,4,sk],[21,9,3,10,"#c8102e"],[20,4,4,4,sk]];
  for(i=0;i<R.length;i++){c.fillStyle=R[i][4];c.fillRect(x+R[i][0],Y+R[i][1],R[i][2],R[i][3])}
+ for(i=0;i<AR.length;i++){c.fillStyle=AR[i][4];c.fillRect(x+AR[i][0],Y+AR[i][1],AR[i][2],AR[i][3])}
  c.fillStyle="#d9c7b0";c.fillRect(x+7,Y+9,10,2);c.fillStyle="#0a0204";c.fillRect(x+3,Y+10,5,5);c.fillRect(x+16,Y+10,5,5);c.fillStyle="#d9c7b0";c.fillRect(x+3,Y+10,5,1);c.fillRect(x+16,Y+10,5,1);
  c.fillStyle=sk;c.fillRect(x+7,Y+4,10,7);c.fillStyle=hr;c.fillRect(x+6,Y,12,4);c.fillRect(x+5,Y+2,2,5);c.fillRect(x+17,Y+2,2,5);
  c.fillStyle="#0a0204";c.fillRect(x+9,Y+6,2,2);c.fillRect(x+14,Y+6,2,2);c.fillStyle="#8f4a2a";c.fillRect(x+10,Y+9,4,1);
