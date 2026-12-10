@@ -461,13 +461,13 @@ function enterCinema(){
  if(scene==="cinema")return;
  STR={W:W,H:H,SOL:SOLIDS,TRIG:TRIG};scene="cinema";W=440;H=440;SOLIDS=CI_SOLIDS;TRIG=CI_TRIG;sat=false;
  player.x=56;player.y=340;target=null;path=[];hiN=0;keys={};cool=true;
- svgEl.style.display="none";svgCinemaEl.style.display="block";studioPlay();
+ svgEl.style.display="none";svgCinemaEl.style.display="block";cinemaPlay();
 }
 function leaveCinema(){
  if(scene!=="cinema")return;
  W=STR.W;H=STR.H;SOLIDS=STR.SOL;TRIG=STR.TRIG;scene="street";sat=false;
  player.x=236;player.y=84;target=null;path=[];keys={};cool=true;
- svgCinemaEl.style.display="none";svgEl.style.display="block";studioStop();
+ svgCinemaEl.style.display="none";svgEl.style.display="block";cinemaStop();
 }
 function sitDown(){sat=true;player.x=249;player.y=171;player.walk=false;target=null;path=[];keys={};openRoom("cinema")}
 function standUp(){sat=false;player.x=222;player.y=171;player.walk=false}
@@ -1107,7 +1107,7 @@ function audioStart(){
   AUD.kick=c.createBiquadFilter();AUD.kick.type="lowpass";AUD.kick.frequency.value=200;AUD.kick.connect(AUD.master);
   AUD.next=c.currentTime+0.2;
   setInterval(sched,100);
-  loadSong(c);loadStage(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);
+  loadSong(c);loadStage(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);
   if(c.state==="suspended")c.resume();
  }catch(e){AUD.ctx=null}
 }
@@ -1133,6 +1133,25 @@ function loadStudioMusic(c){
    if(scene==="studio")studioPlay();
   }).catch(function(){});
  }catch(e){}
+}
+function loadCinemaAmb(c){
+ try{
+  fetch("cinema.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+   return new Promise(function(ok,no){c.decodeAudioData(b,ok,no)});
+  }).then(function(buf){
+   if(AUD.ctx!==c)return;
+   var g=c.createGain();g.gain.value=0;g.connect(AUD.master);AUD.cinG=g;AUD.cinBuf=buf;
+   if(scene==="cinema")cinemaPlay();
+  }).catch(function(){});
+ }catch(e){}
+}
+function cinemaPlay(){
+ var c=AUD.ctx;if(!c||!AUD.cinBuf||!AUD.cinG||AUD.cinSrc)return;
+ var s=c.createBufferSource();s.buffer=AUD.cinBuf;s.loop=true;s.connect(AUD.cinG);s.start();AUD.cinSrc=s;
+}
+function cinemaStop(){
+ var s=AUD.cinSrc;AUD.cinSrc=null;
+ if(s&&AUD.ctx){try{s.stop(AUD.ctx.currentTime+0.8)}catch(e){}}
 }
 function studioPlay(){
  var c=AUD.ctx;if(!c||!AUD.studioBuf||!AUD.studioG||AUD.studioSrc)return;
@@ -1235,7 +1254,8 @@ function audioTick(){
  if(AUD.beepG)AUD.beepG.gain.setTargetAtTime(0.9*bp*bp,c.currentTime,0.15);
  if(AUD.vinylG){var t3=c.currentTime;AUD.vinylG.gain.setTargetAtTime(1.3*vp*vp,t3,0.25);AUD.vinylLp.frequency.setTargetAtTime(500*Math.pow(36,vp),t3,0.25)}
  if(AUD.streetG)AUD.streetG.gain.setTargetAtTime(scene!=="street"?0:(blocking?0.06:0.16),c.currentTime,0.3);
- if(AUD.studioG)AUD.studioG.gain.setTargetAtTime(scene!=="street"?(blocking?0.4:0.85):0,c.currentTime,0.35);
+ if(AUD.cinG)AUD.cinG.gain.setTargetAtTime(scene==="cinema"?(blocking?0.5:0.9):0,c.currentTime,0.35);
+ if(AUD.studioG)AUD.studioG.gain.setTargetAtTime(scene==="studio"?(blocking?0.4:0.85):0,c.currentTime,0.35);
  if(AUD.songG){
   var tt=c.currentTime;
   AUD.songG.gain.setTargetAtTime(scene==="street"?0.1+0.8*prox*prox:0,tt,0.25);
