@@ -427,7 +427,7 @@ var CONFIG={
  films:[{a:"ROLLER",b:"ROLLER CINEMA",bg:"#8f0b1f",fg:"#ffd36b",rgb:"255,58,58"},{a:"NOW SHOWING",b:"MUSIC VIDEOS",bg:"#14060a",fg:"#ff9be4",rgb:"255,155,228"},{a:"VIDEO 1",b:"COMING SOON",bg:"#6b0f1a",fg:"#ffd36b",rgb:"255,58,58"},{a:"VIDEO 2",b:"COMING SOON",bg:"#4a0a3a",fg:"#ff9be4",rgb:"255,155,228"},{a:"VIDEO 3",b:"COMING SOON",bg:"#7a4a00",fg:"#ffffff",rgb:"255,179,71"},{a:"WATCH ON YOUTUBE",b:"@ROLLER_HQ",bg:"#c8102e",fg:"#ffffff",rgb:"255,58,58"}],
  voiceNotes:[{t:"Voice note 1 (soon)",u:""},{t:"Voice note 2 (soon)",u:""},{t:"Voice note 3 (soon)",u:""}],
  demos:[{t:"Demo 1 (soon)",u:""},{t:"Demo 2 (soon)",u:""},{t:"Demo 3 (soon)",u:""}],
- tracks:[{t:"Song 1 (soon)",u:""},{t:"Song 2 (soon)",u:""},{t:"Song 3 (soon)",u:""},{t:"Song 4 (soon)",u:""},{t:"Song 5 (soon)",u:""},{t:"Song 6 (soon)",u:""}]
+ tracks:[{t:"INTRO",u:""},{t:"ROLLER",u:""},{t:"OUT OF BOUNDS",u:""},{t:"SOMEONE I'D LIKE TO KNOW (ft. mustbejohn)",u:""},{t:"MOVE",u:""},{t:"START AGAIN",u:""},{t:"SCRATCH",u:""},{t:"RELEASE",u:""},{t:"GET TO YOU",u:""},{t:"OUTRO",u:""}]
 };
 var W=440,H=680,VW=440,VH=340,camX=0,camY=0,cv=document.getElementById("game"),cx=cv.getContext("2d"),ov=document.getElementById("ov"),box=document.getElementById("box"),toastEl=document.getElementById("toast");
 var PL=[
@@ -1048,8 +1048,8 @@ var started=false,roomId=null,clipAudio=null;
 function stopClip(){if(clipAudio){try{clipAudio.pause()}catch(e){}clipAudio=null}}
 function clips(list,hint){return list.map(function(c){return c.u?'<button class="btn" type="button" data-play="'+esc(c.u)+'"><span>'+esc(c.t)+'</span><span>play</span></button>':link(c.t,"",hint)}).join("")}
 var ROOMS={
- club:function(){var l=CONFIG.tracks.map(function(t){return link(t.t,t.u||CONFIG.links.spotify,"Prototype: this opens the song on Spotify.")}).join("");
-  return'<h2 id="ovt">THE CLUB</h2><span class="tag">PROTOTYPE: sample list</span><p>Pick a record from the jukebox.</p><div class="list">'+l+'</div>'},
+ club:function(){var l=CONFIG.tracks.map(function(t){return link(t.t,t.u||CONFIG.links.spotify,"This opens Roller on Spotify.")}).join("");
+  return'<h2 id="ovt">THE CLUB</h2><span class="tag">THE ALBUM</span><p>Pick a record from the jukebox.</p><div class="list">'+l+'</div>'},
  shop:function(){return'<h2 id="ovt">THE SHOP</h2><p>Merch rail. Tees, posters and more as they land.</p><div class="list">'+link("Open the merch store",CONFIG.links.shop,"Prototype: this opens the merch store.","hot")+'</div>'},
  voicenotes:function(){return'<h2 id="ovt">VOICE NOTES</h2><span class="tag">FROM THE MAKING OF THE ALBUM</span><p>The unpolished first ideas, recorded unsure and unfinished. Tap to listen.</p><div class="list">'+clips(CONFIG.voiceNotes,"Voice note coming soon.")+'</div>'},
  demos:function(){return'<h2 id="ovt">DEMOS</h2><span class="tag">EARLY VERSIONS</span><p>Early takes before the songs became songs. Tap to listen.</p><div class="list">'+clips(CONFIG.demos,"Demo coming soon.")+'</div>'},
