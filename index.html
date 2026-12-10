@@ -175,7 +175,7 @@ var PL=[
 {n:"Headband",g:"she",skin:"#c98a5e",hair:"#2b1510",hs:5,top:"#a0182a",bot:"#14060a",acc:"hoops",body:"f"},
 {n:"Mullet",g:"they",skin:"#f0c9a0",hair:"#3b1a12",hs:8,top:"#d9c7b0",bot:"#14060a",acc:"stud",body:"n"},
 {n:"Sparkle",g:"they",skin:"#6b3f27",hair:"#0a0204",hs:9,top:"#14060a",bot:"#8f0b1f",acc:"lapel",body:"n"}];
-var NAMES=PL.map(function(p){return p.n+" ("+p.g+")"});
+var NAMES=PL.map(function(p){return p.n});
 function drawSprite(c,i,x,y,step){drawLook(c,PL[i],x,y,step)}
 var SOLIDS=[[12,20,144,174],[12,214,144,134],[12,368,144,174],[284,20,144,174],[284,214,144,114],[284,352,144,100],[284,462,144,218],[162,128,22,12],[258,54,16,10]];
 var TRIG=[
@@ -589,7 +589,7 @@ function closeRoom(){
 document.getElementById("skip").addEventListener("click",function(){if(!started)return;openRoom("links")});
 function charSelect(){
  var h='<h2 id="ovt">ROLLER CITY</h2><p>Pick your skater, then roll into town.</p><div class="pick" id="pick">';
- for(var i=0;i<PL.length;i++)h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===player.s)+'" aria-label="'+NAMES[i]+' skater"><canvas width="72" height="132"></canvas><span class="pn">'+PL[i].n+'</span><span class="pg">'+PL[i].g+'</span></button>';
+ for(var i=0;i<PL.length;i++)h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===player.s)+'" aria-label="'+NAMES[i]+' skater"><canvas width="72" height="132"></canvas><span class="pn">'+PL[i].n+'</span></button>';
  h+='</div><div class="row"><button class="btn hot" type="button" id="go">Start skating</button><button class="btn" type="button" id="links0">Skip to links</button></div>';
  box.innerHTML=h;
  var bs=box.querySelectorAll("#pick button");
