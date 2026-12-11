@@ -73,6 +73,12 @@ tr.click,.kpi.click{cursor:pointer}.kpi.click:hover{border-color:var(--red)}tr.c
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .pill.ok{color:var(--ok);border-color:#24502f}.pill.red{color:var(--red);border-color:#5a1a12}.pill.blue{color:var(--blue);border-color:#1d3b55}.pill.warn{color:var(--warn);border-color:#5a4512}
 .bars{display:grid;gap:8px}
+.upload{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:0;border-style:dashed}
+.upload.over{border-color:var(--red);background:var(--panel2)}
+.dropzone{flex:1;display:flex;gap:14px;align-items:center;padding:16px;cursor:pointer}
+.dropzone .ic{font-size:22px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);flex:none}
+.upload .btn{margin-right:16px}
+.dropzone:focus-within,.dropzone:hover{background:var(--panel2)}
 .months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:180px;align-items:end}
 .mcol{display:grid;grid-template-rows:16px 1fr 18px;height:100%;text-align:center;font-size:11px;color:var(--mute)}
 .mcol .mb{align-self:end;background:var(--red);border-radius:4px 4px 0 0;min-height:0}
@@ -612,7 +618,8 @@ VIEWS.merch = () => {
   const empty = !all.length;
   $("main").innerHTML = banner() + `<div class="head"><div><h1>Merch</h1><p>What fans buy from the shop. ${D.merch && D.merch.lastSync ? "Updated from Shopify " + esc(dateGB(D.merch.lastSync)) + "." : "Orders come from Shopify (Setup)."}</p></div>
     <div class="row"><button class="btn" data-act="merchbuyers">Merch buyers as an audience</button></div></div>
-  ${empty ? `<div class="card"><p class="empty">No orders yet. ${LIVE ? "Import a Shopify orders CSV or connect Shopify in Setup." : "Press Load test orders below to see how this looks with made-up orders."}</p><div class="row" style="justify-content:center">${LIVE ? '<button class="btn primary" data-act="setup">Go to Setup</button>' : '<button class="btn primary" id="mtest2">Load test orders</button>'}</div></div>` : `
+  ${uploadBox("merch")}
+  ${empty ? `<div class="card"><p class="empty">No orders yet. Upload a Shopify orders CSV above${LIVE ? ", or connect Shopify in Setup so new orders come in every morning" : ", or press Use test data to see how it looks"}.</p></div>` : `
   <div class="grid kpis">
     <div class="card kpi hi"><div class="l">Sales</div><div class="v">${gbp(revenue).replace(/\.00$/, "")}</div><div class="s">${fmt(ok.length)} orders · ${gbp(ok.length ? revenue / ok.length : 0)} average</div></div>
     <div class="card kpi"><div class="l">Fans who bought</div><div class="v">${fmt(buyers.size)}</div><div class="s">${pct(buyers.size, fans().length)}% of your list</div></div>
@@ -639,7 +646,7 @@ VIEWS.merch = () => {
   wire();
   document.querySelectorAll("[data-prod]").forEach(b => b.onclick = () => { const n = b.dataset.prod; S.draft = { id: "", name: n + " buyers", filters: [{ type: "merch", how: "any", item: n }], pinned: false }; S.tab = "list"; go("build"); });
   document.querySelectorAll("[data-repeat]").forEach(b => b.onclick = () => { S.draft = { id: "", name: "Repeat merch buyers", filters: [{ type: "merch", how: "repeat" }], pinned: false }; S.tab = "list"; go("build"); });
-  if ($("mtest2")) $("mtest2").onclick = async () => { await api("importOrders", Demo.testOrders()); D = await api("getData"); VIEWS.merch(); };
+  wireUpload();
 };
 /* ============ Live: who buys tickets ============ */
 VIEWS.live = () => {
@@ -654,7 +661,8 @@ VIEWS.live = () => {
   const idea = (attr, title, sub) => `<button class="btn" style="display:block;height:auto;padding:10px 12px;text-align:left" ${attr}><b>${esc(title)}</b><br><span class="small muted" style="font-weight:400">${esc(sub)}</span></button>`;
   $("main").innerHTML = banner() + `<div class="head"><div><h1>Live</h1><p>Who buys tickets to your shows, matched to your fan list.</p></div>
     <div class="row"><button class="btn" data-act="livegoers">Gig-goers as an audience</button></div></div>
-  ${!all.length ? `<div class="card"><p class="empty">No ticket sales yet. ${LIVE ? "Export the orders or attendee list from your ticket site as a CSV and import it in Setup." : "Press Load test tickets to see how this looks with made-up shows."}</p><div class="row" style="justify-content:center">${LIVE ? '<button class="btn primary" data-act="setup">Go to Setup</button>' : '<button class="btn primary" id="ltest2">Load test tickets</button>'}</div></div>` : `
+  ${uploadBox("live")}
+  ${!all.length ? `<div class="card"><p class="empty">No ticket sales yet. Upload a ticket CSV above${LIVE ? "" : ", or press Use test data to see how it looks"}.</p></div>` : `
   <div class="grid kpis">
     <div class="card kpi hi"><div class="l">Tickets sold</div><div class="v">${fmt(tix)}</div><div class="s">${gbp(money)} across ${fmt(list.length)} ${list.length === 1 ? "show" : "shows"}</div></div>
     <div class="card kpi"><div class="l">Fans who came</div><div class="v">${fmt(goers.size)}</div><div class="s">${pct(goers.size, fans().length)}% of your list</div></div>
@@ -683,7 +691,7 @@ VIEWS.live = () => {
   document.querySelectorAll("[data-noticket]").forEach(b => b.onclick = () => open("No ticket yet: " + b.dataset.noticket, [{ type: "live", how: "none", event: b.dataset.noticket }]));
   document.querySelectorAll("[data-liverepeat]").forEach(b => b.onclick = () => open("Gig regulars", [{ type: "live", how: "repeat" }]));
   document.querySelectorAll("[data-livemerch]").forEach(b => b.onclick = () => open("Gig-goers without merch", [{ type: "live", how: "any" }, { type: "merch", how: "none" }]));
-  if ($("ltest2")) $("ltest2").onclick = async () => { await api("importTickets", Demo.testTickets()); D = await api("getData"); VIEWS.live(); };
+  wireUpload();
 };
 VIEWS.build = () => {
   const d = S.draft;
@@ -1096,6 +1104,42 @@ function ticketsFromCsv(text, askEvent) {
     if (/^(yes|true|y|1|checked in|checked_in|scanned|attended)$/i.test(v("checked"))) o.checkedIn = true;
   });
   return Object.values(by).map(o => Object.assign(o, { total: Math.round(o.total * 100) / 100 }));
+}
+/* Upload box used on the Merch and Live pages: drag a CSV in or click to choose one */
+const UPLOAD = {
+  merch: { title: "Upload Shopify orders", hint: "Shopify: Orders, Export, All orders, CSV for Excel. Uploading the same file again just updates it." },
+  live: { title: "Upload ticket sales", hint: "From Dice, Skiddle, Eventbrite, Ticket Tailor, See Tickets and others: export a show's orders or attendees as CSV. One file per show is fine." }
+};
+function uploadBox(kind) {
+  const u = UPLOAD[kind];
+  return `<div class="card upload" data-drop="${kind}"><input type="file" id="up-${kind}" accept=".csv,text/csv" multiple hidden>
+    <label for="up-${kind}" class="dropzone"><span class="ic" aria-hidden="true">⬆</span><span><b>${u.title}</b><br><span class="small muted">Drag CSV files here, or click to choose. ${u.hint}</span></span></label>
+    ${!LIVE ? `<button class="btn small" data-testload="${kind}">Use test data</button>` : ""}</div>`;
+}
+async function importCsvFiles(kind, files) {
+  let rows = 0, added = 0, updated = 0;
+  try {
+    for (const file of files) {
+      const text = await file.text();
+      const list = kind === "merch" ? shopifyOrdersFromCsv(text) : ticketsFromCsv(text, () => prompt("Which show is " + file.name + " for? For example: Roller at Hoxton Hall"));
+      if (!list.length) throw new Error(file.name + ": no orders with an email or phone found.");
+      const r = await api(kind === "merch" ? "importOrders" : "importTickets", list);
+      rows += list.length; added += r.added; updated += r.updated;
+    }
+    D = await api("getData");
+    toast("Uploaded " + fmt(rows) + (kind === "merch" ? " orders" : " ticket orders") + ": " + fmt(added) + " new, " + fmt(updated) + " updated");
+  } catch (e) { fail(e); }
+  VIEWS[S.page]();
+}
+function wireUpload() {
+  document.querySelectorAll("[data-drop]").forEach(box => {
+    const kind = box.dataset.drop, inp = $("up-" + kind);
+    inp.onchange = () => inp.files.length && importCsvFiles(kind, [...inp.files]);
+    box.ondragover = e => { e.preventDefault(); box.classList.add("over"); };
+    box.ondragleave = () => box.classList.remove("over");
+    box.ondrop = e => { e.preventDefault(); box.classList.remove("over"); const f = [...e.dataTransfer.files].filter(x => /\.csv$/i.test(x.name) || x.type === "text/csv"); if (f.length) importCsvFiles(kind, f); else toast("Drop a .csv file"); };
+  });
+  document.querySelectorAll("[data-testload]").forEach(b => b.onclick = async () => { const k = b.dataset.testload; await api(k === "merch" ? "importOrders" : "importTickets", k === "merch" ? Demo.testOrders() : Demo.testTickets()); D = await api("getData"); toast("Loaded test data"); VIEWS[S.page](); });
 }
 function wireLive() {
   if ($("ltest")) $("ltest").onclick = async () => { const t = Demo.testTickets(); const r = await api("importTickets", t); D = await api("getData"); toast("Loaded " + fmt(t.length) + " test ticket orders (" + r.added + " new)"); VIEWS.setup(); };
