@@ -174,7 +174,9 @@ function placeOf(city) {
   for (const k of tries) if (COUNTRIES[k]) return COUNTRIES[k];
   return null;
 }
-const countryOf = f => { const p = placeOf(f.city); return p ? p[2] : "Unknown"; };
+const COUNTRY_NAMES = { gb: "United Kingdom", uk: "United Kingdom", ie: "Ireland", us: "USA", "united states": "USA", fr: "France", de: "Germany", nl: "Netherlands", es: "Spain", it: "Italy", ca: "Canada", au: "Australia" };
+/* Country from the Sheet (worked out at sign-up) wins; otherwise from the city */
+const countryOf = f => { const c = String(f.country || "").trim(); if (c) return COUNTRY_NAMES[c.toLowerCase()] || titleCase(c); const p = placeOf(f.city); return p ? p[2] : "Unknown"; };
 const miles = (a, b) => { const R = 3959, r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
 /* ============ Helpers ============ */
@@ -406,7 +408,7 @@ function drawMap(id, list, unmappedId) {
   const m = L.map(id, { scrollWheelZoom: false, attributionControl: true, worldCopyJump: true, minZoom: 1 });
   L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(m);
   const by = {}, miss = {};
-  list.forEach(f => { if (!String(f.city || "").trim()) return; const p = placeOf(f.city), c = normCity(f.city); if (p) { (by[c] = by[c] || { p, n: 0, t: 0 }).n++; if (canText(f)) by[c].t++; } else miss[c] = (miss[c] || 0) + 1; });
+  list.forEach(f => { const hasCity = !!String(f.city || "").trim(); if (!hasCity && !f.country) return; const p = (hasCity && placeOf(f.city)) || (f.country ? placeOf(countryOf(f)) : null), c = hasCity && placeOf(f.city) ? normCity(f.city) : (hasCity ? normCity(f.city) : countryOf(f)); if (p) { (by[c] = by[c] || { p, n: 0, t: 0 }).n++; if (canText(f)) by[c].t++; } else miss[c] = (miss[c] || 0) + 1; });
   const mx = Math.max(1, ...Object.values(by).map(v => v.n));
   Object.entries(by).forEach(([c, v]) => L.circleMarker([v.p[0], v.p[1]], { radius: 5 + Math.sqrt(v.n / mx) * 22, color: "#160607", weight: 2, fillColor: "#ff4a32", fillOpacity: .75 }).bindTooltip(`<b>${esc(c)}</b><br>${fmt(v.n)} fans · ${fmt(v.t)} can be texted`).addTo(m));
   maps[id] = m;

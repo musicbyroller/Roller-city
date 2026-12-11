@@ -165,6 +165,7 @@ function fans_(ss) {
       last: String(r['Surname'] || ''),
       phone: phone,
       city: String(r['City'] || '').trim(),
+      country: String(r['Country'] || '').trim(),
       consent: !!email && String(r['Consent'] || '').toLowerCase() === 'yes',
       textConsent: String(r['Text consent'] || '').toLowerCase() === 'yes',
       textsStopped: iso_(r['Texts stopped']),
