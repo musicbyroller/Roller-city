@@ -6,8 +6,8 @@
 <title>Free tickets: Roller album shoot</title>
 <meta name="description" content="Free tickets to be part of the Roller album shoot at Hideout Bar, Hackney Wick, on Tuesday 19 January 2027.">
 <meta property="og:title" content="Free tickets: Roller album shoot"><meta property="og:description" content="Tue 19 Jan 2027, Hideout Bar, Hackney Wick. Come and be part of it."><meta property="og:type" content="website">
-<meta property="og:url" content="https://rollerhq.co.uk/shoot/"><meta property="og:image" content="https://rollerhq.co.uk/fans/hero.jpg"><meta property="og:image:alt" content="A mirror ball lit deep red under a warehouse ceiling">
-<link rel="canonical" href="https://rollerhq.co.uk/shoot/">
+<meta property="og:url" content="https://rollerhq.co.uk/albumshoot/"><meta property="og:image" content="https://rollerhq.co.uk/fans/hero.jpg"><meta property="og:image:alt" content="A mirror ball lit deep red under a warehouse ceiling">
+<link rel="canonical" href="https://rollerhq.co.uk/albumshoot/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2314060a'/%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8102e'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2314060a'/%3E%3Ccircle cx='8' cy='8' r='1.5' fill='%23ffd36b'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A free ticket request page for a UK music duo's album shoot, in the style of their pixel-art link-in-bio game: pixel headings, skater sprites, event details and a short guest list form (name, phone or email, plus one, filming agreement).">
 <link rel="preload" href="../fans/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -212,7 +212,7 @@ for (const [id, key] of [["spNav", "spotify"], ["igNav", "instagram"], ["ytNav",
   const when = EV.start ? ["DTSTART;TZID=Europe/London:" + d + "T" + t(EV.start), "DTEND;TZID=Europe/London:" + d + "T" + t(EV.end || EV.start)] : ["DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + next];
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Roller//Album shoot//EN", "BEGIN:VEVENT", "UID:" + EV.id + "@rollerhq.co.uk",
     "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", ...when, "SUMMARY:" + EV.title, "LOCATION:" + EV.venue.replace(/,/g, "\\,"),
-    "URL:https://rollerhq.co.uk/shoot/", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    "URL:https://rollerhq.co.uk/albumshoot/", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   $("calBtn").href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
 })();
 
@@ -348,7 +348,7 @@ form.addEventListener("submit", async e => {
   const first = $("first").value.trim(), last = $("surname").value.trim(), v = contact.value.trim();
   if (!first) return bad($("first"), "Please add your first name, for the door list.");
   if (!last) return bad($("surname"), "Please add your surname, for the door list.");
-  const body = new URLSearchParams({ website: "", event: EV.id, first_name: first, surname: last, source, page: "rollerhq.co.uk/shoot" });
+  const body = new URLSearchParams({ website: "", event: EV.id, first_name: first, surname: last, source, page: "rollerhq.co.uk/albumshoot" });
   if (mode === "phone") {
     const p = normPhone(v);
     if (!p) return bad(contact, dialSel.value === "GB" ? "That number doesn't look right. Try something like 07700 900123." : "That number doesn't look right. Check the country code and number.");

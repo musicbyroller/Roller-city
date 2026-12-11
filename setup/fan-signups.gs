@@ -14,7 +14,7 @@
  * request's status (confirmed / waiting list / already) and whether an
  * event still has space, so nobody can read the list through it.
  *
- * Free ticket pages (e.g. rollerhq.co.uk/shoot) post with event=<id>. Each
+ * Free ticket pages (e.g. rollerhq.co.uk/albumshoot) post with event=<id>. Each
  * request goes on the "Guest list" tab, and the person is also added to (or
  * matched with) the Fans tab, tagged with the event id. They only get
  * marketing consent if they ticked "keep me on the Roller list".
@@ -39,7 +39,7 @@ const GUEST_SHEET = 'Guest list';
 const GUEST_HEADERS = ['Requested', 'Event', 'First name', 'Surname', 'Email', 'Phone', 'Plus one', 'Plus one email', 'Tickets',
   'Status', 'Filming OK', 'Joined list', 'Came from', 'City', 'Country'];
 const FILMING_WORDING = "I know the event is being filmed for Roller's album content and I may appear in photos and video that Roller shares.";
-// Opt-in wording on event pages (shoot/index.html WORDING): a separate, unticked box next to the ticket form.
+// Opt-in wording on event pages (albumshoot/index.html WORDING): a separate, unticked box next to the ticket form.
 const EVENT_CONSENT_WORDING = "Ticked on an event page: Yes, Roller can email me about new music, shows, presales and merch. I can unsubscribe any time.";
 const EVENT_TEXT_CONSENT_WORDING = "Ticked on an event page: Yes, Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.";
 const STOP_WORDS = ['STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'REVOKE', 'OPTOUT'];
