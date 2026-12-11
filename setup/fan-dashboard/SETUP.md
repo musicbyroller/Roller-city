@@ -3,10 +3,11 @@
 Fan HQ is your private fan dashboard. It reads the **Roller fan list** Google Sheet that rollerhq.co.uk/fans writes to, so there's nothing to import and no new company holding fan data. It runs as a Google Apps Script web app: free, and you sign in with your Google accounts.
 
 What's in it:
-The menu has five items:
+The menu has six items:
 - **Home:** four big buttons (find fans in a place, build an audience, email fans, text fans), then contactable fans, new in 30 days, superfans, a growth line, a world map you can scroll to zoom (click a country or town to open those fans), countries, top cities, where fans came from (`?src=` tags), pinned audiences and suggested next steps.
 - **Fans:** search, sort, a fan card with fan score, tags and presale codes, and CSV download.
 - **Audiences:** your saved audiences (open, email or text each in one click) and **+ Build new**: one-tap starters (superfans, can be texted, near your top city, birthdays this month, new fans, has a code) or filters (city, country, near a city, source tag, sign-up date, can be texted, fan level, tag, birthday month, has a code), seen on a map or as a list, then saved and pinned.
+- **Merch:** sales, fans who bought, repeat buyers, best sellers (click one to get the fans who bought it as an audience), sales by month, where buyers live and recent orders. Orders come from Shopify (step 7).
 - **Send:** three tabs. **Email** is a newsletter builder (heading, text, image, button, divider blocks, plus templates for a new single, a show and a presale), a desktop/phone preview, saved drafts, a test send to yourselves, then a typed confirm; sending is off until step 6. **Text**: write a text, preview it, see the cost, then confirm by typing `SEND <number>`; texting stays off until step 5. **Sent**: every email and text send, who pressed the button and the cost.
 - **Setup:** shows how many setup steps are left (also as a red number in the menu).
 

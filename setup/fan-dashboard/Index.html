@@ -73,6 +73,10 @@ tr.click,.kpi.click{cursor:pointer}.kpi.click:hover{border-color:var(--red)}tr.c
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .pill.ok{color:var(--ok);border-color:#24502f}.pill.red{color:var(--red);border-color:#5a1a12}.pill.blue{color:var(--blue);border-color:#1d3b55}.pill.warn{color:var(--warn);border-color:#5a4512}
 .bars{display:grid;gap:8px}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:180px;align-items:end}
+.mcol{display:grid;grid-template-rows:16px 1fr 18px;height:100%;text-align:center;font-size:11px;color:var(--mute)}
+.mcol .mb{align-self:end;background:var(--red);border-radius:4px 4px 0 0;min-height:0}
+.mcol .mv{font-size:10px;color:var(--dim)}
 .bar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
 .bar .t{height:10px;background:#2a0d0c;border-radius:0 4px 4px 0}
 .bar .f{height:10px;background:var(--red);border-radius:0 4px 4px 0;min-width:2px}
@@ -152,6 +156,7 @@ textarea{width:100%;min-height:130px;resize:vertical}
     <button data-go="home">Home</button>
     <button data-go="fans">Fans</button>
     <button data-go="audiences">Audiences</button>
+    <button data-go="merch">Merch</button>
     <button data-go="email">Send</button>
     <button data-go="setup" class="setupnav">Setup <span class="badge" id="setupBadge" hidden></span></button>
     <div class="who" id="who"></div>
@@ -275,7 +280,7 @@ function match(f, c) {
     case "tag": return !c.values.length || c.values.some(t => (f.tags || []).includes(t));
     case "birthday": { const m = /^\d{1,2}\/(\d{1,2})$/.exec(f.birthday || ""); return !!m && c.months.includes(Number(m[1])); }
     case "code": return ((f.codes || []).length > 0) === !!c.has;
-    case "merch": { const o = f.merch ? f.merch.orders : 0, sp = f.merch ? f.merch.spend : 0; return c.how === "none" ? !o : c.how === "repeat" ? o >= 2 : c.how === "big" ? sp >= MERCH_BIG_SPEND : o >= 1; }
+    case "merch": { const o = f.merch ? f.merch.orders : 0, sp = f.merch ? f.merch.spend : 0; if (c.item && !(f.merch && f.merch.items.some(s => splitItems(s).some(x => x.name === c.item)))) return false; return c.how === "none" ? !o : c.how === "repeat" ? o >= 2 : c.how === "big" ? sp >= MERCH_BIG_SPEND : o >= 1; }
   }
   return true;
 }
@@ -293,7 +298,7 @@ function describe(c) {
     case "tag": return c.values.length ? "Tagged " + c.values.join(" or ") : "Any tag";
     case "birthday": return "Birthday in " + c.months.map(m => MONTHS[m - 1]).join(", ");
     case "code": return c.has ? "Has a presale code" : "No presale code yet";
-    case "merch": return { any: "Bought merch", repeat: "Bought merch 2+ times", big: "Spent " + gbp(MERCH_BIG_SPEND) + "+ on merch", none: "Never bought merch" }[c.how] || "Bought merch";
+    case "merch": return (c.item ? "Bought " + c.item + (c.how !== "any" ? " · " : "") : "") + (c.item && c.how === "any" ? "" : { any: "Bought merch", repeat: "Bought merch 2+ times", big: "Spent " + gbp(MERCH_BIG_SPEND) + "+ on merch", none: "Never bought merch" }[c.how] || "Bought merch");
   }
   return "";
 }
@@ -534,7 +539,7 @@ function openFan(id) {
    <tr><td class="muted">Birthday</td><td>${esc(f.birthday || "not given")}</td></tr>
    <tr><td class="muted">Email</td><td>${f.emailsStopped ? '<span class="pill warn">Unsubscribed ' + esc(dateGB(f.emailsStopped)) + '</span>' : canEmail(f) ? '<span class="pill ok">Consented</span>' : '<span class="pill">No email</span>'}</td></tr>
    <tr><td class="muted">Texts</td><td>${canText(f) ? '<span class="pill blue">Opted in</span>' : f.textsStopped ? '<span class="pill warn">Replied STOP ' + esc(dateGB(f.textsStopped)) + '</span>' : '<span class="pill">Not opted in</span>'}</td></tr>
-   <tr><td class="muted">Merch</td><td>${f.merch ? `${f.merch.orders} ${f.merch.orders === 1 ? "order" : "orders"} · ${gbp(f.merch.spend)} · last ${esc(dateGB(f.merch.last))}${f.merch.items.length ? '<div class="small dim">' + esc(f.merch.items.join(" · ")) + "</div>" : ""}` : '<span class="dim">no orders found</span>'}</td></tr>
+   <tr><td class="muted">Merch</td><td>${f.merch ? `${f.merch.orders} ${f.merch.orders === 1 ? "order" : "orders"} · ${gbp(f.merch.spend)} · last ${esc(dateGB(f.merch.last))}${f.merch.items.length ? '<div class="small dim">' + esc(f.merch.items.slice(0, 5).map(s => s.replace(/;\s*/g, ", ")).join(" · ")) + "</div>" : ""}` : '<span class="dim">no orders found</span>'}</td></tr>
    <tr><td class="muted">Presale codes</td><td>${(f.codes || []).map(c => `<span class="pill">${esc(c.code)} · ${esc(c.label)}</span>`).join(" ") || "none"}</td></tr>
   </tbody></table>
   <h3 style="margin:18px 0 8px">Fan score: ${s.total} (${s.level})</h3>
@@ -576,6 +581,51 @@ const STARTERS = () => { const top = topCities()[0] ? topCities()[0][0] : "Londo
   ["Birthdays in " + MONTHS[new Date().getMonth()], () => [FILTERS.birthday.make()]],
   ["Joined in the last 30 days", () => [FILTERS.joined.make()]],
   ["Has a presale code", () => [FILTERS.code.make()]]]; };
+/* ============ Merch: what people buy ============ */
+const splitItems = s => String(s || "").split(/;\s*/).filter(Boolean).map(x => { const m = /^(\d+) x (.+)$/.exec(x.trim()); return m ? { qty: +m[1], name: m[2].trim() } : { qty: 1, name: x.trim() }; });
+VIEWS.merch = () => {
+  const all = D.orders || [], ok = all.filter(o => o.counts), byId = {}; fans().forEach(f => { byId[f.id] = f; });
+  const revenue = ok.reduce((a, o) => a + o.total, 0), fanOrders = ok.filter(o => o.fan), buyers = new Set(fanOrders.map(o => o.fan));
+  const repeat = [...buyers].filter(id => fanOrders.filter(o => o.fan === id).length > 1).length;
+  const prod = {}; ok.forEach(o => splitItems(o.items).forEach(it => { const p = prod[it.name] = prod[it.name] || { units: 0, orders: 0, fans: new Set() }; p.units += it.qty; p.orders++; if (o.fan) p.fans.add(o.fan); }));
+  const prods = Object.entries(prod).sort((a, b) => b[1].units - a[1].units), mu = Math.max(1, ...prods.map(p => p[1].units));
+  const months = []; const now = new Date(); for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ k: d.getFullYear() + "-" + d.getMonth(), l: MONTHS[d.getMonth()].slice(0, 3), v: 0, n: 0 }); }
+  ok.forEach(o => { const d = new Date(o.date), m = months.find(x => x.k === d.getFullYear() + "-" + d.getMonth()); if (m) { m.v += o.total; m.n++; } });
+  const mv = Math.max(1, ...months.map(m => m.v));
+  const cities = {}; [...buyers].forEach(id => { const f = byId[id]; if (f && f.city) { const c = normCity(f.city); cities[c] = (cities[c] || 0) + 1; } });
+  const topC = Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 8), mc = Math.max(1, ...topC.map(c => c[1]));
+  const empty = !all.length;
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>Merch</h1><p>What fans buy from the shop. ${D.merch && D.merch.lastSync ? "Updated from Shopify " + esc(dateGB(D.merch.lastSync)) + "." : "Orders come from Shopify (Setup)."}</p></div>
+    <div class="row"><button class="btn" data-act="merchbuyers">Merch buyers as an audience</button></div></div>
+  ${empty ? `<div class="card"><p class="empty">No orders yet. ${LIVE ? "Import a Shopify orders CSV or connect Shopify in Setup." : "Press Load test orders below to see how this looks with made-up orders."}</p><div class="row" style="justify-content:center">${LIVE ? '<button class="btn primary" data-act="setup">Go to Setup</button>' : '<button class="btn primary" id="mtest2">Load test orders</button>'}</div></div>` : `
+  <div class="grid kpis">
+    <div class="card kpi hi"><div class="l">Sales</div><div class="v">${gbp(revenue).replace(/\.00$/, "")}</div><div class="s">${fmt(ok.length)} orders · ${gbp(ok.length ? revenue / ok.length : 0)} average</div></div>
+    <div class="card kpi"><div class="l">Fans who bought</div><div class="v">${fmt(buyers.size)}</div><div class="s">${pct(buyers.size, fans().length)}% of your list</div></div>
+    <div class="card kpi"><div class="l">Bought again</div><div class="v">${fmt(repeat)}</div><div class="s">${buyers.size ? pct(repeat, buyers.size) + "% of fan buyers" : "No fan buyers yet"}</div></div>
+    <div class="card kpi"><div class="l">Not on your list</div><div class="v">${fmt(ok.length - fanOrders.length)}</div><div class="s">orders from people who never joined</div></div>
+  </div>
+  <div class="grid two-col" style="margin-top:14px">
+    <div class="grid">
+      <div class="card"><h2 style="margin-bottom:4px">Best sellers</h2><p class="small dim" style="margin:0 0 10px">Click one to see the fans who bought it.</p>
+        <table><thead><tr><th>Item</th><th>Units sold</th><th class="num">Orders</th><th class="num">Fans</th></tr></thead><tbody>${prods.map(([n, p]) => `<tr class="click" data-prod="${esc(n)}"><td>${esc(n)}</td><td style="width:40%"><div class="bar" style="grid-template-columns:minmax(0,1fr) 36px"><span class="t"><span class="f" style="display:block;width:${Math.max(2, p.units / mu * 100)}%"></span></span><span class="n">${fmt(p.units)}</span></div></td><td class="num">${fmt(p.orders)}</td><td class="num">${fmt(p.fans.size)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="card"><h2 style="margin-bottom:4px">Sales by month</h2><p class="small dim" style="margin:0 0 10px">Last 12 months, refunds left out.</p>
+        <div class="months" role="img" aria-label="Sales by month">${months.map(m => `<div class="mcol" title="${m.l}: ${gbp(m.v)} from ${m.n} orders"><span class="mv">${m.v ? "£" + Math.round(m.v) : ""}</span><span class="mb" style="height:${m.v ? Math.max(3, m.v / mv * 100) : 0}%"></span><span class="ml">${m.l}</span></div>`).join("")}</div></div>
+      <div class="card"><h2 style="margin-bottom:10px">Recent orders</h2>
+        <table><thead><tr><th>Date</th><th>Order</th><th>Who</th><th>Items</th><th class="num">Total</th></tr></thead><tbody>${all.slice(0, 25).map(o => { const f = byId[o.fan]; return `<tr${f ? ` class="click" data-fan="${esc(f.id)}"` : ""}><td>${esc(dateGB(o.date))}</td><td>${esc(o.order)}</td><td>${f ? esc(nm(f)) : '<span class="dim">Not on the list</span>'}</td><td>${esc(splitItems(o.items).map(i => (i.qty > 1 ? i.qty + " x " : "") + i.name).join(", "))}${o.counts ? "" : ' <span class="pill warn">' + esc(o.status || "cancelled") + "</span>"}</td><td class="num">${gbp(o.total)}</td></tr>`; }).join("")}</tbody></table></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2 style="margin-bottom:10px">Where buyers live</h2><div class="bars">${topC.map(c => barRow(c[0], c[1], mc)).join("") || '<p class="empty">No towns for buyers yet</p>'}</div></div>
+      <div class="card"><h2 style="margin-bottom:10px">Ideas</h2><div class="grid" style="gap:8px">
+        ${prods[0] ? `<button class="btn" style="display:block;height:auto;padding:10px 12px;text-align:left" data-prod="${esc(prods[0][0])}"><b>Tell ${esc(prods[0][0])} buyers first</b><br><span class="small muted" style="font-weight:400">${fmt(prods[0][1].fans.size)} fans bought your best seller.</span></button>` : ""}
+        ${repeat ? `<button class="btn" style="display:block;height:auto;padding:10px 12px;text-align:left" data-repeat="1"><b>Thank repeat buyers</b><br><span class="small muted" style="font-weight:400">${fmt(repeat)} fans bought more than once. A presale code is a good thank you.</span></button>` : ""}
+      </div></div>
+    </div>
+  </div>`}`;
+  wire();
+  document.querySelectorAll("[data-prod]").forEach(b => b.onclick = () => { const n = b.dataset.prod; S.draft = { id: "", name: n + " buyers", filters: [{ type: "merch", how: "any", item: n }], pinned: false }; S.tab = "list"; go("build"); });
+  document.querySelectorAll("[data-repeat]").forEach(b => b.onclick = () => { S.draft = { id: "", name: "Repeat merch buyers", filters: [{ type: "merch", how: "repeat" }], pinned: false }; S.tab = "list"; go("build"); });
+  if ($("mtest2")) $("mtest2").onclick = async () => { await api("importOrders", Demo.testOrders()); D = await api("getData"); VIEWS.merch(); };
+};
 VIEWS.build = () => {
   const d = S.draft;
   const groups = {};
@@ -944,7 +994,7 @@ function shopifyOrdersFromCsv(text) {
     if (!o.date && v("created")) { o.date = v("created"); o.email = v("email"); o.phone = v("phone") || v("billPhone"); o.name = v("bill"); o.total = parseFloat(v("total")) || 0; o.status = v("cancelled") ? "cancelled" : v("fin").toLowerCase(); }
     if (v("item")) o.items.push((Number(v("qty")) > 1 ? v("qty") + " x " : "") + v("item"));
   });
-  return Object.values(by).map(o => Object.assign(o, { items: o.items.join(", ") }));
+  return Object.values(by).map(o => Object.assign(o, { items: o.items.join("; ") }));
 }
 function wireMerch() {
   if ($("mtest")) $("mtest").onclick = async () => { const orders = Demo.testOrders(); const r = await api("importOrders", orders); D = await api("getData"); toast("Loaded " + fmt(orders.length) + " test orders (" + r.added + " new)"); VIEWS.setup(); };
@@ -1016,7 +1066,7 @@ const Demo = (() => {
     fansList.push({ id: email || "tel:" + phone, email, first: f, last: l, phone, city: rnd() < 0.85 ? wpick(cities) : "", consent: hasMail, textConsent: text, emailsStopped: "",
       textsStopped: text && rnd() < 0.04 ? new Date(Date.now() - 5 * day).toISOString() : "", birthday: rnd() < 0.35 ? (1 + Math.floor(rnd() * 28)) + "/" + (1 + Math.floor(rnd() * 12)) : "",
       source: wpick(srcs), signedUp: signed.toISOString(), updated: back ? new Date(signed.getTime() + 9 * day).toISOString() : signed.toISOString(), tags, codes: [], merch: null });
-    if (email && rnd() < 0.14) { const n = rnd() < 0.3 ? 2 + Math.floor(rnd() * 2) : 1; for (let k = 0; k < n; k++) { const it = pick(MERCH_ITEMS); testOrders.push({ order: "#" + (1001 + testOrders.length), date: new Date(Date.now() - Math.floor(rnd() * (daysAgo + 1)) * day).toISOString(), email, phone: "", name: [f, l].filter(Boolean).join(" "), items: it[0], total: it[1] + 4.5, status: rnd() < 0.06 ? "refunded" : "paid" }); } }
+    if (email && rnd() < 0.14) { const n = rnd() < 0.3 ? 2 + Math.floor(rnd() * 2) : 1; for (let k = 0; k < n; k++) { const it = pick(MERCH_ITEMS); testOrders.push({ order: "#" + (1001 + testOrders.length), date: new Date(Date.now() - Math.floor(rnd() * (daysAgo + 1)) * day).toISOString(), email, phone: "", name: [f, l].filter(Boolean).join(" "), items: rnd() < 0.2 ? it[0] + "; " + (rnd() < 0.5 ? "2 x " : "") + pick(MERCH_ITEMS)[0] : it[0], total: it[1] + 4.5, status: rnd() < 0.06 ? "refunded" : "paid" }); } }
   }
   ["Casey Shopper", "Ash Buyer", "Remi Customer", "Max Visitor", "Dani Guest"].forEach((n, k) => { const it = MERCH_ITEMS[k]; testOrders.push({ order: "#" + (1001 + testOrders.length), date: new Date(Date.now() - (k + 2) * 6 * day).toISOString(), email: n.split(" ")[0].toLowerCase() + ".shop" + k + "@example.com", phone: "", name: n, items: it[0], total: it[1] + 4.5, status: "paid" }); });
   testOrders.sort((a, b) => a.date.localeCompare(b.date)).forEach((o, k) => { o.order = "#" + (1001 + k); });
@@ -1033,7 +1083,7 @@ const Demo = (() => {
   const status = { enabled: false, hasCreds: false, hasSender: false, testNumbers: 0, allowInternational: false };
   const later = v => new Promise(r => setTimeout(() => r(v), 120));
   return {
-    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], merch: merchStatus, emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
+    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
     saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },
     deleteDraft: id => { const i = drafts.findIndex(x => x.id === id); if (i > -1) drafts.splice(i, 1); return later(true); },
     prepareEmail: req => { const ok = fansList.filter(f => req.ids.includes(f.id) && canEmail(f)); return later({ token: "demo", count: ok.length, stopped: 0, status: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0 }, overLimit: ok.length > 300, confirmPhrase: "SEND " + ok.length }); },

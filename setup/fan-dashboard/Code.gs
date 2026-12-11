@@ -194,6 +194,7 @@ function getData() {
   const me = currentUser_();
   const ss = ss_();
   const p = props_();
+  const fansList = fans_(ss);
   const segs = readTab_(tab_(ss, SEGMENTS_TAB)).map(r => ({
     id: String(r['Id']), name: String(r['Name']),
     filters: safeJson_(r['Filters'], []), pinned: r['Pinned'] === true || String(r['Pinned']).toLowerCase() === 'true',
@@ -219,7 +220,8 @@ function getData() {
     drafts: drafts,
     emails: emails,
     emailing: emailStatus_(ss),
-    fans: fans_(ss),
+    fans: fansList,
+    orders: ordersFor_(ss, fansList),
     segments: segs,
     texts: texts,
     texting: textingStatus_(),
@@ -716,7 +718,7 @@ function merchFor_(idx, email, phone) {
   [].concat(email ? idx.byEmail[email] || [] : [], phone ? idx.byPhone[phone] || [] : []).forEach(o => { if (!seen[o.order]) { seen[o.order] = 1; list.push(o); } });
   if (!list.length) return null;
   list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  return { orders: list.length, spend: Math.round(list.reduce((a, o) => a + o.total, 0) * 100) / 100, last: list[0].date, items: list.slice(0, 5).map(o => o.items).filter(Boolean) };
+  return { orders: list.length, spend: Math.round(list.reduce((a, o) => a + o.total, 0) * 100) / 100, last: list[0].date, items: list.slice(0, 50).map(o => o.items).filter(Boolean) };
 }
 
 function merchStatus_(ss) {
@@ -810,7 +812,7 @@ function syncShopify_(full) {
       o.nodes.forEach(n => rows.push({
         order: n.name, date: n.createdAt, email: n.email, phone: n.phone,
         name: n.customer ? [n.customer.firstName, n.customer.lastName].filter(Boolean).join(' ') : '',
-        items: n.lineItems.nodes.map(li => (li.quantity > 1 ? li.quantity + ' x ' : '') + li.title).join(', '),
+        items: n.lineItems.nodes.map(li => (li.quantity > 1 ? li.quantity + ' x ' : '') + li.title).join('; '),
         total: n.totalPriceSet ? Number(n.totalPriceSet.shopMoney.amount) : 0,
         status: n.cancelledAt ? 'cancelled' : String(n.displayFinancialStatus || '').toLowerCase()
       }));
@@ -824,4 +826,15 @@ function syncShopify_(full) {
   p.setProperty('SHOPIFY_LAST_SYNC', new Date().toISOString());
   p.deleteProperty('SHOPIFY_LAST_ERROR');
   return out;
+}
+
+/** Orders for the Merch page. Buyers not on the list carry no contact details, only fan: ''. */
+function ordersFor_(ss, fans) {
+  const byEmail = {}, byPhone = {};
+  fans.forEach(f => { if (f.email) byEmail[f.email] = f.id; if (f.phone) byPhone[f.phone] = f.id; });
+  return merchRows_(ss).map(r => {
+    const e = String(r['Email'] || '').trim().toLowerCase(), ph = normPhone_(r['Phone']);
+    return { order: String(r['Order']), date: iso_(r['Date']), items: String(r['Items'] || ''), total: Number(r['Total £']) || 0,
+      status: String(r['Status'] || '').toLowerCase(), counts: merchCounts_(r), fan: (e && byEmail[e]) || (ph && byPhone[ph]) || '' };
+  }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
