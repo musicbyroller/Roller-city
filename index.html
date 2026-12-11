@@ -23,7 +23,7 @@ button,a{font:inherit}
 </style>
 </head>
 <body>
-<noscript><p style="padding:16px;color:#e9d9c3;font:14px monospace">Roller City needs JavaScript. Roller links: <a style="color:#ff5a5a" href="https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj">Spotify</a> | <a style="color:#ff5a5a" href="https://www.instagram.com/rollerhq/">Instagram</a> | <a style="color:#ff5a5a" href="https://www.youtube.com/@ROLLER_HQ">YouTube</a> | <a style="color:#ff5a5a" href="https://elasticstage.com/roller">Vinyl</a></p></noscript>
+<noscript><p style="padding:16px;color:#e9d9c3;font:14px monospace">Roller City needs JavaScript. Roller links: <a style="color:#ff5a5a" href="/fans/">Join the list</a> | <a style="color:#ff5a5a" href="https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj">Spotify</a> | <a style="color:#ff5a5a" href="https://www.instagram.com/rollerhq/">Instagram</a> | <a style="color:#ff5a5a" href="https://www.youtube.com/@ROLLER_HQ">YouTube</a> | <a style="color:#ff5a5a" href="https://elasticstage.com/roller">Vinyl</a></p></noscript>
 <main id="app" style="width:100%;max-width:1100px;padding:12px">
 <style>
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
@@ -37,9 +37,9 @@ button,a{font:inherit}
 canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 #intro{position:absolute;inset:0;z-index:5;background:#0a0204}.ib{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;z-index:2}.ib:focus{outline:none}
 .help{margin:10px 0 0;font-size:12px;color:#b78b8b;text-align:center}
-@media (max-width:600px){.bar{flex-direction:column;align-items:stretch;gap:8px}.logo{text-align:center;font-size:13px}.bar .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}.bar .btn{padding:6px 4px;font-size:12px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}.help{padding:0 6px}}
+@media (max-width:600px){.bar{flex-direction:column;align-items:stretch;gap:8px}.logo{text-align:center;font-size:13px}.bar .row{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%}.bar .btn{padding:6px 4px;font-size:12px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}.help{padding:0 6px}}
 </style>
-<div class="bar"><h1 class="logo">ROLLER CITY</h1><div class="row"><button class="btn" id="snd" type="button" aria-pressed="true">Sound: on</button><button class="btn" id="fx" type="button" aria-pressed="true">Effects: on</button><button class="btn" id="skip" type="button">Skip to links</button></div></div>
+<div class="bar"><h1 class="logo">ROLLER CITY</h1><div class="row"><button class="btn" id="snd" type="button" aria-pressed="true">Sound: on</button><button class="btn" id="fx" type="button" aria-pressed="true">Effects: on</button><button class="btn" id="skip" type="button">Skip to links</button><a class="btn hot" id="joinBar" href="/fans/">Join the list</a></div></div>
 <div class="stage" id="stage">
 <svg viewBox="0 0 440 680" shape-rendering="crispEdges" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -706,7 +706,7 @@ canvas{image-rendering:pixelated;touch-action:none;cursor:pointer}
 <script>
 // EDIT HERE: paste your real links between the quotes. Empty links show a "soon" button.
 var CONFIG={
- links:{jubel:"",spotify:"https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",shop:"",vinyl:"https://elasticstage.com/roller",presave:"",instagram:"https://www.instagram.com/rollerhq/",youtube:"https://www.youtube.com/@ROLLER_HQ",laylo:""},
+ links:{jubel:"",spotify:"https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",shop:"",vinyl:"https://elasticstage.com/roller",presave:"",instagram:"https://www.instagram.com/rollerhq/",youtube:"https://www.youtube.com/@ROLLER_HQ",laylo:"",join:"/fans/"},
  analytics:"rollerhq",
  shows:[],
  vinyls:[{t:"ROLLER: THE ALBUM (LP)",d:"The self-titled debut album on vinyl. Editions, colours and prices are in the Elastic Stage store.",u:""}],
@@ -1629,7 +1629,7 @@ function link(label,url,hint,cls){
 function track(n){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:String(n).replace(/\s+/g,"-").toLowerCase(),title:String(n),event:true})}catch(e){}}
 function linkCat(u,l){u=String(u||"").toLowerCase();l=String(l||"").toLowerCase();var L=CONFIG.links||{};
  function is(x){return x&&u.indexOf(String(x).toLowerCase())===0}
- if(is(L.laylo)||/laylo\.com/.test(u))return"guestlist";if(is(L.presave)||/presave|pre-save|feature\.fm|distrokid|hyperfollow/.test(u))return"presave";
+ if(is(L.laylo)||is(L.join)||/laylo\.com|\/fans\//.test(u))return"guestlist";if(is(L.presave)||/presave|pre-save|feature\.fm|distrokid|hyperfollow/.test(u))return"presave";
  if(is(L.jubel))return"jubel";if(/elasticstage/.test(u)||is(L.vinyl))return"vinyl";if(/spotify\.com/.test(u)||is(L.spotify))return"spotify";
  if(/instagram\.com/.test(u)||is(L.instagram))return"instagram";if(/tiktok\.com/.test(u)||is(L.tiktok))return"tiktok";if(/youtube\.com|youtu\.be/.test(u)||is(L.youtube))return"youtube";
  if(/apple\.com|music\.apple/.test(u))return"apple-music";if(/ticket|dice\.fm|seetickets|eventbrite|skiddle|ra\.co/.test(u)||/ticket/.test(l))return"tickets";
@@ -1644,7 +1644,7 @@ function merchPage(id){var m=CONFIG.merch[id],u=m.u||CONFIG.links.shop;return'<h
 var ROOMS={
  club:function(){var l=CONFIG.tracks.map(function(t){return link(t.t,t.u||CONFIG.links.spotify,"This opens Roller on Spotify.")}).join("");
   return'<h2 id="ovt">THE CLUB</h2><span class="tag">THE ALBUM</span><p>Pick a record from the jukebox.</p><div class="list">'+l+'</div>'},
- guestlist:function(){return'<h2 id="ovt">GUEST LIST</h2><span class="tag">FIRST TO KNOW</span><p>Join the list and you will hear first about shows, pre-saves and drops.</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"List sign-up coming soon.","hot")+'</div>'},
+ guestlist:function(){return'<h2 id="ovt">GUEST LIST</h2><span class="tag">FIRST TO KNOW</span><p>Join the list and you will hear first about shows, pre-saves and drops.</p><div class="list">'+link("Join the guest list",(CONFIG.links.laylo||CONFIG.links.join),"List sign-up coming soon.","hot")+'</div>'},
  shop:function(){return'<h2 id="ovt">MERCH</h2><p>Merch rail. Tees, posters and more as they land.</p><div class="list">'+link("Open the merch store",CONFIG.links.shop,"Prototype: this opens the merch store.","hot")+'</div>'},
  voicenotes:function(){return'<h2 id="ovt">VOICE NOTES</h2><span class="tag">FROM THE MAKING OF THE ALBUM</span><p>The unpolished first ideas, recorded unsure and unfinished. Tap to listen.</p><div class="list">'+clips(CONFIG.voiceNotes,"Voice note coming soon.")+'</div>'},
  demos:function(){return'<h2 id="ovt">DEMOS</h2><span class="tag">EARLY VERSIONS</span><p>Early takes before the songs became songs. Tap to listen.</p><div class="list">'+clips(CONFIG.demos,"Demo coming soon.")+'</div>'},
@@ -1654,8 +1654,8 @@ var ROOMS={
  vinyl:function(){return'<h2 id="ovt">VINYL SHOP</h2><p>Limited pressings, shipped from our Elastic Stage store.</p><div class="list">'+link("Shop vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.","hot")+'</div>'},
  presave:function(){return'<h2 id="ovt">PRE-SAVE STAGE</h2><p>Step up and pre-save the album so it lands in your library on release day.</p><div class="list">'+link("Pre-save the album",CONFIG.links.presave,"Pre-save link coming soon.","hot")+'</div>'},
  tickets:function(){var sh=CONFIG.shows||[],l=sh.map(function(x){return link(x.d+" · "+x.v,x.u,"Tickets coming soon.")}).join("");
-  return'<h2 id="ovt">BOX OFFICE</h2><span class="tag">'+(sh.length?"UPCOMING SHOWS":"NO SHOWS YET")+'</span><p>'+(sh.length?"Pick a date to get tickets.":"Nothing announced yet. Join the list and you will hear first.")+'</p><div class="list">'+l+link("Join the list",CONFIG.links.laylo,"List sign-up coming soon.","hot")+'</div>'},
- links:function(){return'<h2 id="ovt">ALL LINKS</h2><div class="list">'+link("Spotify",CONFIG.links.spotify,"Prototype: Spotify link goes here.","hot")+link("Merch",CONFIG.links.shop,"Merch link coming soon.")+link("Pre-save",CONFIG.links.presave,"Pre-save link coming soon.")+link("Vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.")+link("YouTube",CONFIG.links.youtube,"")+link("Instagram",CONFIG.links.instagram,"")+'</div>'}
+  return'<h2 id="ovt">BOX OFFICE</h2><span class="tag">'+(sh.length?"UPCOMING SHOWS":"NO SHOWS YET")+'</span><p>'+(sh.length?"Pick a date to get tickets.":"Nothing announced yet. Join the list and you will hear first.")+'</p><div class="list">'+l+link("Join the list",(CONFIG.links.laylo||CONFIG.links.join),"List sign-up coming soon.","hot")+'</div>'},
+ links:function(){return'<h2 id="ovt">ALL LINKS</h2><div class="list">'+link("Join the list",(CONFIG.links.laylo||CONFIG.links.join),"List sign-up coming soon.","hot")+link("Spotify",CONFIG.links.spotify,"Prototype: Spotify link goes here.")+link("Merch",CONFIG.links.shop,"Merch link coming soon.")+link("Pre-save",CONFIG.links.presave,"Pre-save link coming soon.")+link("Vinyl",CONFIG.links.vinyl,"Vinyl store link coming soon.")+link("YouTube",CONFIG.links.youtube,"")+link("Instagram",CONFIG.links.instagram,"")+'</div>'}
 };
 function vinylPage(i){var v=(CONFIG.vinyls||[])[i];
  if(v){var u=v.u||CONFIG.links.vinyl;return'<h2 id="ovt">'+esc(v.t)+'</h2><span class="tag">'+(u?"ON VINYL":"COMING SOON")+'</span><p>'+esc(v.d)+'</p><div class="list">'+link("Buy on Elastic Stage",u,"Vinyl store link coming soon.","hot")+'</div>'}
@@ -2004,7 +2004,7 @@ ROOMS.arc1.after=function(){
   bestEl.textContent="BEST: "+Math.max(best,sc);
   msg.textContent="Score "+sc+(nb&&sc>0?" · NEW BEST!":"")+" · "+recs+" records collected.";
   track("dodge/over");track("dodge/score/"+(Math.floor(sc/100)*100));
-  if(sc>=REWARD){track("dodge/reward");rew.innerHTML='<p style="text-align:center;margin:0 0 8px">You smashed it! Here is your reward:</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"Guest list link coming soon.","hot")+'</div>';
+  if(sc>=REWARD){track("dodge/reward");rew.innerHTML='<p style="text-align:center;margin:0 0 8px">You smashed it! Here is your reward:</p><div class="list">'+link("Join the guest list",(CONFIG.links.laylo||CONFIG.links.join),"Guest list link coming soon.","hot")+'</div>';
    var a=rew.querySelector("a");if(a)a.addEventListener("click",function(){track("click/dodge/guestlist")});var b2=rew.querySelector("[data-soon]");if(b2)b2.addEventListener("click",function(){toast(b2.getAttribute("data-soon"))})}
  }
  function hurt(){
@@ -2122,7 +2122,7 @@ ROOMS.arc2.after=function(){
   document.getElementById("pnagain").addEventListener("click",function(){lst.innerHTML="";pickTeam()});
   setMsg(win?"YOU WIN "+ys+"-"+cs+"!":"You lost "+ys+"-"+cs+". Go again?");
   if(win){var w=0;try{w=(+localStorage.getItem("rc_pens")||0)+1;localStorage.setItem("rc_pens",String(w))}catch(e){}wEl.textContent="WINS: "+w;
-   rew.innerHTML='<p style="text-align:center;margin:0 0 8px">Champions! Here is your reward:</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"Guest list link coming soon.","hot")+'</div>';
+   rew.innerHTML='<p style="text-align:center;margin:0 0 8px">Champions! Here is your reward:</p><div class="list">'+link("Join the guest list",(CONFIG.links.laylo||CONFIG.links.join),"Guest list link coming soon.","hot")+'</div>';
    var a=rew.querySelector("a");if(a)a.addEventListener("click",function(){track("click/pens/guestlist")});var b2=rew.querySelector("[data-soon]");if(b2)b2.addEventListener("click",function(){toast(b2.getAttribute("data-soon"))})}
  }
  function pickTeam(){st="idle";lst.innerHTML='<button class="btn hot" type="button" id="pnt0"><span>Roller Reds</span><span>red + white</span></button><button class="btn" type="button" id="pnt1"><span>Rink Claret</span><span>claret + blue</span></button>';lst.style.display="";bind();setMsg("Pick your team.")}
@@ -2233,7 +2233,7 @@ ROOMS.arc3.after=function(){
   st="done";var p=pos();finishInfo=p;track("f1/finish/"+p);
   msg.textContent=p===1?"WINNER! You finished 1st.":"You finished "+ord(p)+". Win it for the reward!";
   lst.style.display="";lst.innerHTML='<button class="btn hot" type="button" data-c="'+col+'"><span>Race again</span><span>go</span></button><button class="btn" type="button" data-c="'+((col+1)%6>2?0:(col+1)%3)+'"><span>Different car</span><span>go</span></button>';
-  if(p===1){track("f1/win");rew.innerHTML='<p style="text-align:center;margin:0 0 8px">Champion! Here is your reward:</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"Guest list link coming soon.","hot")+'</div>';var a=rew.querySelector("a");if(a)a.addEventListener("click",function(){track("click/f1/guestlist")});var b2=rew.querySelector("[data-soon]");if(b2)b2.addEventListener("click",function(){toast(b2.getAttribute("data-soon"))})}
+  if(p===1){track("f1/win");rew.innerHTML='<p style="text-align:center;margin:0 0 8px">Champion! Here is your reward:</p><div class="list">'+link("Join the guest list",(CONFIG.links.laylo||CONFIG.links.join),"Guest list link coming soon.","hot")+'</div>';var a=rew.querySelector("a");if(a)a.addEventListener("click",function(){track("click/f1/guestlist")});var b2=rew.querySelector("[data-soon]");if(b2)b2.addEventListener("click",function(){toast(b2.getAttribute("data-soon"))})}
  }
  (function(){var t=0;for(var i=0;i<N;i++){var a=P[i],b=P[(i+1)%N];t+=Math.hypot(b[0]-a[0],b[1]-a[1])}SEG=t/N})();
  function railStep(o,dt,s){
@@ -2284,7 +2284,7 @@ ROOMS.arc3.after=function(){
  obs.observe(ov,{attributes:true,childList:true,subtree:true});
  last=performance.now();raf=requestAnimationFrame(frame);
 };
-for(var ai=5;ai<=6;ai++)(function(n){ROOMS["arc"+n]=function(){return'<h2 id="ovt">ARCADE CABINET '+n+'</h2><span class="tag">COMING SOON</span><p>This cabinet is still warming up. A Roller mini game is on its way. Join the guest list and you will hear first when it lands.</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"Guest list link coming soon.","hot")+'</div>'}})(ai);
+for(var ai=5;ai<=6;ai++)(function(n){ROOMS["arc"+n]=function(){return'<h2 id="ovt">ARCADE CABINET '+n+'</h2><span class="tag">COMING SOON</span><p>This cabinet is still warming up. A Roller mini game is on its way. Join the guest list and you will hear first when it lands.</p><div class="list">'+link("Join the guest list",(CONFIG.links.laylo||CONFIG.links.join),"Guest list link coming soon.","hot")+'</div>'}})(ai);
 /* ---------- GAME 4: ROLLER DANCE ---------- */
 var DN_SONGS=[{id:"focus",n:"J106 Focus",f:"focus.mp3",bpm:121.75,off:0.01,len:94.4},{id:"speak",n:"Speak Your Mind",f:"speak.mp3",bpm:128.75,off:0.02,len:67},{id:"presave",n:"Pre-Save Fever",f:"presave.mp3",bpm:125,off:0.01,len:46}];
 var DN_COL=["#ff5aa0","#6fd3ff","#ffd36b","#ff4a3a"];
@@ -2324,7 +2324,7 @@ ROOMS.arc4.after=function(){
   track("dance/grade/"+grade);
   msg.textContent="Grade "+grade+" · score "+score+(nb?" · NEW BEST!":"")+" · max combo "+maxC;
   lst.style.display="";var h="";DN_SONGS.forEach(function(s,i){h+='<button class="btn'+(s===song?' hot':'')+'" type="button" data-s="'+i+'"><span>'+(s===song?"Again: ":"")+s.n+'</span><span>go</span></button>'});lst.innerHTML=h;
-  if(grade==="S"||grade==="A"){track("dance/reward");rew.innerHTML='<p style="text-align:center;margin:0 0 8px">You can dance! Here is your reward:</p><div class="list">'+link("Join the guest list",CONFIG.links.laylo,"Guest list link coming soon.","hot")+'</div>';var a=rew.querySelector("a");if(a)a.addEventListener("click",function(){track("click/dance/guestlist")});var b2=rew.querySelector("[data-soon]");if(b2)b2.addEventListener("click",function(){toast(b2.getAttribute("data-soon"))})}
+  if(grade==="S"||grade==="A"){track("dance/reward");rew.innerHTML='<p style="text-align:center;margin:0 0 8px">You can dance! Here is your reward:</p><div class="list">'+link("Join the guest list",(CONFIG.links.laylo||CONFIG.links.join),"Guest list link coming soon.","hot")+'</div>';var a=rew.querySelector("a");if(a)a.addEventListener("click",function(){track("click/dance/guestlist")});var b2=rew.querySelector("[data-soon]");if(b2)b2.addEventListener("click",function(){toast(b2.getAttribute("data-soon"))})}
  }
  var last=0;
  function frame(ts){
@@ -2383,6 +2383,7 @@ function closeRoom(){
  roomId=null;if(lastFocus&&lastFocus.focus&&lastFocus!==document.body)try{lastFocus.focus()}catch(x){}
 }
 document.getElementById("skip").addEventListener("click",function(){if(!started)return;openRoom("links")});
+document.getElementById("joinBar").addEventListener("click",function(){track("click/bar/join")});
 function charSelect(){
  var h='<h2 id="ovt">ROLLER CITY</h2><p>Pick your skater, then roll into town.</p><div class="pick" id="pick">';
  for(var i=0;i<PL.length;i++)h+='<button type="button" data-i="'+i+'" aria-pressed="'+(i===player.s)+'" aria-label="'+NAMES[i]+' skater"><canvas width="72" height="132"></canvas><span class="pn">'+PL[i].n+'</span></button>';

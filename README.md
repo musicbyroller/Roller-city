@@ -15,8 +15,12 @@ Live: https://musicbyroller.github.io/Roller-city/
 - `vinyl.mp3` is a ~30s loop that plays near the Vinyl Shop.
 - `beep.mp3` is a scanner beep that loops near the Shop door.
 - `street.mp3` is the city ambience.
+- `fans/` is the fan sign-up page at https://rollerhq.co.uk/fans/ (form, own privacy policy, hero photo, self-hosted fonts). Sign-ups go to a Google Sheet: see `setup/FAN-SIGNUPS.md`. Paste the Apps Script web app URL into `sheetUrl` in `fans/index.html` to switch it on.
+- `setup/` holds the Google Apps Script and its setup steps. Nothing secret.
 
 ## Updating links
+The "Join the list" buttons go to `/fans/` (the `join` link). If you later use Laylo instead, put its link in `laylo` and the buttons switch to it.
+
 Open `index.html` and edit the `CONFIG` block near the top of the script: `spotify`, `shop`, `vinyl`, `presave`, `instagram`, and the `tracks` list. Empty links show a "soon" button.
 
 ## Before sharing widely
