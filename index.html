@@ -782,7 +782,7 @@ function leaveShop(){
  player.x=180;player.y=246;target=null;path=[];keys={};cool=true;
  svgShopEl.style.display="none";svgEl.style.display="block";
 }
-var CL_SOLIDS=[[0,0,440,72],[146,72,148,30],[8,114,56,70],[338,128,102,134],[8,208,80,40],[28,262,40,20],[8,296,80,38],[120,344,80,66],[232,344,80,66],[376,316,28,18],[104,82,36,20],[300,78,34,24]];
+var CL_SOLIDS=[[0,0,440,72],[146,72,148,30],[8,114,56,70],[338,128,102,134],[8,208,80,40],[28,262,40,20],[8,296,80,38],[126,360,28,18],[214,360,28,18],[302,360,28,18],[376,316,28,18],[104,82,36,20],[300,78,34,24]];
 var CL_TRIG=[{id:"out",r:[44,414,52,26],ex:[70,396]}];
 var CL_ROOM={juke:"club",decks:"club",board:"tickets",poster:"guestlist",bar:"presave"};
 var CL_TIP={juke:"JUKEBOX",decks:"THE DECKS",board:"SHOW DATES",poster:"GUEST LIST",bar:"PRE-SAVE AT THE BAR"};
@@ -805,8 +805,7 @@ var FANS_STAND=[250,652];
 var CL_SEATS=[
  {x:34,y:236,k:"f",st:[34,254]},{x:62,y:236,k:"f",st:[62,254]},
  {x:34,y:310,k:"b",st:[34,348]},{x:62,y:310,k:"b",st:[62,348]},
- {x:144,y:354,k:"f",st:[144,340]},{x:176,y:354,k:"f",st:[176,340]},{x:144,y:392,k:"b",st:[110,398]},{x:176,y:392,k:"b",st:[110,398]},
- {x:256,y:354,k:"f",st:[256,340]},{x:288,y:354,k:"f",st:[288,340]},{x:256,y:392,k:"b",st:[322,398]},{x:288,y:392,k:"b",st:[322,398]},
+ {x:118,y:392,k:"s",st:[118,416]},{x:162,y:392,k:"s",st:[162,416]},{x:206,y:392,k:"s",st:[206,416]},{x:250,y:392,k:"s",st:[250,416]},{x:294,y:392,k:"s",st:[294,416]},{x:338,y:392,k:"s",st:[338,416]},
  {x:366,y:346,k:"s",st:[366,368]},{x:414,y:346,k:"s",st:[414,368]},
  {x:326,y:144,k:"s",st:[306,150]},{x:326,y:166,k:"s",st:[306,172]}
 ],clSeat=null,CL_SITQ=["comfy!","best seat in the house","feel that bass","this beats standing"];
@@ -857,13 +856,10 @@ function clFurnBack(tm,fxo){
  cx.fillStyle="#1a0f14";cx.fillRect(26,260,44,24);cx.fillStyle="#3a2430";cx.fillRect(28,262,40,12);cx.fillStyle="#5a3a48";cx.fillRect(28,262,40,2);cx.fillStyle="#1a0f14";cx.fillRect(30,274,3,8);cx.fillRect(63,274,3,8);
  cx.fillStyle="#ffd36b";cx.fillRect(34,266,4,2);cx.fillStyle="#6a6a72";cx.fillRect(56,266,6,2);
  clLamp(48,268,tm,fxo);
- /* booths */
- for(i=0;i<2;i++){bx=120+i*112;
-  cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(bx+2,408,80,4);
-  cx.fillStyle="#4a0a16";cx.fillRect(bx,344,80,16);cx.fillStyle="#8f0b1f";cx.fillRect(bx+2,346,76,12);
-  cx.fillStyle="#1a0f14";cx.fillRect(bx+8,360,64,18);cx.fillStyle="#3a2430";cx.fillRect(bx+10,362,60,12);cx.fillStyle="#5a3a48";cx.fillRect(bx+10,362,60,2);cx.fillStyle="#d9c7b0";cx.fillRect(bx+54,366,5,3);
-  cx.fillStyle="#4a0a16";cx.fillRect(bx,380,80,30);cx.fillStyle="#8f0b1f";cx.fillRect(bx+2,382,76,12);
-  clLamp(bx+36,368,tm,fxo)}
+ /* small bistro tables with stools along the bottom */
+ for(i=0;i<3;i++){bx=140+i*88;
+  cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(bx-10,384,26,3);cx.fillStyle="#1a0f14";cx.fillRect(bx-14,358,28,10);cx.fillStyle="#3a2430";cx.fillRect(bx-13,359,26,7);cx.fillStyle="#5a3a48";cx.fillRect(bx-13,359,26,2);cx.fillStyle="#6a6a72";cx.fillRect(bx-1,368,2,15);cx.fillRect(bx-6,382,12,2);
+  clLamp(bx,362,tm,fxo);clStool(bx-22,392);clStool(bx+22,392)}
  /* high table + stools */
  cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(380,336,26,3);cx.fillStyle="#1a0f14";cx.fillRect(376,314,28,10);cx.fillStyle="#3a2430";cx.fillRect(377,315,26,7);cx.fillStyle="#5a3a48";cx.fillRect(377,315,26,2);cx.fillStyle="#6a6a72";cx.fillRect(389,324,2,11);cx.fillRect(384,334,12,2);
  clLamp(390,318,tm,fxo);
@@ -880,9 +876,6 @@ function clFurnFront(){
  var i,bx,q,c;
  cx.fillStyle="#a8132a";cx.fillRect(16,228,64,20);cx.fillStyle="#c8102e";cx.fillRect(16,228,64,2);cx.fillStyle="#6b1020";cx.fillRect(16,246,64,2);cx.fillRect(47,230,2,16);
  cx.fillStyle="#6b1020";cx.fillRect(8,312,80,22);cx.fillStyle="#8a1a2c";cx.fillRect(8,312,80,2);cx.fillStyle="#4a0a16";cx.fillRect(8,332,80,2);cx.fillRect(47,314,2,16);
- for(i=0;i<2;i++){bx=120+i*112;
-  cx.fillStyle="#a8132a";cx.fillRect(bx+2,346,76,14);cx.fillStyle="#c8102e";cx.fillRect(bx+2,346,76,2);cx.fillStyle="#4a0a16";cx.fillRect(bx+2,358,76,2);cx.fillRect(bx+39,348,2,10);
-  cx.fillStyle="#6b1020";cx.fillRect(bx,392,80,18);cx.fillStyle="#8a1a2c";cx.fillRect(bx,392,80,2);cx.fillStyle="#4a0a16";cx.fillRect(bx,408,80,2);cx.fillRect(bx+39,394,2,12)}
  if(clSeat!==null){q=CL_SEATS[clSeat]}
 }
 function clSitter(){
