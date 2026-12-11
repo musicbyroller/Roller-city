@@ -782,11 +782,11 @@ function leaveShop(){
  player.x=180;player.y=246;target=null;path=[];keys={};cool=true;
  svgShopEl.style.display="none";svgEl.style.display="block";
 }
-var CL_SOLIDS=[[0,0,440,72],[146,72,148,30],[8,114,56,70],[338,128,102,134]];
+var CL_SOLIDS=[[0,0,440,72],[146,72,148,30],[8,114,56,70],[338,128,102,134],[108,348,224,50]];
 var CL_TRIG=[{id:"out",r:[44,414,52,26],ex:[70,396]}];
-var CL_ROOM={juke:"club",decks:"club",board:"tickets",poster:"guestlist",bar:"presave"};
-var CL_TIP={juke:"JUKEBOX",decks:"THE DECKS",board:"SHOW DATES",poster:"GUEST LIST",bar:"PRE-SAVE AT THE BAR"};
-var CLBUILD=[{id:"juke",r:[4,110,64,80],sx:40,sy:202},{id:"decks",r:[146,36,148,68],sx:220,sy:122},{id:"board",r:[332,8,84,60],sx:372,sy:104},{id:"poster",r:[56,8,54,60],sx:82,sy:104},{id:"bar",r:[336,90,104,176],sx:318,sy:196},{id:"out",r:[34,404,72,36]}];
+var CL_ROOM={juke:"club",decks:"club",board:"tickets",poster:"guestlist",bar:"presave",fans:"fansframe"};
+var CL_TIP={juke:"JUKEBOX",decks:"THE DECKS",board:"SHOW DATES",poster:"GUEST LIST",bar:"PRE-SAVE AT THE BAR",fans:"JOIN THE GUEST LIST"};
+var CLBUILD=[{id:"juke",r:[4,110,64,80],sx:40,sy:202},{id:"decks",r:[146,36,148,68],sx:220,sy:122},{id:"board",r:[332,8,84,60],sx:372,sy:104},{id:"poster",r:[56,8,54,60],sx:82,sy:104},{id:"bar",r:[336,90,104,176],sx:318,sy:196},{id:"fans",r:[100,340,240,64],sx:220,sy:412},{id:"out",r:[34,404,72,36]}];
 var CL_FL=[96,168,240,168],clDanced=false;
 function enterClub(){
  if(scene==="club")return;
@@ -800,6 +800,7 @@ function leaveClub(){
  player.x=180;player.y=130;target=null;path=[];keys={};cool=true;
  svgClubEl.style.display="none";svgEl.style.display="block";
 }
+function nrBoard(){return typeof hiB!=="undefined"&&hiB&&hiB.id==="fans"&&hiN>0}
 function clubNear(){var fx=player.x+12,fy=player.y+30;for(var i=0;i<CLBUILD.length;i++){var b=CLBUILD[i];if(b.sx!==undefined){var dx=fx-b.sx,dy=fy-b.sy;if(dx*dx+dy*dy<576)return b.id}}return null}
 function clubRoute(b){
  var fx=player.x+12,fy=player.y+30,tx,ty;
@@ -870,6 +871,16 @@ function renderClub(){
  for(gy=0;gy<20;gy+=4)for(gx=0;gx<20;gx+=4){if(((gx+gy)/4+Math.floor((fxo?tm:0)*3))%3===0){cx.fillStyle="#ffffff";cx.fillRect(206+gx,156+gy,3,3)}else if(((gx/4)+(gy/4))%2===0){cx.fillStyle="#b9bdd2";cx.fillRect(206+gx,156+gy,3,3)}}
  cx.fillStyle="rgba(0,0,0,.3)";cx.fillRect(218,156,8,20);cx.restore();
  cx.strokeStyle="#0a0204";cx.lineWidth=1.5;cx.beginPath();cx.arc(216,166,10,0,6.2832);cx.stroke();
+ /* guest-list billboard below the dance floor */
+ (function(){var bx=108,by=346,bw=224,bh=36,on=fxo&&Math.floor(tm*2)%2===0,tg=nrBoard();
+  cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(bx+6,by+bh+16,bw,6);
+  cx.fillStyle="#2a1a1c";cx.fillRect(bx+22,by+bh,8,18);cx.fillRect(bx+bw-30,by+bh,8,18);cx.fillStyle="#4a3033";cx.fillRect(bx+22,by+bh,3,18);cx.fillRect(bx+bw-30,by+bh,3,18);
+  cx.fillStyle="#0a0204";cx.fillRect(bx-3,by-3,bw+6,bh+6);cx.fillStyle="#c8102e";cx.fillRect(bx-1,by-1,bw+2,bh+2);cx.fillStyle="#14060a";cx.fillRect(bx+2,by+2,bw-4,bh-4);
+  for(var k=0;k<19;k++){var lit=((k+(on?1:0))%2===0);cx.fillStyle=lit?"#ffd36b":"#6a4a2a";cx.fillRect(bx+4+k*11,by+3,3,3);cx.fillStyle=!lit?"#ffd36b":"#6a4a2a";cx.fillRect(bx+4+k*11,by+bh-6,3,3)}
+  cx.font="bold 15px monospace";cx.textAlign="center";cx.fillStyle="rgba(255,58,58,.35)";cx.fillText("JOIN THE GUEST LIST",bx+bw/2+1,by+25);
+  cx.fillStyle=(on||tg)?"#ffd36b":"#ffecb0";cx.fillText("JOIN THE GUEST LIST",bx+bw/2,by+24);
+  if(tg){cx.fillStyle="#ffd36b";cx.fillRect(bx-3,by-3,bw+6,2)}
+ })();
  var nr=clubNear();if(nr&&!blocking)bubble(cx,pcx,player.y-20,CL_TIP[nr]);
  else if(onFl&&!blocking&&!player.walk)bubble(cx,pcx,player.y-20,"DANCING!");
  if(hiN>0&&hiB){hiN--;cx.strokeStyle=(Math.floor(hiN/5)%2)?"#ffd36b":"#ff3a3a";cx.lineWidth=2;cx.strokeRect(hiB.r[0]+1,hiB.r[1]+1,hiB.r[2]-2,hiB.r[3]-2)}
@@ -2373,6 +2384,7 @@ ROOMS.jubel=function(){return'<h2 id="ovt">JUBEL ON TAP</h2><span class="tag">AT
   var pl=e.target.closest&&e.target.closest("[data-play]");if(pl){var sp=pl.querySelector("span");track("play/"+roomId+"/"+(sp?sp.textContent:"clip"))}
  })})();
 function openRoom(id){
+ if(id==="fansframe"){track("click/club/billboard");openFans("/fans/");return}
  track("room/"+id);roomId=id;blocking=true;keys={};target=null;path=[];hiN=0;drag=false;cool=true;lastFocus=document.activeElement;
  box.innerHTML=ROOMS[id]()+'<div class="row"><button class="btn" type="button" id="back">'+(scene==="studio"?"Back to the studio":scene==="cinema"?"Back to the cinema":scene==="shop"?"Back to the merch":scene==="vinyl"?"Back to the vinyl shop":scene==="club"?"Back to the club":scene==="arcade"?"Back to the game shop":scene==="pub"?"Back to the pub":"Back to the street")+'</button></div>';
  ov.classList.add("on");
