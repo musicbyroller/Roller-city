@@ -129,6 +129,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
             <div class="msg" id="msg" role="status" aria-live="polite"></div>
             <button class="btn" type="submit" id="go">JOIN THE LIST</button>
             <p class="fine" id="fine"></p>
+            <p class="fine">We note your rough town from your internet connection so we know where to play. We never keep your IP address.</p>
           </form>
         </div>
         <div class="done" id="doneBox" hidden tabindex="-1">
@@ -160,6 +161,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
     <li>Your mobile number <b>or</b> your email address, whichever you choose to give us</li>
     <li>Your first name and surname, only if you choose to add them</li>
     <li>The date and time you signed up, and the exact wording you agreed to when you pressed Join</li>
+    <li>Your rough town and country, worked out from your internet connection when you press Join (we never keep your IP address)</li>
     <li>Which link brought you here, if it was tagged (for example "instagram" or a poster QR code), so we know which posts and posters work</li>
   </ul>
   <p>We also keep a record of which emails you open and whether you unsubscribe, and of each text we send you and whether you replied STOP, through the tools we use to send them.</p>
@@ -169,6 +171,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
     <thead><tr><th>What we do</th><th>Legal basis</th></tr></thead>
     <tbody>
       <tr><td>Text you (if you gave your mobile) or email you (if you gave your email) about our music, releases, shows, presales and merch</td><td>Your consent, given when you press Join the list next to the wording that says so</td></tr>
+      <tr><td>Work out your rough town and country from your connection, to see where fans are and plan where to play</td><td>Our legitimate interest in planning shows near our fans. It's approximate, we keep only the town and country, and you can ask us to delete it</td></tr>
       <tr><td>See which links and posters bring people to the list</td><td>Our legitimate interest in knowing what works, using only the link tag, never anything that tracks you elsewhere</td></tr>
       <tr><td>Keep a record of your consent and unsubscribes</td><td>Our legal obligation to show we have consent</td></tr>
     </tbody>
@@ -181,6 +184,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
     <li><b>Website host:</b> GitHub Pages, run by GitHub, Inc. (USA). It serves this page and, like any web host, briefly sees your IP address when you visit. It does not receive the form.</li>
     <li><b>Where the list is stored:</b> Google (Google Sheets and Google Apps Script, run by Google LLC, USA). When you press Join, your details go straight to a private Google Sheet in our Google account that only we can open.</li>
     <li><b>Text and email tools:</b> <span class="fill">name of the tool(s) that send our texts and emails, and their country</span>. They receive your number or email, and your first name if you gave it, only when we send you a message.</li>
+    <li><b>Rough location:</b> FreeIPAPI (Düsseldorf, Germany). When you press Join, your browser asks FreeIPAPI which town and country your internet connection is in. FreeIPAPI sees your IP address to answer; only the town and country come back to us.</li>
     <li><b>Visit counts:</b> GoatCounter (Netherlands) counts how many people open this page and how many sign up. It uses no cookies and does not store your number, email or IP address in our stats.</li>
   </ul>
   <p>Some of these services are based outside the UK, mainly in the USA. When your details go abroad, we rely on the safeguards UK law requires, such as the UK&ndash;US data bridge or the UK's approved contract terms.</p>
@@ -290,6 +294,18 @@ const normPhone = raw => {
   return /^\+\d{8,15}$/.test(s) ? s : "";
 };
 
+/* Rough location, like Laylo: FreeIPAPI (Germany) turns the visitor's connection into a town and country.
+   Only the town and country are sent to our Sheet, never the IP address. If it's slow or blocked, we sign up without it. */
+const roughLocation = async () => {
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 2500);
+    const j = await fetch("https://free.freeipapi.com/api/v1/json", { signal: ctl.signal, credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.json() : {});
+    clearTimeout(tm);
+    const clip = v => String(v || "").replace(/[^\p{L}\p{N} .,'()-]/gu, "").trim().slice(0, 60);
+    return { geo_city: clip(j.cityName), geo_country: clip(j.countryName), geo_country_code: clip(j.countryCode).slice(0, 2).toUpperCase() };
+  } catch (e) { return {}; }
+};
+
 const form = $("fanForm"), msg = $("msg");
 const say = (t, err) => { msg.textContent = t; msg.className = "msg on" + (err ? " err" : ""); };
 const bad = (el, t) => { el.setAttribute("aria-invalid", "true"); el.focus(); say(t, true); };
@@ -312,6 +328,7 @@ form.addEventListener("submit", async e => {
   if (!okUrl(CONFIG.sheetUrl)) { say("The list isn't open quite yet. Please check back soon."); return; }
   $("go").disabled = true;
   try {
+    for (const [k, val] of Object.entries(await roughLocation())) if (val) body.set(k, val);
     // Google Apps Script doesn't send CORS headers, so the reply can't be read. A network failure still throws.
     await fetch(CONFIG.sheetUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
     track("fans/signup-" + mode);

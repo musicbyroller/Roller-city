@@ -17,7 +17,8 @@
 const SHEET_NAME = 'Fans';
 const HEADERS = ['Signed up', 'First name', 'Surname', 'Email', 'Phone', 'City',
   'Consent', 'Consent wording', 'Source', 'Page', 'Last updated',
-  'Text consent', 'Text consent wording', 'Birthday', 'Texts stopped', 'Tags', 'Emails stopped'];
+  'Text consent', 'Text consent wording', 'Birthday', 'Texts stopped', 'Tags', 'Emails stopped',
+  'Country', 'Location from'];   // Location from: "ip" = rough guess from the fan's connection, "typed" = they wrote it
 // Keep these word for word the same as WORDING in fans/index.html, so you can show what people agreed to.
 // Fans agree by pressing "Join the list" next to this wording (one or the other, depending on what they gave).
 const CONSENT_WORDING = "By pressing Join the list, I agree Roller can email me about new music, shows, presales and merch. I can unsubscribe any time.";
@@ -62,7 +63,9 @@ function doPost(e) {
 
   const bday = /^(0?[1-9]|[12]\d|3[01])\/(0?[1-9]|1[0-2])$/.test(String(p.birthday || '').trim()) ? String(p.birthday).trim() : '';
   const row = {
-    first: clean(p.first_name, 60), last: clean(p.surname, 60), city: clean(p.city, 60),
+    first: clean(p.first_name, 60), last: clean(p.surname, 60),
+    city: clean(p.city, 60) || clean(p.geo_city, 60), country: clean(p.geo_country, 60),
+    locFrom: clean(p.city, 60) ? 'typed' : (clean(p.geo_city, 60) || clean(p.geo_country, 60) ? 'ip' : ''),
     phone: textYes ? "'" + phone : '',                 // stored as text so +44 isn't read as a number
     source: clean(p.source, 40), page: clean(p.page, 60)
   };
@@ -80,6 +83,7 @@ function doPost(e) {
       // Already on the list: add the new contact and consent, fill blanks, keep the sign-up date, source and tags.
       const r = i + 2, prev = vals[i], keep = (n, v) => v || prev[n];
       sh.getRange(r, 2, 1, 5).setValues([[keep(1, row.first), keep(2, row.last), emailYes ? email : prev[3], textYes ? row.phone : prev[4], keep(5, row.city)]]);
+      if (!prev[5] && row.city || !prev[17] && row.country) sh.getRange(r, 18, 1, 2).setValues([[keep(17, row.country), prev[5] ? prev[18] : row.locFrom]]);
       if (emailYes) sh.getRange(r, 7, 1, 2).setValues([['yes', CONSENT_WORDING]]);
       if (textYes) { sh.getRange(r, 12, 1, 2).setValues([['yes', TEXT_CONSENT_WORDING]]); sh.getRange(r, 15).setValue(''); }
       if (bday) sh.getRange(r, 14).setValue(bday);
@@ -87,7 +91,8 @@ function doPost(e) {
     } else {
       sh.appendRow([now, row.first, row.last, emailYes ? email : '', row.phone, row.city,
         emailYes ? 'yes' : 'no', emailYes ? CONSENT_WORDING : '', row.source, row.page, now,
-        textYes ? 'yes' : 'no', textYes ? TEXT_CONSENT_WORDING : '', bday, '', '', '']);
+        textYes ? 'yes' : 'no', textYes ? TEXT_CONSENT_WORDING : '', bday, '', '', '',
+        row.country, row.locFrom]);
     }
   } finally {
     lock.releaseLock();
