@@ -340,7 +340,7 @@ VIEWS.home = () => {
       <div class="card"><div class="row" style="margin-bottom:8px"><h2>Fan growth</h2><span class="spacer"></span>
         <div class="legend" aria-hidden="true"><span><i class="sw" style="background:var(--red)"></i>Contactable</span><span><i class="sw" style="background:var(--blue)"></i>Can be texted</span></div></div>
         <div class="chartwrap" id="growth"></div></div>
-      <div class="card"><div class="row" style="margin-bottom:6px"><h2>Where your fans are</h2><span class="spacer"></span><span class="small dim">Brighter country = more fans. Dot size = fans in that town.</span></div><div id="map"></div><p class="small dim" id="unmapped"></p></div>
+      <div class="card"><div class="row" style="margin-bottom:6px"><h2>Where your fans are</h2><span class="spacer"></span><span class="small dim">Brighter country = more fans. Dot size = fans in that town. Click either to see those fans.</span></div><div id="map"></div><p class="small dim" id="unmapped"></p></div>
       <div class="card"><div class="row"><h2>Tracked audiences</h2><span class="spacer"></span><button class="btn small" data-go2="audiences">See all</button></div>
         ${pinned.length ? audTable(pinned) : '<p class="empty">Pin an audience to keep an eye on it here.</p>'}</div>
     </div>
@@ -407,6 +407,17 @@ function growthChart(el, all) {
 }
 
 const maps = {};
+/* Clicking a country or town on a map opens those fans in the audience builder */
+function mapPick(id, filter, label) {
+  if (id === "bmap") {
+    const d = S.draft, same = d.filters.find(x => x.type === filter.type && (filter.type === "country" || x.op === filter.op));
+    if (same) same.values = filter.values; else d.filters.push(filter);
+    if (!d.id && (!d.name || / area$/.test(d.name))) d.name = label + " area";
+  } else {
+    S.draft = { id: "", name: label + " area", filters: [filter], pinned: false };
+  }
+  S.tab = "list"; go("build"); toast("Showing fans in " + label);
+}
 function drawMap(id, list, unmappedId) {
   if (!window.L) { $(id).innerHTML = '<p class="empty">The map couldn\'t load. Check your connection.</p>'; return; }
   if (maps[id]) { maps[id].remove(); delete maps[id]; }
@@ -414,19 +425,19 @@ function drawMap(id, list, unmappedId) {
   const by = {}, miss = {};
   /* Countries shaded by how many fans live there */
   const SHAPE_ALIAS = { "USA": "United States of America", "UAE": "United Arab Emirates", "Hong Kong": "China" };
-  const perCountry = {}; list.forEach(f => { const c = countryOf(f); if (c !== "Unknown") { const k = SHAPE_ALIAS[c] || c; perCountry[k] = (perCountry[k] || 0) + 1; } });
+  const perCountry = {}, shapeNames = {}; list.forEach(f => { const c = countryOf(f); if (c !== "Unknown") { const k = SHAPE_ALIAS[c] || c; perCountry[k] = (perCountry[k] || 0) + 1; (shapeNames[k] = shapeNames[k] || new Set()).add(c); } });
   const cmax = Math.max(1, ...Object.values(perCountry));
   const SHADES = ["#9c3a25", "#d4502c", "#ff7a45", "#ffc08a"];
   const shade = n => !n ? "#3a3f47" : SHADES[Math.min(3, Math.floor(Math.log(n + 1) / Math.log(cmax + 1) * 4))];
   L.geoJSON({ type: "FeatureCollection", features: WORLD_SHAPES.map(([name, t, c]) => ({ type: "Feature", properties: { name }, geometry: { type: t === "P" ? "Polygon" : "MultiPolygon", coordinates: c } })) }, {
     style: ft => ({ color: "#6a707a", weight: .8, fillColor: shade(perCountry[ft.properties.name]), fillOpacity: 1 }),
-    onEachFeature: (ft, layer) => { const n = perCountry[ft.properties.name] || 0; layer.bindTooltip(`<b>${esc(ft.properties.name)}</b><br>${n ? fmt(n) + (n === 1 ? " fan" : " fans") : "No fans yet"}`, { sticky: true }); }
+    onEachFeature: (ft, layer) => { const n = perCountry[ft.properties.name] || 0; layer.bindTooltip(`<b>${esc(ft.properties.name)}</b><br>${n ? fmt(n) + (n === 1 ? " fan" : " fans") + '<br><span class="dim">Click to see them</span>' : "No fans yet"}`, { sticky: true }); if (n) { const vals = [...shapeNames[ft.properties.name]]; layer.on("click", () => mapPick(id, { type: "country", values: vals }, vals.join(", "))); } }
   }).addTo(m);
   m.attributionControl.addAttribution("Country outlines: Natural Earth");
   const key = L.control({ position: "bottomleft" }); key.onAdd = () => { const d = L.DomUtil.create("div", "mapkey"); d.innerHTML = `<b>Fans per country</b><div><i style="background:#3a3f47"></i>None</div>${SHADES.map((c, i) => `<div><i style="background:${c}"></i>${["A few", "Some", "Lots", "Most"][i]}</div>`).join("")}<div><i style="background:#4a9ad8;border-radius:50%;border:2px solid #fff"></i>City (size = fans)</div><div class="dim">Scroll to zoom</div>`; return d; }; key.addTo(m);
-  list.forEach(f => { const hasCity = !!String(f.city || "").trim(); if (!hasCity && !f.country) return; const p = (hasCity && placeOf(f.city)) || (f.country ? placeOf(countryOf(f)) : null), c = hasCity && placeOf(f.city) ? normCity(f.city) : (hasCity ? normCity(f.city) : countryOf(f)); if (p) { (by[c] = by[c] || { p, n: 0, t: 0 }).n++; if (canText(f)) by[c].t++; } else miss[c] = (miss[c] || 0) + 1; });
+  list.forEach(f => { const hasCity = !!String(f.city || "").trim(); if (!hasCity && !f.country) return; const p = (hasCity && placeOf(f.city)) || (f.country ? placeOf(countryOf(f)) : null), c = hasCity && placeOf(f.city) ? normCity(f.city) : (hasCity ? normCity(f.city) : countryOf(f)); if (p) { (by[c] = by[c] || { p, n: 0, t: 0, kind: hasCity ? "city" : "country" }).n++; if (canText(f)) by[c].t++; } else miss[c] = (miss[c] || 0) + 1; });
   const mx = Math.max(1, ...Object.values(by).map(v => v.n));
-  Object.entries(by).forEach(([c, v]) => L.circleMarker([v.p[0], v.p[1]], { radius: 4 + Math.sqrt(v.n / mx) * 18, color: "#ffffff", weight: 2, fillColor: "#4a9ad8", fillOpacity: .95 }).bindTooltip(`<b>${esc(c)}</b><br>${fmt(v.n)} fans · ${fmt(v.t)} can be texted`).addTo(m));
+  Object.entries(by).forEach(([c, v]) => L.circleMarker([v.p[0], v.p[1]], { radius: 4 + Math.sqrt(v.n / mx) * 18, color: "#ffffff", weight: 2, fillColor: "#4a9ad8", fillOpacity: .95 }).bindTooltip(`<b>${esc(c)}</b><br>${fmt(v.n)} fans · ${fmt(v.t)} can be texted<br><span class="dim">Click to see them</span>`).on("click", e => { L.DomEvent.stopPropagation(e); mapPick(id, v.kind === "city" ? { type: "city", op: "is", values: [c] } : { type: "country", values: [c] }, c); }).addTo(m));
   maps[id] = m;
   const VIEWS_MAP = { world: [[-50, -150], [70, 160]], europe: [[35, -12], [62, 30]], uk: [[49.8, -8.3], [59, 2]] };
   const pts = Object.values(by).map(v => [v.p[0], v.p[1]]);
