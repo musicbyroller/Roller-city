@@ -2396,7 +2396,7 @@ function audioStart(){
   AUD.kick=c.createBiquadFilter();AUD.kick.type="lowpass";AUD.kick.frequency.value=200;AUD.kick.connect(AUD.master);
   AUD.next=c.currentTime+0.2;
   setInterval(sched,100);
-  loadStage(c);loadCrowd(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);
+  loadStage(c);loadCrowd(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);loadArcade(c);
   if(c.state==="suspended")c.resume();
  }catch(e){AUD.ctx=null}
 }
@@ -2505,6 +2505,11 @@ function loadCrowd(c){
   }).catch(function(){});
  }catch(e){}
 }
+function loadArcade(c){
+ function get(f,cb){try{fetch(f).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){return new Promise(function(ok,no){c.decodeAudioData(b,ok,no)})}).then(function(buf){if(AUD.ctx!==c)return;cb(buf)}).catch(function(){})}catch(e){}}
+ get("arcade.mp3",function(buf){var s=c.createBufferSource();s.buffer=buf;s.loop=true;var g=c.createGain();g.gain.value=0;s.connect(g);g.connect(AUD.master);s.start();AUD.arcG=g});
+ get("outro.mp3",function(buf){var s=c.createBufferSource();s.buffer=buf;s.loop=true;var g=c.createGain();g.gain.value=0;s.connect(g);g.connect(AUD.master);s.start();AUD.arcSongG=g});
+}
 function loadSong(c){
  try{
   fetch("outro.mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
@@ -2573,11 +2578,13 @@ function audioTick(){
  if(AUD.beepG)AUD.beepG.gain.setTargetAtTime(0.9*bp*bp,c.currentTime,0.15);
  if(AUD.vinylG){var t3=c.currentTime;AUD.vinylG.gain.setTargetAtTime(1.3*vp*vp,t3,0.25);AUD.vinylLp.frequency.setTargetAtTime(500*Math.pow(36,vp),t3,0.25)}
  if(AUD.streetG)AUD.streetG.gain.setTargetAtTime(scene!=="street"?0:(blocking?0.06:0.16),c.currentTime,0.3);
+ if(AUD.arcG){var ta=c.currentTime,ar=scene==="arcade";AUD.arcG.gain.setTargetAtTime(ar?(roomId?0.25:(blocking?0.5:0.95)):0,ta,0.35);
+  if(AUD.arcSongG)AUD.arcSongG.gain.setTargetAtTime(ar&&!roomId?(blocking?0.12:0.3):0,ta,0.35)}
  if(AUD.cinG)AUD.cinG.gain.setTargetAtTime(scene==="cinema"?(blocking?0.5:0.9):0,c.currentTime,0.35);
  if(AUD.studioG){var ps=(scene==="street"&&!roomId)?Math.max(0,1-zd(156,454)/140):0,tS=c.currentTime;
   AUD.studioG.gain.setTargetAtTime(scene==="studio"?(blocking?0.4:0.85):0.5*ps*ps,tS,0.35);
   if(AUD.studioLp)AUD.studioLp.frequency.setTargetAtTime(scene==="studio"?(blocking?2500:18000):350+250*ps,tS,0.35)}
- if(!started){var tm0=c.currentTime;["crowdG","stageG","beepG","streetG","cinG","studioG","songG"].forEach(function(k){if(AUD[k])AUD[k].gain.setTargetAtTime(0,tm0,0.1)});
+ if(!started){var tm0=c.currentTime;["crowdG","stageG","beepG","streetG","cinG","studioG","songG","arcG","arcSongG"].forEach(function(k){if(AUD[k])AUD[k].gain.setTargetAtTime(0,tm0,0.1)});
   if(AUD.vinylG){AUD.vinylG.gain.setTargetAtTime(1.1,tm0,0.4);AUD.vinylLp.frequency.setTargetAtTime(AUD.menuF||18000,tm0,0.45)}}
  if(AUD.songG){
   var tt=c.currentTime;
