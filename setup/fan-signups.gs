@@ -10,8 +10,16 @@
  *
  * Nothing secret lives in this file. The web app can only ADD or UPDATE
  * sign-up rows, and mark a fan's texts as stopped when Twilio tells it they
- * replied STOP. It never sends anything back, so nobody can read the list
- * through it.
+ * replied STOP. The only things it ever sends back are "ok", a ticket
+ * request's status (confirmed / waiting list / already) and whether an
+ * event still has space, so nobody can read the list through it.
+ *
+ * Free ticket pages (e.g. rollerhq.co.uk/albumshoot) post with event=<id>. Each
+ * request goes on the "Guest list" tab, and the person is also added to (or
+ * matched with) the Fans tab, tagged with the event id. They only get
+ * marketing consent if they ticked "keep me on the Roller list".
+ * Capacity: Script properties > CAP_<EVENT ID> (e.g. CAP_ALBUM_SHOOT = 120),
+ * counted in tickets (a plus-one is 2). Default: the cap in EVENTS. Full = waiting list.
  */
 
 const SHEET_NAME = 'Fans';
@@ -23,6 +31,17 @@ const HEADERS = ['Signed up', 'First name', 'Surname', 'Email', 'Phone', 'City',
 // Fans agree by pressing "Join the list" next to this wording (one or the other, depending on what they gave).
 const CONSENT_WORDING = "By pressing Join the list, I agree Roller can email me about new music, shows, presales and merch. I can unsubscribe any time.";
 const TEXT_CONSENT_WORDING = "By pressing Join the list, I agree Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.";
+// Free ticket events. Add one here, and a page posting event=<id>, to run another.
+const EVENTS = {
+  'album-shoot': { name: 'Roller album shoot, Hideout Bar, Hackney Wick, Tue 19 Jan 2027', cap: 120 }
+};
+const GUEST_SHEET = 'Guest list';
+const GUEST_HEADERS = ['Requested', 'Event', 'First name', 'Surname', 'Email', 'Phone', 'Plus one', 'Plus one email', 'Tickets',
+  'Status', 'Filming OK', 'Joined list', 'Came from', 'City', 'Country'];
+const FILMING_WORDING = "I know the event is being filmed for Roller's album content and I may appear in photos and video that Roller shares.";
+// Opt-in wording on event pages (albumshoot/index.html WORDING): a separate, unticked box next to the ticket form.
+const EVENT_CONSENT_WORDING = "Ticked on an event page: Yes, Roller can email me about new music, shows, presales and merch. I can unsubscribe any time.";
+const EVENT_TEXT_CONSENT_WORDING = "Ticked on an event page: Yes, Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.";
 const STOP_WORDS = ['STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'REVOKE', 'OPTOUT'];
 const START_WORDS = ['START', 'YES', 'UNSTOP'];
 
@@ -37,9 +56,28 @@ function setup() {
   sh.getRange('O:O').setNumberFormat('dd/mm/yyyy hh:mm');
   sh.getRange('N:N').setNumberFormat('@');   // birthday stays as typed text, e.g. 14/03
   sh.getRange('Q:Q').setNumberFormat('dd/mm/yyyy hh:mm');
+  guestSheet_();
 }
 
-function doGet() {
+function guestSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let g = ss.getSheetByName(GUEST_SHEET);
+  if (!g) {
+    g = ss.insertSheet(GUEST_SHEET);
+    g.getRange(1, 1, 1, GUEST_HEADERS.length).setValues([GUEST_HEADERS]).setFontWeight('bold');
+    g.setFrozenRows(1);
+    g.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
+  }
+  return g;
+}
+
+function doGet(e) {
+  const id = String((e && e.parameter && e.parameter.event) || '');
+  if (EVENTS[id]) {
+    const g = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(GUEST_SHEET);
+    const left = cap_(id) - (g ? used_(g, id) : 0);
+    return json_({ event: id, open: left > 0 });
+  }
   return ContentService.createTextOutput('Roller fan sign-ups are running.');
 }
 
@@ -47,6 +85,7 @@ function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.key !== undefined) return twilioInbound_(p);  // STOP / START replies forwarded by Twilio
   if (p.website) return done_();                       // bot filled the hidden field
+  if (p.event !== undefined) return ticket_(p);        // free ticket request from an event page
 
   const clean = (v, max) => {
     let s = String(v || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
@@ -98,6 +137,90 @@ function doPost(e) {
     lock.releaseLock();
   }
   return done_();
+}
+
+function cap_(id) {
+  const v = Number(PropertiesService.getScriptProperties().getProperty('CAP_' + id.toUpperCase().replace(/-/g, '_')));
+  return v > 0 ? v : EVENTS[id].cap;
+}
+
+function used_(g, id) {
+  const last = g.getLastRow();
+  if (last < 2) return 0;
+  return g.getRange(2, 1, last - 1, GUEST_HEADERS.length).getValues()
+    .filter(r => r[1] === id && r[9] === 'confirmed').reduce((n, r) => n + (Number(r[8]) || 1), 0);
+}
+
+function ticket_(p) {
+  const id = String(p.event || '');
+  if (!EVENTS[id]) return json_({ status: 'unknown-event' });
+  const clean = (v, max) => {
+    let s = String(v || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return s;
+  };
+  let email = String(p.email || '').trim().toLowerCase().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || /^[=+\-]/.test(email)) email = '';
+  let phone = norm_(p.phone);
+  if (!/^\+\d{8,15}$/.test(phone)) phone = '';
+  const first = clean(p.first_name, 60), last = clean(p.surname, 60);
+  if ((!email && !phone) || !first || p.filming !== 'yes') return json_({ status: 'invalid' });
+  const optIn = p.list_optin === 'yes';
+  const plus = clean(p.plus_one, 80);
+  let plusEmail = String(p.plus_one_email || '').trim().toLowerCase().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(plusEmail) || /^[=+\-]/.test(plusEmail)) plusEmail = '';
+  if (plus && !plusEmail) return json_({ status: 'invalid' });   // plus ones need a name AND an email
+  const tickets = plus ? 2 : 1;
+  const city = clean(p.geo_city, 60), country = clean(p.geo_country, 60);
+  const locFrom = city || country ? (p.geo_from === 'timezone' ? 'timezone' : 'ip') : '';
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const now = new Date();
+    const g = guestSheet_();
+    const gl = g.getLastRow();
+    const gv = gl > 1 ? g.getRange(2, 1, gl - 1, GUEST_HEADERS.length).getValues() : [];
+    const mine = gv.find(r => r[1] === id && ((email && String(r[4]).toLowerCase() === email) || (phone && norm_(r[5]) === phone)));
+    let status;
+    if (mine) {
+      status = 'already-' + mine[9];
+    } else {
+      status = used_(g, id) + tickets <= cap_(id) ? 'confirmed' : 'waiting list';
+      g.appendRow([now, id, first, last, email, phone ? "'" + phone : '', plus, plus ? plusEmail : '', tickets, status,
+        'yes: ' + FILMING_WORDING, optIn ? 'yes' : 'no', clean(p.source, 40), city, country]);
+    }
+
+    // Also keep them in the Fans tab (one row per person), tagged with the event.
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const last2 = sh.getLastRow();
+    const vals = last2 > 1 ? sh.getRange(2, 1, last2 - 1, HEADERS.length).getValues() : [];
+    let i = email ? vals.findIndex(r => String(r[3]).toLowerCase() === email) : -1;
+    if (i < 0 && phone) i = vals.findIndex(r => norm_(r[4]) === phone);
+    const emailYes = optIn && !!email, textYes = optIn && !!phone;
+    if (i > -1) {
+      const r = i + 2, prev = vals[i], keep = (n, v) => prev[n] || v;
+      sh.getRange(r, 2, 1, 5).setValues([[keep(1, first), keep(2, last), keep(3, email), keep(4, phone ? "'" + phone : ''), keep(5, city)]]);
+      if (!prev[17] && country) sh.getRange(r, 18, 1, 2).setValues([[country, prev[18] || locFrom]]);
+      if (emailYes) sh.getRange(r, 7, 1, 2).setValues([['yes', EVENT_CONSENT_WORDING]]);
+      if (textYes) { sh.getRange(r, 12, 1, 2).setValues([['yes', EVENT_TEXT_CONSENT_WORDING]]); sh.getRange(r, 15).setValue(''); }
+      const tags = String(prev[15] || '').split(',').map(t => t.trim()).filter(String);
+      if (tags.indexOf(id) < 0) sh.getRange(r, 16).setValue(tags.concat(id).join(', '));
+      sh.getRange(r, 11).setValue(now);
+    } else {
+      sh.appendRow([now, first, last, email, phone ? "'" + phone : '', city,
+        emailYes ? 'yes' : 'no', emailYes ? EVENT_CONSENT_WORDING : '', id, clean(p.page, 60), now,
+        textYes ? 'yes' : 'no', textYes ? EVENT_TEXT_CONSENT_WORDING : '', '', '', id, '',
+        country, locFrom]);
+    }
+    return json_({ status: status });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function twilioInbound_(p) {

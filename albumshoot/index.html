@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free tickets: Roller album shoot</title>
+<meta name="description" content="Free tickets to be part of the Roller album shoot at Hideout Bar, Hackney Wick, on Tuesday 19 January 2027.">
+<meta property="og:title" content="Free tickets: Roller album shoot"><meta property="og:description" content="Tue 19 Jan 2027, Hideout Bar, Hackney Wick. Come and be part of it."><meta property="og:type" content="website">
+<meta property="og:url" content="https://rollerhq.co.uk/albumshoot/"><meta property="og:image" content="https://rollerhq.co.uk/fans/hero.jpg"><meta property="og:image:alt" content="A mirror ball lit deep red under a warehouse ceiling">
+<link rel="canonical" href="https://rollerhq.co.uk/albumshoot/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2314060a'/%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8102e'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2314060a'/%3E%3Ccircle cx='8' cy='8' r='1.5' fill='%23ffd36b'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A free ticket request page for a UK music duo's album shoot, in the style of their pixel-art link-in-bio game: pixel headings, skater sprites, event details and a short guest list form (name, phone or email, plus one, filming agreement).">
+<link rel="preload" href="../fans/fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fonts are hosted here rather than on Google Fonts, so fans' browsers don't contact Google just to show the page. Both are SIL Open Font Licence. */
+@font-face{font-family:"Press Start 2P";font-style:normal;font-weight:400;font-display:swap;src:url(../fans/fonts/press-start-2p-latin.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 700;font-display:swap;src:url(../fans/fonts/hanken-grotesk-latin.woff2) format("woff2")}
+/* Modern layout and type for reading; Roller City's pixel font, hard shadows, colours and skaters for the feel. */
+:root{color-scheme:dark;--bg:#0e0406;--deep:#14060a;--wine:#4a0a14;--ink:#f3e6d8;--mute:#c9a79c;--red:#c8102e;--hot:#ff3a3a;--gold:#ffd36b;--pink:#ff9be4;--line:#3a0d12;
+  --px:"Press Start 2P","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.05;background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px)}
+a{color:var(--ink)}
+[hidden]{display:none!important}
+.page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,5vw,56px) 20px;
+  background:radial-gradient(70% 50% at 50% 0%,rgba(200,16,46,.22),transparent 70%),var(--bg)}
+.side{width:100%;max-width:480px;display:flex;flex-direction:column;gap:22px}
+.side h1{text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font:10px/1 var(--px);color:var(--gold);text-decoration:none;padding:10px 0;letter-spacing:.5px}
+.back:hover{color:#fff}
+.top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}.top nav a{color:var(--mute);text-decoration:none}.top nav a:hover{color:var(--ink)}
+h1{font:400 clamp(40px,6.4vw,76px)/1 var(--px);margin:0;color:var(--hot);text-shadow:4px 4px 0 var(--wine),8px 8px 0 #000;letter-spacing:-1px}
+.card{background:var(--deep);border:3px solid var(--red);box-shadow:8px 8px 0 #000;position:relative}
+.strip{display:block;width:100%;height:auto;image-rendering:pixelated;border-bottom:3px solid var(--red);background:#1a070c}
+.inner{padding:clamp(18px,3vw,28px)}
+h2{font:400 14px/1.4 var(--px);margin:0 0 16px;color:var(--gold);letter-spacing:.5px}
+form{display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--red);background:#0b0304}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:12px 8px;font:10px/1.2 var(--px);color:var(--mute);letter-spacing:.5px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+label{display:grid;gap:6px;font-size:15px;color:var(--mute)}
+.opt{color:#8f6a64}
+input{font:18px "Hanken Grotesk",sans-serif;min-height:56px;padding:0 16px;border-radius:0;border:3px solid var(--line);background:#0b0304;color:var(--ink);width:100%}
+input:hover{border-color:var(--wine)}input:focus{border-color:var(--red);outline:none}
+input[aria-invalid=true]{border-color:var(--hot)}
+/* Country code picker: a native select (so phones show their own picker) laid invisibly over a "+44" box */
+.telrow{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.dial{position:relative;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 12px;border:3px solid var(--line);background:#0b0304;color:var(--ink);font:18px "Hanken Grotesk",sans-serif;white-space:nowrap}
+.dial::after{content:"";width:0;height:0;border:5px solid transparent;border-top:6px solid var(--mute);margin-top:6px}
+.dial:hover{border-color:var(--wine)}.dial:focus-within{border-color:var(--red);outline:3px solid var(--gold);outline-offset:3px}
+.dial select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.dial[hidden]{display:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:0 20px;border:3px solid #000;background:var(--red);color:#fff;font:12px/1.2 var(--px);letter-spacing:.5px;cursor:pointer;box-shadow:5px 5px 0 #000;text-decoration:none;transition:transform .06s,box-shadow .06s}
+.btn:hover{background:var(--hot)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#cc{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;max-width:560px;margin:0 auto;background:var(--deep);border:3px solid var(--red);box-shadow:6px 6px 0 #000;padding:12px 14px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;line-height:1.45}
+#cc p{margin:0;flex:1 1 240px}#cc a{color:var(--gold)}#cc .row{display:flex;gap:10px}#cc .btn{min-height:40px;padding:0 14px;font-size:10px;box-shadow:3px 3px 0 #000}#cc #ccN{background:var(--deep);border-color:var(--red)}
+.fine{margin:0;font-size:13px;line-height:1.5;color:#a8857c}.fine a{color:#a8857c}
+.hp{position:absolute;left:-9999px}
+.event{display:grid;gap:4px;margin:0 0 4px;padding:12px 14px;border:3px solid var(--line);background:#0b0304}
+.event b{font:11px/1.5 var(--px);color:var(--gold);letter-spacing:.5px}.event span{color:var(--ink)}.event small{color:var(--mute);font-size:14px}
+.event .warn{font:inherit;color:var(--hot);letter-spacing:0}
+.rules{padding:12px 14px;border:3px dashed var(--red);margin:10px 0 4px}.rules b{font:11px/1.5 var(--px);color:var(--hot)}
+.rules ol{margin:8px 0 0;padding-left:22px;display:grid;gap:2px}.rules li{color:var(--ink)}
+.optin{border:3px solid var(--gold);background:#1c0a06;padding:12px 14px}.optin strong{display:block;font:11px/1.6 var(--px);color:var(--gold);margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tick{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--ink);cursor:pointer}
+.tick input{flex:0 0 auto;width:24px;height:24px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--red);cursor:pointer}
+.tick small{display:block;color:var(--mute);font-size:13px}
+.msg{padding:12px 14px;border:3px solid var(--line);background:#0b0304;display:none}.msg.on{display:block}.msg.err{border-color:var(--hot)}
+.done{text-align:center;padding:8px 0 4px}
+.done h2{font-size:18px;color:var(--hot);text-shadow:3px 3px 0 #000;margin-bottom:12px}
+.done p{color:var(--mute);margin:0 0 16px}
+.more{display:flex;gap:12px;flex-wrap:wrap}
+.more .btn{flex:1 1 180px;min-height:50px;font-size:10px;background:var(--deep);border-color:var(--red);box-shadow:4px 4px 0 #000}
+.more .btn:hover{background:var(--red)}
+.more .btn[aria-disabled=true]{opacity:.5;cursor:default;pointer-events:none}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#8f6a64;font-size:14px}footer a{color:#8f6a64}
+/* Privacy policy view */
+.policy{display:none;max-width:780px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,20px) 64px}
+.policy h1{font-size:clamp(28px,5vw,48px);margin-bottom:12px}
+.policy h2{font-size:12px;margin-top:34px}
+.policy p,.policy li{color:#e8d3ce}.policy ul{padding-left:20px}
+.policy table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.policy th,.policy td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}.policy th{color:var(--mute);font-weight:500}
+.fill{background:#3a0d0a;color:#ffd3c9;padding:1px 6px;font-weight:700}
+.policy .back{display:inline-block;margin-bottom:20px}
+body.pol .page{display:none}body.pol .policy{display:block}
+@media(max-width:600px){.policy table,.policy thead,.policy tbody,.policy tr,.policy th,.policy td{display:block}.policy thead{display:none}.policy td{border:0;padding:3px 0}.policy tr{padding:10px 0;border-bottom:1px solid var(--line)}}
+@media(max-width:420px){.seg button{font-size:9px}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <main class="side">
+    <div class="top">
+      <a class="back" href="/">&lt; ROLLER CITY</a>
+      <nav><a id="spNav" href="#">Spotify</a><a id="igNav" href="#">Instagram</a><a id="ytNav" href="#">YouTube</a><a id="ttNav" href="#">TikTok</a></nav>
+    </div>
+
+    <div>
+      <h1>ROLLER</h1>
+    </div>
+
+    <section class="card" id="join" aria-labelledby="joinTitle">
+      <canvas class="strip" id="strip" width="240" height="64" aria-hidden="true"></canvas>
+      <div class="inner">
+        <div id="formWrap">
+          <h2 id="joinTitle">FREE TICKETS</h2>
+          <div class="event" id="eventBox">
+            <b>ROLLER ALBUM SHOOT</b>
+            <span id="evWhen">Tuesday 19 January 2027</span>
+            <span id="evWhere">Hideout Bar, 90 Hackney Wick, London</span>
+            <small>Doors 7pm &middot; shooting starts 7:30pm &middot; <b class="warn">no entry after 8pm</b> &middot; ends 10:30pm</small>
+            <small>Free entry, limited space. Come and be part of the album: the night is being filmed.</small>
+          </div>
+          <div class="rules" aria-label="House rules">
+            <b>HOUSE RULES</b>
+            <ol><li>No phones</li><li>Dance like nobody is watching</li><li>Wish MATTII a happy birthday</li></ol>
+          </div>
+          <form id="fanForm" novalidate>
+            <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+            <div class="two">
+              <label for="first">First name<input id="first" name="first_name" autocomplete="given-name" maxlength="60" required></label>
+              <label for="surname">Surname<input id="surname" name="surname" autocomplete="family-name" maxlength="60" required></label>
+            </div>
+            <div class="seg" role="group" aria-label="How should we reach you?">
+              <button type="button" id="usePhone" aria-pressed="true">PHONE</button>
+              <button type="button" id="useEmail" aria-pressed="false">EMAIL</button>
+            </div>
+            <label for="contact" style="margin-bottom:-8px"><span id="contactLabel">Mobile number</span>
+            </label>
+            <div class="telrow" id="telRow">
+              <div class="dial" id="dialBox"><span id="dialShow">+44</span><select id="dial" aria-label="Country code"></select></div>
+              <input id="contact" name="contact" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="07700 900123" maxlength="120" required aria-labelledby="contactLabel">
+            </div>
+            <label class="tick"><input type="checkbox" id="plusTick"> Bringing a plus one</label>
+            <div id="plusRow" hidden style="display:grid;gap:14px">
+              <label for="plusName">Plus one's full name<input id="plusName" maxlength="80" autocomplete="off"></label>
+              <label for="plusEmail">Plus one's email<input id="plusEmail" type="email" inputmode="email" maxlength="120" autocomplete="off"></label>
+            </div>
+            <label class="tick"><input type="checkbox" id="filmTick" required> <span id="filmText"></span></label>
+            <label class="tick optin"><input type="checkbox" id="listTick"> <span><strong>JOIN THE ROLLER LIST</strong><span style="display:block;margin-bottom:4px">First to hear about new music, secret shows and presales.</span><span id="fine"></span> <small>Optional, and you'll get your ticket either way.</small></span></label>
+            <div class="msg" id="msg" role="status" aria-live="polite"></div>
+            <button class="btn" type="submit" id="go">GET FREE TICKETS</button>
+            <p class="fine">We use your details to run the guest list and contact you about this event. We also note your rough town from your internet connection and never keep your IP address. <a href="/fans/#privacy">Privacy policy</a></p>
+          </form>
+        </div>
+        <div class="done" id="doneBox" hidden tabindex="-1">
+          <h2 id="doneTitle">YOU'RE ON THE LIST!</h2>
+          <p id="doneText">See you there.</p>
+          <div class="more">
+            <a class="btn" id="calBtn" href="#" download="roller-album-shoot.ics">ADD TO CALENDAR</a>
+            <a class="btn" href="/">BACK TO THE CITY</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer><span>&copy; <span id="yr"></span> Roller</span><a href="/fans/#privacy">Privacy policy</a><span>Made in the UK</span></footer>
+  </main>
+  <div id="cc" role="dialog" aria-label="Cookie choice"><p>We use Meta advertising cookies (a Meta Pixel) to measure our ads and count sign-ups from them. Okay with that? <a href="/fans/#privacy">Privacy policy</a></p><div class="row"><button class="btn" type="button" id="ccN">NO THANKS</button><button class="btn" type="button" id="ccY">ACCEPT</button></div></div>
+</div>
+
+
+
+<script>
+{
+/* EDIT HERE when details are confirmed. Empty links hide or soften their buttons. */
+const CONFIG = {
+  // Google Apps Script web app URL (ends in /exec). Empty = the form shows "not open yet" and stores nothing.
+  sheetUrl: "https://script.google.com/macros/s/AKfycbxqBl1WgUabjCBXovYcaOCQ-55YW9v3QRG6BPqWDRCQsZ40xWoOwp0P5z63e5Zn8TkkXg/exec",
+  // The event. Fill in start/end ("19:00") when the time is confirmed; blank shows "Time TBC" and the calendar file is all-day.
+  event: { id: "album-shoot", title: "Roller album shoot", date: "2027-01-19", start: "19:00", end: "22:30",
+           venue: "Hideout Bar, 90 Hackney Wick, London" },
+  spotify: "https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",
+  instagram: "https://www.instagram.com/rollerhq/",
+  youtube: "https://www.youtube.com/@ROLLER_HQ",
+  tiktok: "",
+  analytics: "rollerhq"  // GoatCounter code, same as the main site. No cookies.
+};
+// Keep these word for word the same as setup/fan-signups.gs, so the Sheet records exactly what people agreed to.
+const WORDING = {
+  phone: "Yes, Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.",
+  email: "Yes, Roller can email me about new music, shows, presales and merch. I can unsubscribe any time."
+};
+const FILMING = "I know the event is being filmed for Roller's album content and I may appear in photos and video that Roller shares.";
+
+const $ = id => document.getElementById(id);
+const okUrl = u => /^https:\/\//.test(u || "");
+$("yr").textContent = new Date().getFullYear();
+$("filmText").textContent = FILMING;
+const EV = CONFIG.event;
+const evDate = new Date(EV.date + "T12:00:00");
+const niceDate = evDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", "");
+$("evWhen").textContent = niceDate + (EV.start ? "" : ", time TBC");
+$("evWhere").textContent = EV.venue;
+$("plusTick").addEventListener("change", () => { $("plusRow").hidden = !$("plusTick").checked; if ($("plusTick").checked) $("plusName").focus(); });
+for (const [id, key] of [["spNav", "spotify"], ["igNav", "instagram"], ["ytNav", "youtube"], ["ttNav", "tiktok"]]) {
+  if (okUrl(CONFIG[key])) $(id).href = CONFIG[key]; else $(id).remove();
+}
+/* Calendar file (.ics) made in the browser: nothing is sent anywhere. */
+(() => {
+  const d = EV.date.replace(/-/g, ""), t = s => s.replace(":", "") + "00";
+  const next = new Date(evDate.getTime() + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+  const when = EV.start ? ["DTSTART;TZID=Europe/London:" + d + "T" + t(EV.start), "DTEND;TZID=Europe/London:" + d + "T" + t(EV.end || EV.start)] : ["DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + next];
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Roller//Album shoot//EN", "BEGIN:VEVENT", "UID:" + EV.id + "@rollerhq.co.uk",
+    "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", ...when, "SUMMARY:" + EV.title, "LOCATION:" + EV.venue.replace(/,/g, "\\,"),
+    "URL:https://rollerhq.co.uk/albumshoot/", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  $("calBtn").href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+})();
+
+/* Cookie-free visit counts (GoatCounter). */
+if (CONFIG.analytics) {
+  const sc = document.createElement("script");
+  sc.async = true; sc.src = "https://gc.zgo.at/count.js";
+  sc.setAttribute("data-goatcounter", "https://" + CONFIG.analytics + ".goatcounter.com/count");
+  document.head.appendChild(sc);
+}
+const track = n => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} };
+
+/* Meta Pixel, same pixel and same cookie choice ("rc_cookies") as the game. It only loads after the visitor presses Accept (UK cookie rules).
+   autoConfig is off so the pixel doesn't watch buttons or read the form by itself; we send one "Lead" event on sign-up and never the name, number or email. */
+const META_PIXEL = "1174166131775869";
+let pixelOn = false;
+function loadMetaPixel() {
+  if (pixelOn) return; pixelOn = true;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq("set", "autoConfig", false, META_PIXEL);
+  fbq("init", META_PIXEL);
+  fbq("track", "PageView");
+}
+(function () {
+  const cc = $("cc"); let v = null;
+  try { v = localStorage.getItem("rc_cookies"); } catch (e) {}
+  if (v === "yes") { loadMetaPixel(); return; }
+  if (v === "no") return;
+  cc.style.display = "flex";
+  const set = x => { track("consent/" + x); try { localStorage.setItem("rc_cookies", x); } catch (e) {} cc.style.display = "none"; if (x === "yes") loadMetaPixel(); };
+  $("ccY").addEventListener("click", () => set("yes"));
+  $("ccN").addEventListener("click", () => set("no"));
+})();
+
+/* Which tagged link brought them here: ?utm_source=instagram or ?src=poster-hoxton. */
+const qs = new URLSearchParams(location.search);
+const source = (qs.get("utm_source") || qs.get("src") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+
+/* Phone / Email switch */
+let mode = "phone";
+const contact = $("contact");
+const setMode = m => {
+  mode = m;
+  $("usePhone").setAttribute("aria-pressed", m === "phone");
+  $("useEmail").setAttribute("aria-pressed", m === "email");
+  $("contactLabel").textContent = m === "phone" ? "Mobile number" : "Email";
+  contact.type = m === "phone" ? "tel" : "email";
+  contact.inputMode = m === "phone" ? "tel" : "email";
+  contact.autocomplete = m === "phone" ? "tel-national" : "email";
+  $("dialBox").hidden = m !== "phone";
+  $("telRow").style.gridTemplateColumns = m === "phone" ? "" : "1fr";
+  contact.placeholder = m === "phone" ? phoneHint() : "you@example.com";
+  contact.value = ""; contact.removeAttribute("aria-invalid");
+  $("fine").textContent = WORDING[m];
+  msg.className = "msg";
+};
+$("usePhone").addEventListener("click", () => { setMode("phone"); contact.focus(); });
+$("useEmail").addEventListener("click", () => { setMode("email"); contact.focus(); });
+
+/* Country codes. UK first, then A to Z. Value is the 2-letter country code (the US and Canada share +1). */
+const DIALS = [["GB","United Kingdom","44"],["AR","Argentina","54"],["AU","Australia","61"],["AT","Austria","43"],["BD","Bangladesh","880"],["BE","Belgium","32"],["BR","Brazil","55"],["BG","Bulgaria","359"],["CA","Canada","1"],["CL","Chile","56"],["CN","China","86"],["CO","Colombia","57"],["HR","Croatia","385"],["CY","Cyprus","357"],["CZ","Czechia","420"],["DK","Denmark","45"],["EG","Egypt","20"],["EE","Estonia","372"],["FI","Finland","358"],["FR","France","33"],["DE","Germany","49"],["GH","Ghana","233"],["GR","Greece","30"],["HK","Hong Kong","852"],["HU","Hungary","36"],["IS","Iceland","354"],["IN","India","91"],["ID","Indonesia","62"],["IE","Ireland","353"],["IL","Israel","972"],["IT","Italy","39"],["JM","Jamaica","1876"],["JP","Japan","81"],["KE","Kenya","254"],["LV","Latvia","371"],["LT","Lithuania","370"],["LU","Luxembourg","352"],["MY","Malaysia","60"],["MT","Malta","356"],["MX","Mexico","52"],["MA","Morocco","212"],["NL","Netherlands","31"],["NZ","New Zealand","64"],["NG","Nigeria","234"],["NO","Norway","47"],["PK","Pakistan","92"],["PH","Philippines","63"],["PL","Poland","48"],["PT","Portugal","351"],["RO","Romania","40"],["SA","Saudi Arabia","966"],["SG","Singapore","65"],["SK","Slovakia","421"],["SI","Slovenia","386"],["ZA","South Africa","27"],["KR","South Korea","82"],["ES","Spain","34"],["SE","Sweden","46"],["CH","Switzerland","41"],["TH","Thailand","66"],["TT","Trinidad and Tobago","1868"],["TR","Turkey","90"],["AE","United Arab Emirates","971"],["US","United States","1"],["VN","Vietnam","84"]];
+const dialSel = $("dial");
+for (const [iso, name, code] of DIALS) { const o = document.createElement("option"); o.value = iso; o.textContent = name + " (+" + code + ")"; dialSel.append(o); }
+const dialCode = () => (DIALS.find(d => d[0] === dialSel.value) || DIALS[0])[2];
+const phoneHint = () => dialSel.value === "GB" ? "07700 900123" : "Mobile number";
+let dialTouched = false;
+const showDial = () => { $("dialShow").textContent = "+" + dialCode(); if (mode === "phone") contact.placeholder = phoneHint(); };
+const pickDial = iso => { if (!dialTouched && iso && DIALS.some(d => d[0] === iso)) { dialSel.value = iso; showDial(); } };
+dialSel.addEventListener("change", () => { dialTouched = true; showDial(); contact.removeAttribute("aria-invalid"); });
+
+/* Turn what they typed into +international format for texting. A number typed with + or 00 keeps its own country code;
+   otherwise the picked country code is added and a leading 0 (UK 07..., most of Europe) is dropped. Italy keeps its 0. */
+const normPhone = raw => {
+  let s = String(raw || "").replace(/[\s().\/-]/g, "");
+  if (s.startsWith("00")) s = "+" + s.slice(2);
+  if (!s.startsWith("+")) {
+    const cc = dialCode();
+    if (!/^\d+$/.test(s)) return "";
+    if (cc === "44" && /^447\d{9}$/.test(s)) s = s.slice(2);   // 447700... typed without +
+    if (cc !== "39") s = s.replace(/^0/, "");
+    s = "+" + cc + s;
+  }
+  if (s.startsWith("+44") && !/^\+447\d{9}$/.test(s)) return "";  // UK mobiles are 07 + 9 digits
+  return /^\+\d{8,15}$/.test(s) ? s : "";
+};
+
+/* Rough location, like Laylo: GeoJS (backup FreeIPAPI) turns the visitor's connection into a town and country.
+   The lookup starts as soon as someone starts filling in the form, so it's ready by the time they press Join.
+   Only the town and country are sent to our Sheet, never the IP address.
+   If the lookup is blocked (some ad blockers do) or slow, we fall back to the country from the device's time zone. */
+const TZ_COUNTRY = { "Europe/London": ["United Kingdom", "GB"], "Europe/Belfast": ["United Kingdom", "GB"], "Europe/Dublin": ["Ireland", "IE"], "Europe/Paris": ["France", "FR"], "Europe/Berlin": ["Germany", "DE"], "Europe/Amsterdam": ["Netherlands", "NL"], "Europe/Brussels": ["Belgium", "BE"], "Europe/Madrid": ["Spain", "ES"], "Europe/Lisbon": ["Portugal", "PT"], "Europe/Rome": ["Italy", "IT"], "Europe/Stockholm": ["Sweden", "SE"], "Europe/Oslo": ["Norway", "NO"], "Europe/Copenhagen": ["Denmark", "DK"], "Europe/Zurich": ["Switzerland", "CH"], "Europe/Vienna": ["Austria", "AT"], "Europe/Warsaw": ["Poland", "PL"], "America/New_York": ["United States", "US"], "America/Chicago": ["United States", "US"], "America/Denver": ["United States", "US"], "America/Los_Angeles": ["United States", "US"], "America/Toronto": ["Canada", "CA"], "Australia/Sydney": ["Australia", "AU"], "Australia/Melbourne": ["Australia", "AU"], "Pacific/Auckland": ["New Zealand", "NZ"] };
+const clip = v => String(v || "").replace(/[^\p{L}\p{N} .,'()-]/gu, "").trim().slice(0, 60);
+let geoPromise = null;
+const startLookup = () => {
+  if (geoPromise) return geoPromise;
+  geoPromise = (async () => {
+    const get = async (url, ms) => {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms);
+      try { const r = await fetch(url, { signal: ctl.signal, credentials: "omit", referrerPolicy: "no-referrer" }); return r.ok ? await r.json() : null; }
+      catch (e) { return null; } finally { clearTimeout(tm); }
+    };
+    const pack = (city, country, code) => ({ geo_city: clip(city), geo_country: clip(country), geo_country_code: clip(code).slice(0, 2).toUpperCase(), geo_from: "ip" });
+    // 1st choice GeoJS (no access logs kept), backup FreeIPAPI.
+    const a = await get("https://get.geojs.io/v1/ip/geo.json", 3500);
+    if (a && (a.city || a.country)) return pack(a.city, a.country, a.country_code);
+    const b = await get("https://free.freeipapi.com/api/v1/json", 3500);
+    if (b && (b.cityName || b.countryName)) return pack(b.cityName, b.countryName, b.countryCode);
+    let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    const c = TZ_COUNTRY[tz];
+    return c ? { geo_country: c[0], geo_country_code: c[1], geo_from: "timezone" } : {};
+  })();
+  return geoPromise;
+};
+// Is there still space? If the guest list is full, say so before they fill it in (they can still join the waiting list).
+fetch(CONFIG.sheetUrl + "?event=" + encodeURIComponent(EV.id)).then(r => r.json()).then(j => {
+  if (j && j.open === false) { $("joinTitle").textContent = "WAITING LIST"; $("go").textContent = "JOIN THE WAITING LIST"; }
+}).catch(() => {});
+// Wait for the lookup, but never hold a sign-up for more than 3 seconds after Join is pressed.
+const roughLocation = () => Promise.race([startLookup(), new Promise(r => setTimeout(() => r({}), 3000))]);
+for (const ev of ["focusin", "pointerdown"]) $("fanForm").addEventListener(ev, () => startLookup().then(g => pickDial(g.geo_country_code)), { once: true });
+// Pre-pick the country code from the device's time zone straight away (no lookup needed); the connection lookup can refine it.
+try { const c = TZ_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone || ""]; if (c) pickDial(c[1]); } catch (e) {}
+
+const form = $("fanForm"), msg = $("msg");
+const say = (t, err) => { msg.textContent = t; msg.className = "msg on" + (err ? " err" : ""); };
+const bad = (el, t) => { el.setAttribute("aria-invalid", "true"); el.focus(); say(t, true); };
+form.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
+setMode("phone");
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (form.website.value) return;
+  const first = $("first").value.trim(), last = $("surname").value.trim(), v = contact.value.trim();
+  if (!first) return bad($("first"), "Please add your first name, for the door list.");
+  if (!last) return bad($("surname"), "Please add your surname, for the door list.");
+  const body = new URLSearchParams({ website: "", event: EV.id, first_name: first, surname: last, source, page: "rollerhq.co.uk/albumshoot" });
+  if (mode === "phone") {
+    const p = normPhone(v);
+    if (!p) return bad(contact, dialSel.value === "GB" ? "That number doesn't look right. Try something like 07700 900123." : "That number doesn't look right. Check the country code and number.");
+    body.set("phone", p);
+  } else {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return bad(contact, "Please check your email address.");
+    body.set("email", v);
+  }
+  if ($("plusTick").checked) {
+    const pn = $("plusName").value.trim();
+    const pe = $("plusEmail").value.trim();
+    if (!pn) return bad($("plusName"), "Please add your plus one's name, or untick the box.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pe)) return bad($("plusEmail"), "Please add your plus one's email, or untick the box.");
+    body.set("plus_one", pn); body.set("plus_one_email", pe);
+  }
+  if (!$("filmTick").checked) return bad($("filmTick"), "Please tick to say you know the night is being filmed.");
+  body.set("filming", "yes");
+  if ($("listTick").checked) body.set("list_optin", "yes");
+  if (!okUrl(CONFIG.sheetUrl)) { say("Tickets aren't open quite yet. Please check back soon."); return; }
+  $("go").disabled = true;
+  try {
+    for (const [k, val] of Object.entries(await roughLocation())) if (val) body.set(k, val);
+    const opts = { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() };
+    let status = "";
+    try { status = ((await (await fetch(CONFIG.sheetUrl, opts)).json()) || {}).status || ""; }
+    catch (x) { await fetch(CONFIG.sheetUrl, { ...opts, mode: "no-cors" }); }   // reply unreadable: send blind (the Sheet ignores repeats)
+    if (status === "invalid" || status === "unknown-event") throw new Error(status);
+    const wait = /waiting/.test(status);
+    track("shoot/" + (wait ? "waitlist" : "ticket") + "-" + mode);
+    $("doneTitle").textContent = wait ? "YOU'RE ON THE WAITING LIST" : "YOU'RE ON THE LIST!";
+    $("doneText").textContent = "Thanks " + first + ". " + (wait
+      ? "It's full right now, but we'll " + (mode === "phone" ? "text" : "email") + " you if a space opens up."
+      : (/already/.test(status) ? "You'd already got your name down, so you're all set. " : "") + "Your name" + ($("plusTick").checked ? " and your plus one's are" : " is") + " on the door. Doors 7pm, and no entry after 8pm. We'll " + (mode === "phone" ? "text" : "email") + " you closer to the day.");
+    $("formWrap").hidden = true; $("doneBox").hidden = false; $("doneBox").focus();
+    for (const id of ["first", "surname", "plusName", "plusEmail"]) $(id).value = ""; contact.value = "";
+    if (pixelOn && window.fbq) { try { fbq("track", "Lead", { content_name: "Album shoot tickets" }); } catch (x) {} }
+    cheer = 1;
+  } catch (err) { say("That didn't go through. Please check your connection and try again.", true); }
+  finally { $("go").disabled = false; }
+});
+
+/* Pixel street strip with the Roller City skaters (sprites drawn by the same code as the game). */
+const PL=[
+{n:"Disco",g:"he",skin:"#e0a97e",hair:"#2b1510",hs:6,top:"#c8102e",bot:"#14060a",acc:"collar",body:"m",mo:1},
+{n:"Bob",g:"he",skin:"#8a5a3c",hair:"#0a0204",hs:0,top:"#6b0f1a",bot:"#2b1510",acc:"stripe",body:"m",beard:1},
+{n:"Starlet",g:"she",skin:"#f0c9a0",hair:"#3b1a12",hs:3,top:"#d9c7b0",bot:"#c8102e",acc:"hoops",body:"f"},
+{n:"Headband",g:"she",skin:"#c98a5e",hair:"#2b1510",hs:5,top:"#a0182a",bot:"#14060a",acc:"hoops",body:"f"},
+{n:"Mullet",g:"they",skin:"#f0c9a0",hair:"#3b1a12",hs:8,top:"#d9c7b0",bot:"#14060a",acc:"stud",body:"n"},
+{n:"Sparkle",g:"they",skin:"#6b3f27",hair:"#0a0204",hs:9,top:"#14060a",bot:"#8f0b1f",acc:"lapel",body:"n"}];
+function drawLook(c,L,x,y,sw){
+ var R=[],i,hs=L.hs,sk=L.skin,hr=L.hair,b=L.body||"n",ac=L.acc||"";
+ x=Math.round(x);y=Math.round(y);
+ c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+34,18,3);
+ R.push([6,24,5,5,L.bot],[13,24,5,5,L.bot]);
+ if(b==="f")R.push([4,14,16,9,L.top],[2,22,20,4,L.bot],[3,25,5,4,L.bot],[16,25,5,4,L.bot]);
+ else if(b==="m")R.push([2,14,20,11,L.top],[2,23,20,2,L.bot]);
+ else R.push([3,14,18,11,L.top],[3,22,18,3,L.bot]);
+ if(ac==="stripe")R.push([3,17,18,2,"#d9c7b0"]);
+ if(ac==="suit")R.push([9,14,6,9,"#d9c7b0"],[11,15,2,8,"#c8102e"],[7,14,3,9,"#14060a"],[14,14,3,9,"#14060a"],[2,14,3,3,"#1c0c10"],[19,14,3,3,"#1c0c10"]);
+ if(ac==="scarf")R.push([6,13,12,3,"#d9c7b0"],[15,15,3,6,"#d9c7b0"]);
+ if(ac==="collar")R.push([7,13,4,4,"#d9c7b0"],[13,13,4,4,"#d9c7b0"],[10,14,4,9,sk]);
+ if(ac==="lapel")R.push([8,14,3,9,"#c8102e"],[13,14,3,9,"#c8102e"],[10,14,4,9,"#d9c7b0"]);
+ var aw=b==="f"?2:3,ax=b==="m"?-1:(b==="f"?2:0);
+ R.push([ax,15+(sw>0?1:0),aw,8,L.top],[24-aw-ax,15+(sw<0?1:0),aw,8,L.top],[ax,22+(sw>0?1:0),aw,3,sk],[24-aw-ax,22+(sw<0?1:0),aw,3,sk]);
+ R.push([6,3,12,11,sk],[9,9,2,2,"#0a0204"],[14,9,2,2,"#0a0204"]);
+ if(b==="f")R.push([8,8,3,1,"#0a0204"],[13,8,3,1,"#0a0204"],[10,12,4,2,"#c8102e"]);else R.push([10,12,4,1,"#8f0b1f"]);
+ if(L.mo)R.push([8,11,8,2,hr]);
+ if(L.beard)R.push([6,10,12,5,hr],[10,12,4,1,"#8f0b1f"]);
+ if(hs===0)R.push([5,0,14,4,hr],[4,2,2,7,hr],[18,2,2,7,hr]);
+ else if(hs===1)R.push([2,-3,20,5,hr],[0,-1,24,7,hr],[3,6,3,4,hr],[18,6,3,4,hr]);
+ else if(hs===2)R.push([5,0,14,3,"#c8102e"],[4,3,18,2,"#8f0b1f"],[5,3,2,5,hr],[18,3,2,5,hr]);
+ else if(hs===3)R.push([4,0,16,4,hr],[3,3,4,15,hr],[17,3,4,15,hr]);
+ else if(hs===4)R.push([5,0,14,4,hr],[9,-5,6,5,hr],[4,2,2,7,hr],[18,2,2,7,hr]);
+ else if(hs===5)R.push([4,0,16,3,hr],[3,-2,5,5,hr],[16,-2,5,5,hr],[4,2,16,2,"#c8102e"],[3,4,3,5,hr],[18,4,3,5,hr]);
+ else if(hs===6)R.push([4,-3,16,6,hr],[6,-5,12,3,hr],[4,3,3,6,hr],[17,3,3,6,hr]);
+ else if(hs===7)R.push([4,0,16,4,hr],[3,3,4,11,hr],[17,3,4,11,hr],[4,12,16,2,hr]);
+ else if(hs===8)R.push([5,-1,14,5,hr],[4,3,2,6,hr],[18,3,2,6,hr],[3,9,3,10,hr],[18,9,3,10,hr],[8,-1,3,2,"#ff3a3a"]);
+ else if(hs===9)R.push([6,-3,12,5,"#c8102e"],[5,1,14,3,hr],[4,3,2,4,hr],[18,3,2,4,hr]);
+ else R.push([5,0,14,4,hr],[0,2,5,9,hr],[19,2,5,9,hr],[1,0,3,3,"#c8102e"],[20,0,3,3,"#c8102e"]);
+ if(ac==="shades"||L.shades)R.push([6,8,12,3,"#0a0204"],[11,8,2,1,sk]);
+ if(L.ear)R.push([4,9,2,3,"#d9c7b0"],[3,12,1,6,"#d9c7b0"],[5,11,1,1,"#ff3a3a"]);
+ if(ac==="hoops")R.push([4,10,2,4,"#ffd24a"],[18,10,2,4,"#ffd24a"]);
+ if(ac==="stud")R.push([5,11,1,2,"#ffd24a"],[18,11,1,2,"#d9c7b0"]);
+ if(ac==="cap")R.push([4,1,16,3,L.top],[4,3,19,2,"#8f0b1f"]);
+ for(i=0;i<R.length;i++){c.fillStyle=R[i][4];c.fillRect(x+R[i][0],y+R[i][1],R[i][2],R[i][3])}
+ c.fillStyle="#d9c7b0";c.fillRect(x+sw,y+29,9,3);c.fillRect(x+15-sw,y+29,9,3);
+ c.fillStyle="#8f0b1f";c.fillRect(x+sw,y+32,9,2);c.fillRect(x+15-sw,y+32,9,2);
+}
+
+const cv = $("strip"), c = cv.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cheer = 0, t0 = performance.now();
+const B = [[0,18,34,"#2a0b12"],[30,10,26,"#3a0d17"],[52,22,30,"#2a0b12"],[78,6,22,"#4a0a14"],[96,16,36,"#2a0b12"],[128,12,24,"#3a0d17"],[148,20,32,"#2a0b12"],[176,8,26,"#4a0a14"],[198,16,22,"#3a0d17"],[216,4,24,"#2a0b12"]];
+const riders = PL.map((L, i) => ({ L, x: i * 44 - 20, sp: 10 + (i % 3) * 3 }));
+function frame(now) {
+  const t = (now - t0) / 1000;
+  c.fillStyle = "#1a070c"; c.fillRect(0, 0, 240, 64);
+  for (const [x, top, w, col] of B) {
+    c.fillStyle = col; c.fillRect(x, top, w, 46 - top);
+    for (let wy = top + 4; wy < 40; wy += 6) for (let wx = x + 3; wx < x + w - 3; wx += 6) {
+      const lit = ((wx * 7 + wy * 13) % 5) < 2;
+      c.fillStyle = lit ? (((wx + wy) % 3) ? "#ffd36b" : "#ff9be4") : "#14060a"; c.fillRect(wx, wy, 3, 3);
+    }
+  }
+  c.fillStyle = "#c8102e"; c.fillRect(0, 46, 240, 2);
+  c.fillStyle = "#14060a"; c.fillRect(0, 48, 240, 16);
+  c.fillStyle = "#4a0a14"; for (let x = (-(t * 20) % 16 + 16) % 16 - 16; x < 240; x += 16) c.fillRect(x, 55, 8, 1);
+  riders.forEach((r, i) => {
+    const x = still ? i * 40 + 4 : ((r.x + t * r.sp) % 280) - 24;
+    const hop = cheer && !still ? Math.round(Math.abs(Math.sin(t * 6 + i)) * 4) : 0;
+    const sw = still ? 0 : (Math.floor(t * 4 + i) % 2 ? 2 : 0);
+    c.save(); c.translate(0, 0); drawLook(c, r.L, x, 24 - hop, sw); c.restore();
+  });
+  if (!still) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+<script>
+/* when shown inside the Roller City game, the back link closes the frame instead of loading the game inside itself */
+(function(){if(window.top===window.self)return;var b=document.querySelector("a.back");if(!b)return;b.textContent="< BACK TO THE GAME";b.addEventListener("click",function(e){e.preventDefault();try{window.parent.postMessage({rcClose:true},location.origin)}catch(x){}})})();
+</script>
+</body>
+</html>
