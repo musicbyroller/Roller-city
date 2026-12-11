@@ -412,5 +412,9 @@ function frame(now) {
 requestAnimationFrame(frame);
 }
 </script>
+<script>
+/* when shown inside the Roller City game, the back link closes the frame instead of loading the game inside itself */
+(function(){if(window.top===window.self)return;var b=document.querySelector("a.back");if(!b)return;b.textContent="< BACK TO THE GAME";b.addEventListener("click",function(e){e.preventDefault();try{window.parent.postMessage({rcClose:true},location.origin)}catch(x){}})})();
+</script>
 </body>
 </html>
