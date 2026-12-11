@@ -157,6 +157,7 @@ textarea{width:100%;min-height:130px;resize:vertical}
     <button data-go="fans">Fans</button>
     <button data-go="audiences">Audiences</button>
     <button data-go="merch">Merch</button>
+    <button data-go="live">Live</button>
     <button data-go="email">Send</button>
     <button data-go="setup" class="setupnav">Setup <span class="badge" id="setupBadge" hidden></span></button>
     <div class="who" id="who"></div>
@@ -246,7 +247,13 @@ function score(f) {
     if (mo.orders > 1) parts.push(["Bought again", Math.min(20, (mo.orders - 1) * 10)]);
     if (mo.spend >= MERCH_BIG_SPEND) parts.push(["Spent " + gbp(mo.spend) + " in total", 10]);
   }
-  for (const t of f.tags || []) { if (t === "merch" && mo && mo.orders) continue; parts.push(["Tag: " + t, SCORE_TAGS[t] || 5]); }
+  const lv = f.live;
+  if (lv && lv.shows) {
+    parts.push(["Bought tickets (" + lv.shows + (lv.shows === 1 ? " show" : " shows") + ")", 20]);
+    if (lv.shows > 1) parts.push(["Came back for more shows", Math.min(20, (lv.shows - 1) * 10)]);
+    if (lv.attended) parts.push(["Checked in at the door", 5]);
+  }
+  for (const t of f.tags || []) { if (t === "merch" && mo && mo.orders) continue; if ((t === "saw-live" || t === "gig") && lv && lv.shows) continue; parts.push(["Tag: " + t, SCORE_TAGS[t] || 5]); }
   const total = Math.min(100, parts.reduce((a, p) => a + p[1], 0));
   return { total, parts, level: total >= 50 ? "Superfan" : total >= 25 ? "Fan" : "New" };
 }
@@ -266,7 +273,8 @@ const FILTERS = {
   tag:      { group: "Fan", label: "Tag", make: () => ({ type: "tag", values: [] }) },
   birthday: { group: "Fan", label: "Birthday month", make: () => ({ type: "birthday", months: [new Date().getMonth() + 1] }) },
   code:     { group: "Fan", label: "Has presale code", make: () => ({ type: "code", has: true }) },
-  merch:    { group: "Fan", label: "Bought merch", make: () => ({ type: "merch", how: "any" }) }
+  merch:    { group: "Fan", label: "Bought merch", make: () => ({ type: "merch", how: "any" }) },
+  live:     { group: "Fan", label: "Gig tickets", make: () => ({ type: "live", how: "any" }) }
 };
 function match(f, c) {
   switch (c.type) {
@@ -280,6 +288,7 @@ function match(f, c) {
     case "tag": return !c.values.length || c.values.some(t => (f.tags || []).includes(t));
     case "birthday": { const m = /^\d{1,2}\/(\d{1,2})$/.exec(f.birthday || ""); return !!m && c.months.includes(Number(m[1])); }
     case "code": return ((f.codes || []).length > 0) === !!c.has;
+    case "live": { const lv = f.live, n = lv ? lv.shows : 0; if (c.event) { const went = !!(lv && lv.events.includes(c.event)); return c.how === "none" ? !went : went; } return c.how === "none" ? !n : c.how === "repeat" ? n >= 2 : c.how === "attended" ? !!(lv && lv.attended) : n >= 1; }
     case "merch": { const o = f.merch ? f.merch.orders : 0, sp = f.merch ? f.merch.spend : 0; if (c.item && !(f.merch && f.merch.items.some(s => splitItems(s).some(x => x.name === c.item)))) return false; return c.how === "none" ? !o : c.how === "repeat" ? o >= 2 : c.how === "big" ? sp >= MERCH_BIG_SPEND : o >= 1; }
   }
   return true;
@@ -298,6 +307,7 @@ function describe(c) {
     case "tag": return c.values.length ? "Tagged " + c.values.join(" or ") : "Any tag";
     case "birthday": return "Birthday in " + c.months.map(m => MONTHS[m - 1]).join(", ");
     case "code": return c.has ? "Has a presale code" : "No presale code yet";
+    case "live": return c.event ? (c.how === "none" ? "No ticket yet for " : "Has a ticket for ") + c.event : { any: "Bought gig tickets", repeat: "Bought tickets for 2+ shows", attended: "Checked in at a show", none: "Never bought a ticket" }[c.how] || "Bought gig tickets";
     case "merch": return (c.item ? "Bought " + c.item + (c.how !== "any" ? " · " : "") : "") + (c.item && c.how === "any" ? "" : { any: "Bought merch", repeat: "Bought merch 2+ times", big: "Spent " + gbp(MERCH_BIG_SPEND) + "+ on merch", none: "Never bought merch" }[c.how] || "Bought merch");
   }
   return "";
@@ -322,6 +332,7 @@ const NAV_OF = { build: "audiences", text: "email", history: "email" };
 const SUBNAV = { audiences: [["audiences", "Saved audiences"], ["build", "+ Build new"]], email: [["email", "Email"], ["text", "Text"], ["history", "Sent"]] };
 function subnav() { const g = SUBNAV[NAV_OF[S.page] || S.page]; return g ? `<div class="subnav" role="tablist">${g.map(([k, l]) => `<button role="tab" data-sub="${k}"${k === S.page ? ' aria-current="page"' : ""}>${l}</button>`).join("")}</div>` : ""; }
 document.addEventListener("click", e => { const b = e.target.closest("[data-sub],[data-act]"); if (!b) return; const k = b.dataset.sub || b.dataset.act;
+  if (k === "livegoers") { S.draft = { id: "", name: "Gig-goers", filters: [FILTERS.live.make()], pinned: false }; S.tab = "list"; return go("build"); }
   if (k === "merchbuyers") { S.draft = { id: "", name: "Merch buyers", filters: [FILTERS.merch.make()], pinned: false }; S.tab = "list"; return go("build"); }
   if (k === "build" || k === "findplace") { S.draft = { id: "", name: "", filters: [], pinned: false }; S.tab = k === "findplace" ? "map" : "filters"; return go("build"); }
   go(k); });
@@ -361,6 +372,8 @@ VIEWS.home = () => {
   if (!D.texting.enabled) recs.push(["Switch on texting", "Add your Twilio number in Setup. Until then nothing can be sent.", "setup"]);
   if (cities[0]) recs.push(["Plan a show in " + cities[0][0], fmt(cities[0][1]) + " fans live there. Build an audience to announce it.", "build:city:" + cities[0][0]]);
   if (bMonth) recs.push(["Birthdays this month", fmt(bMonth) + " fans have a birthday in " + MONTHS[new Date().getMonth()] + ".", "build:birthday"]);
+  const goers = all.filter(f => f.live && f.live.shows).length;
+  if (goers) recs.push(["Tell gig-goers first", fmt(goers) + " fans have bought tickets. Give them the next presale before anyone else.", "build:live"]);
   if (buyers.length) recs.push(["Thank your merch buyers", fmt(buyers.length) + " fans have bought from the shop. Give them first dibs on the next drop.", "build:merch"]);
   else if (!(D.merch && D.merch.connected)) recs.push(["Count merch buyers", "Connect Shopify in Setup so buyers score as superfans.", "setup"]);
   if (supers) recs.push(["Thank your superfans", fmt(supers) + " superfans. Give them presale codes first.", "build:super"]);
@@ -539,6 +552,7 @@ function openFan(id) {
    <tr><td class="muted">Birthday</td><td>${esc(f.birthday || "not given")}</td></tr>
    <tr><td class="muted">Email</td><td>${f.emailsStopped ? '<span class="pill warn">Unsubscribed ' + esc(dateGB(f.emailsStopped)) + '</span>' : canEmail(f) ? '<span class="pill ok">Consented</span>' : '<span class="pill">No email</span>'}</td></tr>
    <tr><td class="muted">Texts</td><td>${canText(f) ? '<span class="pill blue">Opted in</span>' : f.textsStopped ? '<span class="pill warn">Replied STOP ' + esc(dateGB(f.textsStopped)) + '</span>' : '<span class="pill">Not opted in</span>'}</td></tr>
+   <tr><td class="muted">Live</td><td>${f.live ? `${f.live.shows} ${f.live.shows === 1 ? "show" : "shows"} · ${f.live.tickets} ${f.live.tickets === 1 ? "ticket" : "tickets"}${f.live.attended ? " · checked in " + f.live.attended + "x" : ""}<div class="small dim">${esc(f.live.events.slice(0, 4).join(" · "))}</div>` : '<span class="dim">no tickets found</span>'}</td></tr>
    <tr><td class="muted">Merch</td><td>${f.merch ? `${f.merch.orders} ${f.merch.orders === 1 ? "order" : "orders"} · ${gbp(f.merch.spend)} · last ${esc(dateGB(f.merch.last))}${f.merch.items.length ? '<div class="small dim">' + esc(f.merch.items.slice(0, 5).map(s => s.replace(/;\s*/g, ", ")).join(" · ")) + "</div>" : ""}` : '<span class="dim">no orders found</span>'}</td></tr>
    <tr><td class="muted">Presale codes</td><td>${(f.codes || []).map(c => `<span class="pill">${esc(c.code)} · ${esc(c.label)}</span>`).join(" ") || "none"}</td></tr>
   </tbody></table>
@@ -548,7 +562,7 @@ function openFan(id) {
   <p class="small dim" style="margin:0 0 8px">Tap to add or remove. Tags like saw-live and merch raise the fan score.</p>
   <div class="chips" id="tagchips">${allTags().map(t => `<button class="chip" aria-pressed="${(f.tags || []).includes(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
   <div class="row" style="margin-top:8px"><input type="text" id="newtag" placeholder="New tag, e.g. hoxton-shoot" aria-label="New tag"><button class="btn small" id="addtag">Add</button></div>
-  <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email or phone to the "Do not contact" tab in the Sheet, delete their row in Fans and any rows of theirs in Merch orders.</p>`;
+  <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email or phone to the "Do not contact" tab in the Sheet, delete their row in Fans and any rows of theirs in Merch orders and Ticket sales.</p>`;
   dr.hidden = false;
   $("dclose").onclick = closeDrawer; $("dclose").focus();
   const save = async tags => { try { f.tags = await api("setTags", f.id, tags); openFan(f.id); toast("Tags saved"); } catch (e) { fail(e); } };
@@ -576,6 +590,7 @@ VIEWS.audiences = () => {
 const STARTERS = () => { const top = topCities()[0] ? topCities()[0][0] : "London"; return [
   ["Superfans", () => [FILTERS.score.make()]],
   ["Merch buyers", () => [FILTERS.merch.make()]],
+  ["Gig-goers", () => [FILTERS.live.make()]],
   ["Everyone who can be texted", () => [FILTERS.canText.make()]],
   ["Near " + top, () => [{ type: "near", city: top, miles: 30 }]],
   ["Birthdays in " + MONTHS[new Date().getMonth()], () => [FILTERS.birthday.make()]],
@@ -626,6 +641,50 @@ VIEWS.merch = () => {
   document.querySelectorAll("[data-repeat]").forEach(b => b.onclick = () => { S.draft = { id: "", name: "Repeat merch buyers", filters: [{ type: "merch", how: "repeat" }], pinned: false }; S.tab = "list"; go("build"); });
   if ($("mtest2")) $("mtest2").onclick = async () => { await api("importOrders", Demo.testOrders()); D = await api("getData"); VIEWS.merch(); };
 };
+/* ============ Live: who buys tickets ============ */
+VIEWS.live = () => {
+  const all = D.tickets || [], ok = all.filter(t => t.counts), byId = {}; fans().forEach(f => { byId[f.id] = f; });
+  const now = Date.now(), tix = ok.reduce((a, t) => a + t.tickets, 0), money = ok.reduce((a, t) => a + t.total, 0);
+  const goers = new Set(ok.filter(t => t.fan).map(t => t.fan)), repeat = [...goers].filter(id => byId[id] && byId[id].live && byId[id].live.shows > 1).length;
+  const shows = {}; ok.forEach(t => { const k = t.event; const sh = shows[k] = shows[k] || { event: t.event, show: t.show, venue: t.venue, tickets: 0, money: 0, fans: new Set(), orders: 0, checked: 0 }; sh.tickets += t.tickets; sh.money += t.total; sh.orders++; if (t.fan) sh.fans.add(t.fan); if (t.checkedIn) sh.checked += t.tickets; if (!sh.show && t.show) sh.show = t.show; });
+  const list = Object.values(shows).sort((a, b) => String(b.show).localeCompare(String(a.show))), mt = Math.max(1, ...list.map(x => x.tickets));
+  const upcoming = list.filter(x => x.show && new Date(x.show) > now).sort((a, b) => String(a.show).localeCompare(String(b.show)));
+  const cities = {}; [...goers].forEach(id => { const f = byId[id]; if (f && f.city) { const c = normCity(f.city); cities[c] = (cities[c] || 0) + 1; } });
+  const topC = Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 8), mc = Math.max(1, ...topC.map(c => c[1]));
+  const idea = (attr, title, sub) => `<button class="btn" style="display:block;height:auto;padding:10px 12px;text-align:left" ${attr}><b>${esc(title)}</b><br><span class="small muted" style="font-weight:400">${esc(sub)}</span></button>`;
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>Live</h1><p>Who buys tickets to your shows, matched to your fan list.</p></div>
+    <div class="row"><button class="btn" data-act="livegoers">Gig-goers as an audience</button></div></div>
+  ${!all.length ? `<div class="card"><p class="empty">No ticket sales yet. ${LIVE ? "Export the orders or attendee list from your ticket site as a CSV and import it in Setup." : "Press Load test tickets to see how this looks with made-up shows."}</p><div class="row" style="justify-content:center">${LIVE ? '<button class="btn primary" data-act="setup">Go to Setup</button>' : '<button class="btn primary" id="ltest2">Load test tickets</button>'}</div></div>` : `
+  <div class="grid kpis">
+    <div class="card kpi hi"><div class="l">Tickets sold</div><div class="v">${fmt(tix)}</div><div class="s">${gbp(money)} across ${fmt(list.length)} ${list.length === 1 ? "show" : "shows"}</div></div>
+    <div class="card kpi"><div class="l">Fans who came</div><div class="v">${fmt(goers.size)}</div><div class="s">${pct(goers.size, fans().length)}% of your list</div></div>
+    <div class="card kpi"><div class="l">Came back</div><div class="v">${fmt(repeat)}</div><div class="s">${goers.size ? pct(repeat, goers.size) + "% bought for 2+ shows" : "No fan gig-goers yet"}</div></div>
+    <div class="card kpi"><div class="l">Not on your list</div><div class="v">${fmt(ok.filter(t => !t.fan).length)}</div><div class="s">ticket orders from people who never joined</div></div>
+  </div>
+  <div class="grid two-col" style="margin-top:14px">
+    <div class="grid">
+      <div class="card"><h2 style="margin-bottom:4px">Shows</h2><p class="small dim" style="margin:0 0 10px">Click a show to see the fans who bought tickets.</p>
+        <table><thead><tr><th>Show</th><th>Date</th><th>Tickets</th><th class="num">Fans</th><th class="num">Checked in</th></tr></thead><tbody>${list.map(x => `<tr class="click" data-show="${esc(x.event)}"><td>${esc(x.event)}${x.venue ? `<div class="small dim">${esc(x.venue)}</div>` : ""}${x.show && new Date(x.show) > now ? ' <span class="pill blue">Coming up</span>' : ""}</td><td style="white-space:nowrap">${esc(dateGB(x.show)) || '<span class="dim">no date</span>'}</td><td style="width:30%"><div class="bar" style="grid-template-columns:minmax(0,1fr) 36px"><span class="t"><span class="f" style="display:block;width:${Math.max(2, x.tickets / mt * 100)}%"></span></span><span class="n">${fmt(x.tickets)}</span></div></td><td class="num">${fmt(x.fans.size)}</td><td class="num">${x.checked ? pct(x.checked, x.tickets) + "%" : '<span class="dim">–</span>'}</td></tr>`).join("")}</tbody></table></div>
+      <div class="card"><h2 style="margin-bottom:10px">Recent ticket orders</h2>
+        <table><thead><tr><th>Bought</th><th>Who</th><th>Show</th><th class="num">Tickets</th><th class="num">Total</th></tr></thead><tbody>${all.slice(0, 25).map(t => { const f = byId[t.fan]; return `<tr${f ? ` class="click" data-fan="${esc(f.id)}"` : ""}><td style="white-space:nowrap">${esc(dateGB(t.bought || t.show))}</td><td>${f ? esc(nm(f)) : '<span class="dim">Not on the list</span>'}</td><td>${esc(t.event)}${t.counts ? "" : ' <span class="pill warn">' + esc(t.status || "cancelled") + "</span>"}${t.checkedIn ? ' <span class="pill ok">Checked in</span>' : ""}</td><td class="num">${fmt(t.tickets)}</td><td class="num">${gbp(t.total)}</td></tr>`; }).join("")}</tbody></table></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2 style="margin-bottom:10px">Where gig-goers live</h2><div class="bars">${topC.map(c => barRow(c[0], c[1], mc)).join("") || '<p class="empty">No towns for gig-goers yet</p>'}</div></div>
+      <div class="card"><h2 style="margin-bottom:10px">Ideas</h2><div class="grid" style="gap:8px">
+        ${upcoming.map(u => idea(`data-noticket="${esc(u.event)}"`, "Sell " + u.event, "Fans who haven't got a ticket yet. Add a Near a city filter for the venue's town.")).join("")}
+        ${repeat ? idea('data-liverepeat="1"', "Thank your regulars", fmt(repeat) + " fans came to more than one show. Give them first dibs on the next one.") : ""}
+        ${idea('data-livemerch="1"', "Gig-goers who haven't bought merch", "A nudge after the show often works.")}
+      </div></div>
+    </div>
+  </div>`}`;
+  wire();
+  const open = (name, filters) => { S.draft = { id: "", name, filters, pinned: false }; S.tab = "list"; go("build"); };
+  document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => open(b.dataset.show + " ticket buyers", [{ type: "live", how: "any", event: b.dataset.show }]));
+  document.querySelectorAll("[data-noticket]").forEach(b => b.onclick = () => open("No ticket yet: " + b.dataset.noticket, [{ type: "live", how: "none", event: b.dataset.noticket }]));
+  document.querySelectorAll("[data-liverepeat]").forEach(b => b.onclick = () => open("Gig regulars", [{ type: "live", how: "repeat" }]));
+  document.querySelectorAll("[data-livemerch]").forEach(b => b.onclick = () => open("Gig-goers without merch", [{ type: "live", how: "any" }, { type: "merch", how: "none" }]));
+  if ($("ltest2")) $("ltest2").onclick = async () => { await api("importTickets", Demo.testTickets()); D = await api("getData"); VIEWS.live(); };
+};
 VIEWS.build = () => {
   const d = S.draft;
   const groups = {};
@@ -675,6 +734,7 @@ function editor(c, i, cities, srcs) {
     case "score": return `<select data-set="level" aria-label="Fan level">${["Superfan", "Fan", "New"].map(l => `<option value="${l}"${c.level === l ? " selected" : ""}>${l === "Fan" ? "Fan or Superfan (25+)" : l === "Superfan" ? "Superfan (50+)" : "New (under 25)"}</option>`).join("")}</select>`;
     case "tag": return chips("values", allTags());
     case "birthday": return `<div class="chips">${MONTHS.map((m, j) => `<button class="chip" data-k="months" data-v="${j + 1}" aria-pressed="${c.months.includes(j + 1)}">${m}</button>`).join("")}</div>`;
+    case "live": return `${c.event ? `<p class="small muted" style="margin:0 0 6px">Show: ${esc(c.event)}</p>` : ""}<select data-set="how" aria-label="Tickets">${(c.event ? [["any", "Has a ticket"], ["none", "Hasn't got a ticket yet"]] : [["any", "Bought for any show"], ["repeat", "Bought for 2 or more shows"], ["attended", "Checked in at a show"], ["none", "Never bought a ticket"]]).map(([v, l]) => `<option value="${v}"${c.how === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
     case "merch": return `<select data-set="how" aria-label="Merch">${[["any", "Has bought anything"], ["repeat", "Bought 2 or more times"], ["big", "Spent " + gbp(MERCH_BIG_SPEND) + " or more"], ["none", "Never bought"]].map(([v, l]) => `<option value="${v}"${c.how === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
     case "code": return `<select data-set="has" aria-label="Has a code"><option value="true"${c.has ? " selected" : ""}>Has a code</option><option value="false"${!c.has ? " selected" : ""}>Has no code yet</option></select>`;
   }
@@ -996,6 +1056,54 @@ function shopifyOrdersFromCsv(text) {
   });
   return Object.values(by).map(o => Object.assign(o, { items: o.items.join("; ") }));
 }
+function liveCard() {
+  const t = (D.tickets || []).filter(x => x.counts), fansWith = fans().filter(f => f.live && f.live.shows).length;
+  return `<ul class="checks"><li class="${t.length ? "" : "no"}">${fmt(t.reduce((a, x) => a + x.tickets, 0))} tickets in ${fmt(t.length)} orders<div class="small dim">${fmt(fansWith)} fans on your list have bought tickets and get superfan points. Ticket buyers who never joined the list are only counted, never contacted.</div></li></ul>
+  <p class="small muted">Points: tickets for a show +20, each extra show +10 (up to +20), checked in at the door +5. Refunded tickets don't count.</p>
+  <div class="row">${!LIVE ? '<button class="btn primary" id="ltest">Load test tickets</button>' : ""}<label class="btn" for="lcsv">Import tickets CSV</label><input type="file" id="lcsv" accept=".csv,text/csv" hidden></div>
+  <p class="small dim" style="margin-top:8px">Export the orders or attendee list (CSV) for a show from your ticket site, for example Dice, Skiddle, Eventbrite, Ticket Tailor or See Tickets, and import it here. One show per file is fine; importing again updates it. If the file has no show name, you'll be asked for it.</p>`;
+}
+function ticketsFromCsv(text, askEvent) {
+  const rows = parseCsv(text.replace(/^\uFEFF/, "")); const head = (rows.shift() || []).map(h => h.trim().toLowerCase().replace(/\s+/g, " "));
+  const find = names => { for (const n of names) { const i = head.indexOf(n); if (i > -1) return i; } return -1; };
+  const c = {
+    order: find(["order id", "order #", "order number", "order no", "order", "order reference", "booking reference", "booking id", "ticket id"]),
+    event: find(["event name", "event", "event title", "show", "show name", "gig"]),
+    show: find(["event start", "event start date", "event date", "show date", "date of event", "event start time", "start date"]),
+    venue: find(["venue", "venue name", "location"]),
+    bought: find(["order date", "purchase date", "date purchased", "created at", "order created", "purchased at", "date"]),
+    email: find(["email", "email address", "buyer email", "attendee email", "customer email", "e-mail"]),
+    phone: find(["phone", "phone number", "mobile", "mobile number", "cell phone", "telephone"]),
+    first: find(["first name", "firstname", "attendee first name", "buyer first name"]), last: find(["last name", "surname", "lastname", "attendee last name", "buyer last name"]),
+    name: find(["name", "full name", "attendee name", "buyer name", "customer name"]),
+    qty: find(["quantity", "qty", "tickets", "ticket quantity", "number of tickets", "no. of tickets"]),
+    total: find(["total paid", "total", "order total", "amount paid", "amount", "gross", "total (gbp)", "price", "face value"]),
+    status: find(["status", "order status", "attendee status", "ticket status"]),
+    checked: find(["checked in", "check-in", "check in", "check in status", "checked-in", "scanned", "attended", "checked_in"])
+  };
+  if (c.email < 0 && c.phone < 0) throw new Error("This file has no email or phone column, so ticket buyers can't be matched to fans.");
+  let fixedEvent = "";
+  if (c.event < 0) { fixedEvent = (askEvent() || "").trim(); if (!fixedEvent) throw new Error("No show name given."); }
+  const by = {};
+  rows.forEach(r => {
+    const v = k => c[k] > -1 ? (r[c[k]] || "").trim() : "";
+    const event = fixedEvent || v("event"), email = v("email").toLowerCase(), phone = v("phone");
+    if (!event || (!email && !phone)) return;
+    const key = (v("order") || email || phone) + "|" + event;
+    const o = by[key] = by[key] || { order: v("order"), event, show: v("show"), venue: v("venue"), bought: v("bought"), email, phone, name: v("name") || [v("first"), v("last")].filter(Boolean).join(" "), tickets: 0, total: 0, status: v("status").toLowerCase(), checkedIn: false };
+    o.tickets += c.qty > -1 ? (parseInt(v("qty"), 10) || 1) : 1;
+    o.total += parseFloat(v("total").replace(/[^0-9.\-]/g, "")) || 0;
+    if (/^(yes|true|y|1|checked in|checked_in|scanned|attended)$/i.test(v("checked"))) o.checkedIn = true;
+  });
+  return Object.values(by).map(o => Object.assign(o, { total: Math.round(o.total * 100) / 100 }));
+}
+function wireLive() {
+  if ($("ltest")) $("ltest").onclick = async () => { const t = Demo.testTickets(); const r = await api("importTickets", t); D = await api("getData"); toast("Loaded " + fmt(t.length) + " test ticket orders (" + r.added + " new)"); VIEWS.setup(); };
+  if ($("lcsv")) $("lcsv").onchange = async () => {
+    const file = $("lcsv").files[0]; if (!file) return;
+    try { const rows = ticketsFromCsv(await file.text(), () => prompt("Which show is this file for? For example: Roller at Hoxton Hall, 20 Feb 2027")); if (!rows.length) throw new Error("No ticket orders with an email or phone found in that file."); const r = await api("importTickets", rows); D = await api("getData"); toast("Imported " + fmt(rows.length) + " ticket orders (" + r.added + " new)"); VIEWS.setup(); } catch (e) { fail(e); }
+  };
+}
 function wireMerch() {
   if ($("mtest")) $("mtest").onclick = async () => { const orders = Demo.testOrders(); const r = await api("importOrders", orders); D = await api("getData"); toast("Loaded " + fmt(orders.length) + " test orders (" + r.added + " new)"); VIEWS.setup(); };
   if ($("msync")) $("msync").onclick = async () => { $("msync").disabled = true; try { const r = await api("syncShopifyNow"); D = await api("getData"); toast("Synced: " + r.added + " new orders, " + r.updated + " updated"); VIEWS.setup(); } catch (e) { fail(e); VIEWS.setup(); } };
@@ -1021,9 +1129,10 @@ VIEWS.setup = () => {
     ${item(D.emailing.enabled, D.emailing.enabled ? "Sending switched on" : "Sending switched off", "EMAIL_ENABLED = yes, once a test arrived")}
   </ul></div>
   <div class="card"><h2 style="margin-bottom:10px">Merch from Shopify</h2>${merchCard()}</div>
+  <div class="card"><h2 style="margin-bottom:10px">Live tickets</h2>${liveCard()}</div>
   <div class="card"><h2 style="margin-bottom:10px">Fan list</h2><p class="muted">All data stays in your Google Sheet. This page reads it each time you open it.</p><a class="btn" href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open the Sheet</a>
    <p class="small dim" style="margin-top:14px">Price per text used for estimates: ${gbp(D.pricePerText)} (PRICE_PER_TEXT_GBP).</p></div></div>`;
-  wireMerch();
+  wireMerch(); wireLive();
 };
 
 /* Shared click wiring for rows and jump buttons */
@@ -1039,6 +1148,7 @@ function wire() {
     S.draft = { id: "", name: "", filters: [], pinned: false }; S.tab = "filters";
     if (r.indexOf("build:city:") === 0) { const c = r.slice(11); S.draft.filters = [{ type: "near", city: placeOf(c) ? titleCase(c) : "London", miles: 30 }]; S.draft.name = c + " area"; if (!placeOf(c)) S.draft.filters = [{ type: "city", op: "is", values: [c] }]; }
     if (r === "build:birthday") { S.draft.filters = [FILTERS.birthday.make()]; S.draft.name = "Birthdays in " + MONTHS[new Date().getMonth()]; }
+    if (r === "build:live") { S.draft.filters = [FILTERS.live.make()]; S.draft.name = "Gig-goers"; }
     if (r === "build:merch") { S.draft.filters = [FILTERS.merch.make()]; S.draft.name = "Merch buyers"; }
     if (r === "build:super") { S.draft.filters = [FILTERS.score.make()]; S.draft.name = "Superfans"; }
     go("build");
@@ -1070,6 +1180,13 @@ const Demo = (() => {
   }
   ["Casey Shopper", "Ash Buyer", "Remi Customer", "Max Visitor", "Dani Guest"].forEach((n, k) => { const it = MERCH_ITEMS[k]; testOrders.push({ order: "#" + (1001 + testOrders.length), date: new Date(Date.now() - (k + 2) * 6 * day).toISOString(), email: n.split(" ")[0].toLowerCase() + ".shop" + k + "@example.com", phone: "", name: n, items: it[0], total: it[1] + 4.5, status: "paid" }); });
   testOrders.sort((a, b) => a.date.localeCompare(b.date)).forEach((o, k) => { o.order = "#" + (1001 + k); });
+  const SHOWS = [["Roller at The Lexington", "The Lexington, London", "2026-09-18T19:30:00Z", 12, "London"], ["Disco night: Roller DJ set", "Hackney", "2026-10-24T21:00:00Z", 8, "Hackney"], ["Roller at Night & Day", "Night & Day Cafe, Manchester", "2026-11-14T19:30:00Z", 14, "Manchester"], ["Roller at The Louisiana", "The Louisiana, Bristol", "2026-11-28T19:30:00Z", 12, "Bristol"], ["Roller live at Hoxton Hall", "Hoxton Hall, London", "2027-02-20T19:00:00Z", 18, "London"]];
+  const testTickets = [];
+  fansList.forEach(f => { if (rnd() > 0.2) return; const near = SHOWS.filter(s => s[4] === f.city || (f.city === "Hackney" && s[4] === "London")); const first = near.length && rnd() < 0.7 ? pick(near) : pick(SHOWS); const mine = [first]; if (rnd() < 0.25) { const o = pick(SHOWS); if (o !== first) mine.push(o); }
+    mine.forEach(sh => { const q = rnd() < 0.35 ? 2 : 1, past = new Date(sh[2]) < Date.now(); testTickets.push({ order: "T" + (5001 + testTickets.length), event: sh[0], venue: sh[1], show: sh[2], bought: new Date(Math.min(new Date(sh[2]).getTime(), Date.now() - day) - (3 + Math.floor(rnd() * 40)) * day).toISOString(), email: f.email, phone: f.email ? "" : f.phone, name: nm(f), tickets: q, total: q * sh[3], status: rnd() < 0.04 ? "refunded" : "paid", checkedIn: past && rnd() < 0.85 }); }); });
+  for (let k = 0; k < 9; k++) { const sh = SHOWS[k % SHOWS.length]; testTickets.push({ order: "T" + (5001 + testTickets.length), event: sh[0], venue: sh[1], show: sh[2], bought: new Date(Math.min(new Date(sh[2]).getTime(), Date.now() - day) - (5 + k) * day).toISOString(), email: "guest" + k + ".tix@example.com", phone: "", name: "Guest " + (k + 1), tickets: 2, total: 2 * sh[3], status: "paid", checkedIn: new Date(sh[2]) < Date.now() }); }
+  const ticketRows = [];
+  const applyTickets = () => { const ok = ticketRows.filter(t => !/cancel|refund|void/.test(t.status)); fansList.forEach(f => { const mine = ok.filter(t => (f.email && t.email === f.email) || (f.phone && t.phone === f.phone)); if (!mine.length) { f.live = null; return; } const ev = [...new Set(mine.map(t => t.event))]; f.live = { shows: ev.length, tickets: mine.reduce((a, t) => a + t.tickets, 0), spend: mine.reduce((a, t) => a + t.total, 0), attended: new Set(mine.filter(t => t.checkedIn).map(t => t.event)).size, last: mine.map(t => t.show).sort().pop(), events: ev }; }); };
   const merchRows = [];
   const merchStatus = { connected: false, store: "", lastSync: "", lastError: "", orders: 0, buyers: 0 };
   const applyOrders = () => {
@@ -1083,7 +1200,7 @@ const Demo = (() => {
   const status = { enabled: false, hasCreds: false, hasSender: false, testNumbers: 0, allowInternational: false };
   const later = v => new Promise(r => setTimeout(() => r(v), 120));
   return {
-    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
+    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], tickets: ticketRows.map(t => { const f = fansList.find(x => (x.email && x.email === t.email) || (x.phone && x.phone === t.phone)); return Object.assign({}, t, { counts: !/cancel|refund|void/.test(t.status), fan: f ? f.id : "" }); }).sort((a, b) => String(b.bought).localeCompare(String(a.bought))), merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
     saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },
     deleteDraft: id => { const i = drafts.findIndex(x => x.id === id); if (i > -1) drafts.splice(i, 1); return later(true); },
     prepareEmail: req => { const ok = fansList.filter(f => req.ids.includes(f.id) && canEmail(f)); return later({ token: "demo", count: ok.length, stopped: 0, status: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0 }, overLimit: ok.length > 300, confirmPhrase: "SEND " + ok.length }); },
@@ -1096,6 +1213,8 @@ const Demo = (() => {
     prepareText: req => { const final = compliant(req.body); const ok = fansList.filter(f => req.ids.includes(f.id) && canText(f)); const h = Number(new Date().toLocaleString("en-GB", { timeZone: "Europe/London", hour: "numeric", hour12: false })); return later({ token: "demo", count: ok.length, skipped: { noTextConsent: 0, stopped: 0, badNumber: 0, noCode: 0 }, body: final, segments: segments(final).seg, estCost: Math.round(ok.length * segments(final).seg * 0.045 * 100) / 100, lateNight: h >= 21 || h < 8, status, confirmPhrase: "SEND " + ok.length }); },
     importOrders: rows => { let added = 0, updated = 0; rows.forEach(o => { const row = Object.assign({}, o, { email: String(o.email || "").trim().toLowerCase() }); const i = merchRows.findIndex(x => x.order === row.order); if (i > -1) { merchRows[i] = row; updated++; } else { merchRows.push(row); added++; } }); applyOrders(); return later({ added, updated }); },
     testOrders: () => testOrders.map(o => Object.assign({}, o)),
+    testTickets: () => testTickets.map(o => Object.assign({}, o)),
+    importTickets: rows => { let added = 0, updated = 0; rows.forEach(o => { const row = Object.assign({}, o, { email: String(o.email || "").trim().toLowerCase() }); const k = (row.order || row.email) + "|" + row.event; const i = ticketRows.findIndex(x => (x.order || x.email) + "|" + x.event === k); if (i > -1) { ticketRows[i] = row; updated++; } else { ticketRows.push(row); added++; } }); applyTickets(); return later({ added, updated }); },
     syncShopifyNow: () => Promise.reject(new Error("This is a preview. Connect Shopify once Fan HQ is set up.")),
     sendText: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
     sendTestText: () => Promise.reject(new Error("This is a preview. Nothing can be sent."))

@@ -3,11 +3,12 @@
 Fan HQ is your private fan dashboard. It reads the **Roller fan list** Google Sheet that rollerhq.co.uk/fans writes to, so there's nothing to import and no new company holding fan data. It runs as a Google Apps Script web app: free, and you sign in with your Google accounts.
 
 What's in it:
-The menu has six items:
+The menu has seven items:
 - **Home:** four big buttons (find fans in a place, build an audience, email fans, text fans), then contactable fans, new in 30 days, superfans, a growth line, a world map you can scroll to zoom (click a country or town to open those fans), countries, top cities, where fans came from (`?src=` tags), pinned audiences and suggested next steps.
 - **Fans:** search, sort, a fan card with fan score, tags and presale codes, and CSV download.
 - **Audiences:** your saved audiences (open, email or text each in one click) and **+ Build new**: one-tap starters (superfans, can be texted, near your top city, birthdays this month, new fans, has a code) or filters (city, country, near a city, source tag, sign-up date, can be texted, fan level, tag, birthday month, has a code), seen on a map or as a list, then saved and pinned.
 - **Merch:** sales, fans who bought, repeat buyers, best sellers (click one to get the fans who bought it as an audience), sales by month, where buyers live and recent orders. Orders come from Shopify (step 7).
+- **Live:** tickets sold, fans who came, fans who came back, every show (click one to get its ticket buyers as an audience), fans who haven't got a ticket for an upcoming show, where gig-goers live and recent ticket orders. Tickets come from your ticket site (step 8).
 - **Send:** three tabs. **Email** is a newsletter builder (heading, text, image, button, divider blocks, plus templates for a new single, a show and a presale), a desktop/phone preview, saved drafts, a test send to yourselves, then a typed confirm; sending is off until step 6. **Text**: write a text, preview it, see the cost, then confirm by typing `SEND <number>`; texting stays off until step 5. **Sent**: every email and text send, who pressed the button and the cost.
 - **Setup:** shows how many setup steps are left (also as a red number in the menu).
 
@@ -37,7 +38,7 @@ The live sign-up script is already on the latest version (one box, mobile or ema
 If you'll each use your own Google account, also share the Sheet with both of you as **Editor** (Share button in the Sheet). Nobody else.
 
 ## 3. Run setup once
-Back in the editor, pick **setup** and press **Run**. Approve the permissions (Advanced > Go to Roller Fan HQ > Allow). It adds tabs to the Sheet: Audiences, Texts sent, Text log, Presale codes, Do not contact, Email drafts, Emails sent and Merch orders.
+Back in the editor, pick **setup** and press **Run**. Approve the permissions (Advanced > Go to Roller Fan HQ > Allow). It adds tabs to the Sheet: Audiences, Texts sent, Text log, Presale codes, Do not contact, Email drafts, Emails sent, Merch orders and Ticket sales.
 
 ## 4. Publish it privately
 1. **Deploy > New deployment**, cog > **Web app**.
@@ -105,6 +106,11 @@ Fans who buy merch score superfan points: first order +25, each repeat order +10
 
 Fan HQ swaps the Client ID and secret for a 24-hour access token each time (Shopify's client credentials grant). The app and the store must be in the same Shopify organisation. If a sync fails, the reason shows in Setup.
 
+## 8. Gig tickets (Live)
+Fans who buy tickets score superfan points: tickets for a show +20, each extra show +10 (up to +20), checked in at the door +5. Refunds don't count. Ticket orders land in a **Ticket sales** tab and match fans by email or mobile. Ticket buyers who never joined the list are only counted, never contacted.
+
+To add a show: export its orders or attendee list as CSV from your ticket site (Dice, Skiddle, Eventbrite, Ticket Tailor, See Tickets and most others work), then **Setup > Live tickets > Import tickets CSV**. Fan HQ reads the usual column names (email, phone, name, event, quantity, total, checked in). If the file has no show name it asks you for one. Importing the same file again updates it. Check first that the ticket site's terms let you use buyers' details this way: some only share details of buyers who ticked a box to hear from the artist.
+
 ## The rules sending follows (UK PECR and GDPR)
 Emails:
 - Only fans who joined with their email and haven't unsubscribed. This is checked again at the moment of sending.
@@ -120,7 +126,7 @@ Texts:
 - Fans whose email or phone is in the **Do not contact** tab never show up anywhere in the dashboard.
 
 ## Deleting a fan (unsubscribe or data request)
-Add their email or phone to the **Do not contact** tab, delete their row in **Fans**, delete their rows in **Presale codes**, and delete their rows in **Merch orders** (Shopify keeps its own order record for the shop's accounts). If they'd opted in to texts, they've usually already replied STOP, which Twilio remembers.
+Add their email or phone to the **Do not contact** tab, delete their row in **Fans**, delete their rows in **Presale codes**, delete their rows in **Merch orders** and **Ticket sales** (Shopify keeps its own order record for the shop's accounts). If they'd opted in to texts, they've usually already replied STOP, which Twilio remembers.
 
 ## Privacy policy
-The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live), Brevo (emails), Twilio (texts) and Shopify (shop orders matched to fans). If you add or change a tool, update the policy in the same change.
+The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live), Brevo (emails), Twilio (texts), Shopify (shop orders matched to fans) and your ticket sites (ticket buyers matched to fans). Fill in the ticket sites you use in the highlighted blank. If you add or change a tool, update the policy in the same change.

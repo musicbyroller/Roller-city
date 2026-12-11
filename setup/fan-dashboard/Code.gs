@@ -29,6 +29,7 @@ const DNC_TAB = 'Do not contact';
 const DRAFTS_TAB = 'Email drafts';
 const EMAILS_TAB = 'Emails sent';
 const MERCH_TAB = 'Merch orders';
+const TICKETS_TAB = 'Ticket sales';
 
 const TAB_HEADERS = {
   [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated'],
@@ -38,7 +39,8 @@ const TAB_HEADERS = {
   [DNC_TAB]: ['Email', 'Phone', 'Added', 'Reason'],
   [DRAFTS_TAB]: ['Id', 'Name', 'Subject', 'Preview text', 'Blocks', 'Updated by', 'Updated'],
   [EMAILS_TAB]: ['Sent', 'Sent by', 'Audience', 'Subject', 'Recipients', 'Brevo campaign id', 'Brevo list id'],
-  [MERCH_TAB]: ['Order', 'Date', 'Email', 'Phone', 'Name', 'Items', 'Total £', 'Status', 'From', 'Imported']
+  [MERCH_TAB]: ['Order', 'Date', 'Email', 'Phone', 'Name', 'Items', 'Total £', 'Status', 'From', 'Imported'],
+  [TICKETS_TAB]: ['Order', 'Event', 'Show date', 'Venue', 'Bought', 'Email', 'Phone', 'Name', 'Tickets', 'Total £', 'Status', 'Checked in', 'From', 'Imported']
 };
 
 /* ---------- Access ---------- */
@@ -161,6 +163,7 @@ function fans_(ss) {
     (codes[e] = codes[e] || []).push({ code: String(r['Code']), label: String(r['For'] || '') });
   });
   const merch = merchIndex_(ss);
+  const tix = ticketIndex_(ss);
   return readTab_(sh).map(r => {
     const email = String(r['Email'] || '').trim().toLowerCase();
     const phone = normPhone_(r['Phone']);
@@ -184,7 +187,8 @@ function fans_(ss) {
       updated: iso_(r['Last updated']),
       tags: String(r['Tags'] || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
       codes: codes[id] || [],
-      merch: merchFor_(merch, email, phone)
+      merch: merchFor_(merch, email, phone),
+      live: liveFor_(tix, email, phone)
     };
   }).filter(f => f.id && !blocked[f.email] && !blocked[f.phone]);
 }
@@ -222,6 +226,7 @@ function getData() {
     emailing: emailStatus_(ss),
     fans: fansList,
     orders: ordersFor_(ss, fansList),
+    tickets: ticketsFor_(ss, fansList),
     segments: segs,
     texts: texts,
     texting: textingStatus_(),
@@ -837,4 +842,70 @@ function ordersFor_(ss, fans) {
     return { order: String(r['Order']), date: iso_(r['Date']), items: String(r['Items'] || ''), total: Number(r['Total £']) || 0,
       status: String(r['Status'] || '').toLowerCase(), counts: merchCounts_(r), fan: (e && byEmail[e]) || (ph && byPhone[ph]) || '' };
   }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+
+/* ---------- Live (ticket sales) ---------- */
+/* One row per ticket order in the "Ticket sales" tab, imported from the ticket site's CSV (Fan HQ Setup > Live).
+   Matched to fans by email or mobile like merch. Buyers who never joined the list are only counted, never contacted. */
+
+function ticketRows_(ss) {
+  const sh = ss.getSheetByName(TICKETS_TAB);
+  return sh ? readTab_(sh) : [];
+}
+
+function ticketIndex_(ss) {
+  const byEmail = {}, byPhone = {};
+  ticketRows_(ss).filter(merchCounts_).forEach(r => {
+    const o = { event: String(r['Event'] || ''), show: iso_(r['Show date']), tickets: Number(r['Tickets']) || 1, total: Number(r['Total £']) || 0,
+      checkedIn: r['Checked in'] === true || /^(yes|true|y|1|checked in)$/i.test(String(r['Checked in'] || '')) };
+    const e = String(r['Email'] || '').trim().toLowerCase(), ph = normPhone_(r['Phone']);
+    if (e) (byEmail[e] = byEmail[e] || []).push(o);
+    else if (ph) (byPhone[ph] = byPhone[ph] || []).push(o);
+  });
+  return { byEmail: byEmail, byPhone: byPhone };
+}
+
+function liveFor_(idx, email, phone) {
+  const list = [].concat(email ? idx.byEmail[email] || [] : [], phone ? idx.byPhone[phone] || [] : []);
+  if (!list.length) return null;
+  const shows = {};
+  list.forEach(o => { const k = o.event + '|' + o.show; const s = shows[k] = shows[k] || { event: o.event, show: o.show, tickets: 0, checkedIn: false }; s.tickets += o.tickets; s.checkedIn = s.checkedIn || o.checkedIn; });
+  const arr = Object.keys(shows).map(k => shows[k]).sort((a, b) => String(b.show).localeCompare(String(a.show)));
+  return { shows: arr.length, tickets: arr.reduce((a, s) => a + s.tickets, 0), spend: Math.round(list.reduce((a, o) => a + o.total, 0) * 100) / 100,
+    attended: arr.filter(s => s.checkedIn).length, last: arr[0].show, events: arr.slice(0, 30).map(s => s.event) };
+}
+
+function ticketsFor_(ss, fans) {
+  const byEmail = {}, byPhone = {};
+  fans.forEach(f => { if (f.email) byEmail[f.email] = f.id; if (f.phone) byPhone[f.phone] = f.id; });
+  return ticketRows_(ss).map(r => {
+    const e = String(r['Email'] || '').trim().toLowerCase(), ph = normPhone_(r['Phone']);
+    return { order: String(r['Order']), event: String(r['Event'] || ''), show: iso_(r['Show date']), venue: String(r['Venue'] || ''), bought: iso_(r['Bought']),
+      tickets: Number(r['Tickets']) || 1, total: Number(r['Total £']) || 0, status: String(r['Status'] || '').toLowerCase(), counts: merchCounts_(r),
+      checkedIn: r['Checked in'] === true || /^(yes|true|y|1|checked in)$/i.test(String(r['Checked in'] || '')), fan: (e && byEmail[e]) || (ph && byPhone[ph]) || '' };
+  }).sort((a, b) => String(b.bought || b.show).localeCompare(String(a.bought || a.show)));
+}
+
+/** From the dashboard: ticket orders parsed from a ticket site's CSV. Updates by order number + event. */
+function importTickets(rows) {
+  currentUser_();
+  if (!Array.isArray(rows) || rows.length > 50000) throw new Error('That file looks wrong. Export the orders or attendees list as CSV and try again.');
+  const ss = ss_(), sh = tab_(ss, TICKETS_TAB);
+  const have = {};
+  readTab_(sh).forEach(r => { have[String(r['Order']) + '|' + String(r['Event'])] = r._row; });
+  const now = new Date(), add = [];
+  let updated = 0;
+  const day = v => { const d = v ? new Date(v) : ''; return d && !isNaN(d) ? d : ''; };
+  rows.forEach(o => {
+    const event = String(o.event || '').trim().slice(0, 120), email = String(o.email || '').trim().toLowerCase();
+    const order = String(o.order || '').trim() || 'tix-' + (email || normPhone_(o.phone)) + '@' + event;
+    if (!event || !order) return;
+    const vals = [cleanCell_(order), cleanCell_(event), day(o.show), cleanCell_(String(o.venue || '').slice(0, 80)), day(o.bought), email, cleanCell_(o.phone ? normPhone_(o.phone) || o.phone : ''),
+      cleanCell_(String(o.name || '').slice(0, 80)), Number(o.tickets) || 1, Number(o.total) || 0, cleanCell_(String(o.status || '')), o.checkedIn ? 'yes' : '', cleanCell_(String(o.from || 'csv')), now];
+    const k = cleanCell_(order) + '|' + cleanCell_(event);
+    if (have[k] > 0) { sh.getRange(have[k], 1, 1, vals.length).setValues([vals]); updated++; }
+    else if (!have[k]) { add.push(vals); have[k] = -1; }
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
+  return { added: add.length, updated: updated };
 }
