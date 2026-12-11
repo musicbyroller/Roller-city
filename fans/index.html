@@ -23,11 +23,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grote
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.05;background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px)}
 a{color:var(--ink)}
 [hidden]{display:none!important}
-.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
-.photo{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--wine);margin:0}
-.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
-.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 72%,var(--bg))}
-.side{padding:clamp(24px,5vw,64px) max(5vw,20px);display:flex;flex-direction:column;gap:26px;justify-content:center;max-width:640px}
+.page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:clamp(20px,5vw,56px) 20px;
+  background:radial-gradient(70% 50% at 50% 0%,rgba(200,16,46,.22),transparent 70%),var(--bg)}
+.side{width:100%;max-width:480px;display:flex;flex-direction:column;gap:22px}
+.side h1{text-align:center}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .back{font:10px/1 var(--px);color:var(--gold);text-decoration:none;padding:10px 0;letter-spacing:.5px}
 .back:hover{color:#fff}
@@ -36,8 +35,7 @@ h1{font:400 clamp(40px,6.4vw,76px)/1 var(--px);margin:0;color:var(--hot);text-sh
 .card{background:var(--deep);border:3px solid var(--red);box-shadow:8px 8px 0 #000;position:relative}
 .strip{display:block;width:100%;height:auto;image-rendering:pixelated;border-bottom:3px solid var(--red);background:#1a070c}
 .inner{padding:clamp(18px,3vw,28px)}
-h2{font:400 14px/1.4 var(--px);margin:0 0 8px;color:var(--gold);letter-spacing:.5px}
-.lede{margin:0 0 18px;color:var(--mute)}
+h2{font:400 14px/1.4 var(--px);margin:0 0 16px;color:var(--gold);letter-spacing:.5px}
 form{display:grid;gap:14px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--red);background:#0b0304}
 .seg button{all:unset;cursor:pointer;text-align:center;padding:12px 8px;font:10px/1.2 var(--px);color:var(--mute);letter-spacing:.5px}
@@ -54,7 +52,6 @@ input[aria-invalid=true]{border-color:var(--hot)}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .fine{margin:0;font-size:13px;line-height:1.5;color:#a8857c}.fine a{color:#a8857c}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hp{position:absolute;left:-9999px}
 .msg{padding:12px 14px;border:3px solid var(--line);background:#0b0304;display:none}.msg.on{display:block}.msg.err{border-color:var(--hot)}
 .done{text-align:center;padding:8px 0 4px}
@@ -76,18 +73,11 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
 .policy .back{display:inline-block;margin-bottom:20px}
 body.pol .page{display:none}body.pol .policy{display:block}
 @media(max-width:600px){.policy table,.policy thead,.policy tbody,.policy tr,.policy th,.policy td{display:block}.policy thead{display:none}.policy td{border:0;padding:3px 0}.policy tr{padding:10px 0;border-bottom:1px solid var(--line)}}
-@media(max-width:860px){
-  .page{grid-template-columns:minmax(0,1fr)}
-  .photo{position:relative;height:42vh;min-height:260px}
-  .photo::after{background:linear-gradient(180deg,transparent 45%,var(--bg))}
-  .side{margin:-90px auto 0;position:relative;z-index:2;padding-top:0}
-}
-@media(max-width:420px){.seg button{font-size:9px}}@media(max-width:340px){.two{grid-template-columns:1fr}}
+@media(max-width:420px){.seg button{font-size:9px}}
 </style>
 </head>
 <body>
 <div class="page">
-  <figure class="photo"><img src="hero.jpg" alt="A mirror ball lit deep red under a warehouse ceiling" width="1200" height="1800"></figure>
 
   <main class="side">
     <div class="top">
@@ -104,13 +94,9 @@ body.pol .page{display:none}body.pol .policy{display:block}
       <div class="inner">
         <div id="formWrap">
           <h2 id="joinTitle">GUEST LIST</h2>
-          <p class="lede">First to hear about new music, shows and merch. Straight from us.</p>
           <form id="fanForm" novalidate>
             <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
-            <div class="two">
-              <label for="first"><span>First name <span class="opt">(optional)</span></span><input id="first" name="first_name" autocomplete="given-name" maxlength="60"></label>
-              <label for="last"><span>Surname <span class="opt">(optional)</span></span><input id="last" name="surname" autocomplete="family-name" maxlength="60"></label>
-            </div>
+            <label for="first">First name<input id="first" name="first_name" autocomplete="given-name" maxlength="60"></label>
             <div class="seg" role="group" aria-label="How should we reach you?">
               <button type="button" id="usePhone" aria-pressed="true">PHONE</button>
               <button type="button" id="useEmail" aria-pressed="false">EMAIL</button>
@@ -121,7 +107,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
             <div class="msg" id="msg" role="status" aria-live="polite"></div>
             <button class="btn" type="submit" id="go">JOIN THE LIST</button>
             <p class="fine" id="fine"></p>
-            <p class="fine">When you start filling this in, we look up your rough town from your internet connection so we know where to play. We never keep your IP address.</p>
+            <p class="fine">We also note your rough town from your internet connection, so we know where to play. We never keep your IP address.</p>
           </form>
         </div>
         <div class="done" id="doneBox" hidden tabindex="-1">
@@ -151,7 +137,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
   <h2>WHAT WE COLLECT</h2>
   <ul>
     <li>Your mobile number <b>or</b> your email address, whichever you choose to give us</li>
-    <li>Your first name and surname, only if you choose to add them</li>
+    <li>Your first name, if you give it</li>
     <li>The date and time you signed up, and the exact wording you agreed to when you pressed Join</li>
     <li>Your rough town and country, worked out from your internet connection when you start filling in the form (we never keep your IP address). If that lookup is blocked, we use the country from your device's time zone instead</li>
     <li>Which link brought you here, if it was tagged (for example "instagram" or a poster QR code), so we know which posts and posters work</li>
@@ -325,7 +311,7 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   if (form.website.value) return;
   const v = contact.value.trim();
-  const body = new URLSearchParams({ website: "", first_name: $("first").value.trim(), surname: $("last").value.trim(), source, page: "rollerhq.co.uk/fans" });
+  const body = new URLSearchParams({ website: "", first_name: $("first").value.trim(), source, page: "rollerhq.co.uk/fans" });
   if (mode === "phone") {
     const p = normPhone(v);
     if (!p) return bad(contact, "That number doesn't look right. Try something like 07700 900123.");
