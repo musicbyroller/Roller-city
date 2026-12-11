@@ -16,7 +16,7 @@
 
 const SHEET_NAME = 'Fans';
 const HEADERS = ['Signed up', 'First name', 'Surname', 'Email', 'Phone', 'City',
-  'Consent', 'Consent wording', 'Source', 'Page', 'Last updated',
+  'Email consent', 'Email consent wording', 'Source', 'Page', 'Last updated',
   'Text consent', 'Text consent wording', 'Birthday', 'Texts stopped', 'Tags', 'Emails stopped',
   'Country', 'Location from'];   // Location from: "ip" = rough guess from the fan's connection, "timezone" = country only, from their device, "typed" = they wrote it
 // Keep these word for word the same as WORDING in fans/index.html, so you can show what people agreed to.
