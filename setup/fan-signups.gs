@@ -18,7 +18,7 @@ const SHEET_NAME = 'Fans';
 const HEADERS = ['Signed up', 'First name', 'Surname', 'Email', 'Phone', 'City',
   'Consent', 'Consent wording', 'Source', 'Page', 'Last updated',
   'Text consent', 'Text consent wording', 'Birthday', 'Texts stopped', 'Tags', 'Emails stopped',
-  'Country', 'Location from'];   // Location from: "ip" = rough guess from the fan's connection, "typed" = they wrote it
+  'Country', 'Location from'];   // Location from: "ip" = rough guess from the fan's connection, "timezone" = country only, from their device, "typed" = they wrote it
 // Keep these word for word the same as WORDING in fans/index.html, so you can show what people agreed to.
 // Fans agree by pressing "Join the list" next to this wording (one or the other, depending on what they gave).
 const CONSENT_WORDING = "By pressing Join the list, I agree Roller can email me about new music, shows, presales and merch. I can unsubscribe any time.";
@@ -65,7 +65,7 @@ function doPost(e) {
   const row = {
     first: clean(p.first_name, 60), last: clean(p.surname, 60),
     city: clean(p.city, 60) || clean(p.geo_city, 60), country: clean(p.geo_country, 60),
-    locFrom: clean(p.city, 60) ? 'typed' : (clean(p.geo_city, 60) || clean(p.geo_country, 60) ? 'ip' : ''),
+    locFrom: clean(p.city, 60) ? 'typed' : (clean(p.geo_city, 60) || clean(p.geo_country, 60) ? (p.geo_from === 'timezone' ? 'timezone' : 'ip') : ''),
     phone: textYes ? "'" + phone : '',                 // stored as text so +44 isn't read as a number
     source: clean(p.source, 40), page: clean(p.page, 60)
   };

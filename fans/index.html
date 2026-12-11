@@ -121,7 +121,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
             <div class="msg" id="msg" role="status" aria-live="polite"></div>
             <button class="btn" type="submit" id="go">JOIN THE LIST</button>
             <p class="fine" id="fine"></p>
-            <p class="fine">We note your rough town from your internet connection so we know where to play. We never keep your IP address.</p>
+            <p class="fine">When you start filling this in, we look up your rough town from your internet connection so we know where to play. We never keep your IP address.</p>
           </form>
         </div>
         <div class="done" id="doneBox" hidden tabindex="-1">
@@ -153,7 +153,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
     <li>Your mobile number <b>or</b> your email address, whichever you choose to give us</li>
     <li>Your first name and surname, only if you choose to add them</li>
     <li>The date and time you signed up, and the exact wording you agreed to when you pressed Join</li>
-    <li>Your rough town and country, worked out from your internet connection when you press Join (we never keep your IP address)</li>
+    <li>Your rough town and country, worked out from your internet connection when you start filling in the form (we never keep your IP address). If that lookup is blocked, we use the country from your device's time zone instead</li>
     <li>Which link brought you here, if it was tagged (for example "instagram" or a poster QR code), so we know which posts and posters work</li>
   </ul>
   <p>We also keep a record of which emails you open and whether you unsubscribe, and of each text we send you and whether you replied STOP, through the tools we use to send them.</p>
@@ -176,7 +176,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
     <li><b>Website host:</b> GitHub Pages, run by GitHub, Inc. (USA). It serves this page and, like any web host, briefly sees your IP address when you visit. It does not receive the form.</li>
     <li><b>Where the list is stored:</b> Google (Google Sheets and Google Apps Script, run by Google LLC, USA). When you press Join, your details go straight to a private Google Sheet in our Google account that only we can open.</li>
     <li><b>Text and email tools:</b> <span class="fill">name of the tool(s) that send our texts and emails, and their country</span>. They receive your number or email, and your first name if you gave it, only when we send you a message.</li>
-    <li><b>Rough location:</b> FreeIPAPI (Düsseldorf, Germany). When you press Join, your browser asks FreeIPAPI which town and country your internet connection is in. FreeIPAPI sees your IP address to answer; only the town and country come back to us.</li>
+    <li><b>Rough location:</b> FreeIPAPI (Düsseldorf, Germany). When you start filling in the form, your browser asks FreeIPAPI which town and country your internet connection is in. FreeIPAPI sees your IP address to answer; only the town and country come back to us.</li>
     <li><b>Visit counts:</b> GoatCounter (Netherlands) counts how many people open this page and how many sign up. It uses no cookies and does not store your number, email or IP address in our stats.</li>
   </ul>
   <p>Some of these services are based outside the UK, mainly in the USA. When your details go abroad, we rely on the safeguards UK law requires, such as the UK&ndash;US data bridge or the UK's approved contract terms.</p>
@@ -285,16 +285,30 @@ const normPhone = raw => {
 };
 
 /* Rough location, like Laylo: FreeIPAPI (Germany) turns the visitor's connection into a town and country.
-   Only the town and country are sent to our Sheet, never the IP address. If it's slow or blocked, we sign up without it. */
-const roughLocation = async () => {
-  try {
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 2500);
-    const j = await fetch("https://free.freeipapi.com/api/v1/json", { signal: ctl.signal, credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.json() : {});
-    clearTimeout(tm);
-    const clip = v => String(v || "").replace(/[^\p{L}\p{N} .,'()-]/gu, "").trim().slice(0, 60);
-    return { geo_city: clip(j.cityName), geo_country: clip(j.countryName), geo_country_code: clip(j.countryCode).slice(0, 2).toUpperCase() };
-  } catch (e) { return {}; }
+   The lookup starts as soon as someone starts filling in the form, so it's ready by the time they press Join.
+   Only the town and country are sent to our Sheet, never the IP address.
+   If the lookup is blocked (some ad blockers do) or slow, we fall back to the country from the device's time zone. */
+const TZ_COUNTRY = { "Europe/London": ["United Kingdom", "GB"], "Europe/Belfast": ["United Kingdom", "GB"], "Europe/Dublin": ["Ireland", "IE"], "Europe/Paris": ["France", "FR"], "Europe/Berlin": ["Germany", "DE"], "Europe/Amsterdam": ["Netherlands", "NL"], "Europe/Brussels": ["Belgium", "BE"], "Europe/Madrid": ["Spain", "ES"], "Europe/Lisbon": ["Portugal", "PT"], "Europe/Rome": ["Italy", "IT"], "Europe/Stockholm": ["Sweden", "SE"], "Europe/Oslo": ["Norway", "NO"], "Europe/Copenhagen": ["Denmark", "DK"], "Europe/Zurich": ["Switzerland", "CH"], "Europe/Vienna": ["Austria", "AT"], "Europe/Warsaw": ["Poland", "PL"], "America/New_York": ["United States", "US"], "America/Chicago": ["United States", "US"], "America/Denver": ["United States", "US"], "America/Los_Angeles": ["United States", "US"], "America/Toronto": ["Canada", "CA"], "Australia/Sydney": ["Australia", "AU"], "Australia/Melbourne": ["Australia", "AU"], "Pacific/Auckland": ["New Zealand", "NZ"] };
+const clip = v => String(v || "").replace(/[^\p{L}\p{N} .,'()-]/gu, "").trim().slice(0, 60);
+let geoPromise = null;
+const startLookup = () => {
+  if (geoPromise) return geoPromise;
+  geoPromise = (async () => {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+      const j = await fetch("https://free.freeipapi.com/api/v1/json", { signal: ctl.signal, credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.json() : {});
+      clearTimeout(tm);
+      if (j.cityName || j.countryName) return { geo_city: clip(j.cityName), geo_country: clip(j.countryName), geo_country_code: clip(j.countryCode).slice(0, 2).toUpperCase(), geo_from: "ip" };
+    } catch (e) {}
+    let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    const c = TZ_COUNTRY[tz];
+    return c ? { geo_country: c[0], geo_country_code: c[1], geo_from: "timezone" } : {};
+  })();
+  return geoPromise;
 };
+// Wait for the lookup, but never hold a sign-up for more than 3 seconds after Join is pressed.
+const roughLocation = () => Promise.race([startLookup(), new Promise(r => setTimeout(() => r({}), 3000))]);
+for (const ev of ["focusin", "pointerdown"]) $("fanForm").addEventListener(ev, startLookup, { once: true });
 
 const form = $("fanForm"), msg = $("msg");
 const say = (t, err) => { msg.textContent = t; msg.className = "msg on" + (err ? " err" : ""); };
