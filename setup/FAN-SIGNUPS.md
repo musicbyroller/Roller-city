@@ -28,8 +28,9 @@ Send that URL to Claude (or edit it yourself): in `fans/index.html`, paste it in
 Open https://rollerhq.co.uk/fans/ on your phone, sign up with your own email, and check a new row appears in the **Fans** tab. Sign up again with the same email: it should update that row, not add a second.
 
 ## Good to know
+- The form has two tick boxes: email (required) and texts (optional, and only then does it ask for a mobile number). A phone number is only stored if the text box is ticked. Birthday is optional, day and month only.
+- The private fan dashboard (Roller Fan HQ) reads this same Sheet: see `setup/fan-dashboard/SETUP.md`.
 - If you change the script later, use **Deploy > Manage deployments > Edit (pencil) > Version: New version**, so the URL stays the same.
 - Tagged links: add `?src=` to links so you can see what works, e.g. `rollerhq.co.uk/fans/?src=instagram` or `?src=hoxton-poster`. It lands in the **Source** column.
-- To export for the fan dashboard: **File > Download > CSV**.
 - Deleting someone (unsubscribe or a data request): delete their row. Keep a note of the email in a separate "Do not contact" tab so they aren't re-added by mistake.
-- The privacy policy at `/fans/#privacy` names Google as where the list is stored. If you move the list somewhere else (Laylo, Mailchimp), update that policy in the same change.
+- The privacy policy at `/fans/#privacy` names Google as where the list and the dashboard live, and Twilio for texts. If you move the list somewhere else (Laylo, Mailchimp) or change tools, update that policy in the same change.

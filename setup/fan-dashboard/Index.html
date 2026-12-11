@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roller Fan HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+:root{--bg:#0b0304;--side:#120405;--panel:#160607;--panel2:#1d0809;--line:#3a1412;--ink:#f4e6e2;--mute:#b99a94;--dim:#8f6a64;--red:#ff4a32;--blue:#4a9ad8;--ok:#5bbf7a;--warn:#f0b43c;--bad:#ff6b5a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif}
+a{color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;margin:0}
+h1{font-size:clamp(30px,3.4vw,42px);line-height:1}
+h2{font-size:20px}
+h3{font-size:16px;letter-spacing:.03em}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+nav.side{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font:400 24px Anton,Impact,sans-serif;letter-spacing:.04em;padding:4px 10px 16px;color:var(--red)}
+.brand small{display:block;font:500 12px "Hanken Grotesk";color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+nav.side button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:var(--mute);min-height:24px}
+nav.side button:hover{background:var(--panel2);color:var(--ink)}
+nav.side button[aria-current=page]{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}
+nav.side button:focus-visible{outline:2px solid var(--red)}
+nav .sub{padding-left:30px;font-size:14px}
+.who{margin-top:auto;font-size:13px;color:var(--dim);padding:10px;border-top:1px solid var(--line);word-break:break-all}
+main{padding:24px clamp(16px,3vw,36px) 60px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute)}
+.crumb{font-size:12px;color:var(--dim);margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:40px;padding:0 16px;border-radius:4px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none}
+.btn:hover{border-color:var(--red)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#170302}
+.btn.primary:hover{background:#ff6a55}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:32px;padding:0 10px;font-size:13px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi .l{font-size:13px;color:var(--mute);font-weight:700}
+.kpi .v{font:400 34px/1.1 Anton,Impact,sans-serif;margin-top:4px}
+.kpi .s{font-size:13px;color:var(--dim);margin-top:2px}
+.kpi.hi .l,.kpi.hi .v{color:var(--red)}
+.two-col{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{all:unset;cursor:pointer;padding:8px 12px;color:var(--mute);font-weight:700;font-size:14px}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
+.tabs button:focus-visible{outline:2px solid var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #2a0d0c;vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:#24502f}.pill.red{color:var(--red);border-color:#5a1a12}.pill.blue{color:var(--blue);border-color:#1d3b55}.pill.warn{color:var(--warn);border-color:#5a4512}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:10px;background:#2a0d0c;border-radius:0 4px 4px 0}
+.bar .f{height:10px;background:var(--red);border-radius:0 4px 4px 0;min-width:2px}
+.bar .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muted{color:var(--mute)}.dim{color:var(--dim)}
+.small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{background:#0b0304;border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-height:40px}
+textarea{width:100%;min-height:130px;resize:vertical}
+.builder{display:grid;grid-template-columns:270px minmax(0,1fr) 260px;gap:14px;align-items:start}
+.palette h3{font:700 11px "Hanken Grotesk";color:var(--dim);letter-spacing:.1em;margin:12px 0 6px}
+.palette .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.palette button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:4px;padding:8px;font-size:13px;color:var(--ink);background:var(--panel2)}
+.palette button:hover{border-color:var(--red)}
+.palette button:focus-visible{outline:2px solid var(--red)}
+.chain{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:12px 14px;width:min(520px,100%)}
+.node.root{border-color:var(--red);text-align:center;font-weight:700}
+.node .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+.node .x{all:unset;cursor:pointer;color:var(--dim);padding:2px 6px;font-size:18px;line-height:1}
+.node .x:hover{color:var(--red)}
+.link{width:2px;height:18px;background:var(--line)}
+.and{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--dim);padding:2px 8px;border:1px solid var(--line);border-radius:99px;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{all:unset;cursor:pointer;padding:4px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#170302;font-weight:700}
+.chip:focus-visible{outline:2px solid var(--red)}
+.gauge{display:grid;place-items:center;margin:6px 0 10px}
+.foot .big{font:400 30px/1 Anton,Impact,sans-serif}
+.foot .row2{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+.foot .row2:first-of-type{border-top:0}
+#map,#bmap{height:420px;border-radius:6px;border:1px solid var(--line);background:#0b0304}
+.leaflet-container{background:#0b0304;font:inherit}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel2);color:var(--ink)}
+.leaflet-control-attribution{background:rgba(11,3,4,.8)!important;color:var(--dim)!important}
+.leaflet-control-attribution a{color:var(--mute)!important}
+.drawer{position:fixed;top:0;right:0;width:min(420px,100%);height:100vh;background:var(--panel);border-left:1px solid var(--line);padding:20px;overflow:auto;z-index:1000;box-shadow:-20px 0 40px #000a}
+.drawer[hidden]{display:none}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:1100;padding:16px}
+.modal[hidden]{display:none}
+.modal .card{width:min(560px,100%);max-height:90vh;overflow:auto}
+.phone{background:#000;border:1px solid var(--line);border-radius:22px;padding:18px 14px;min-height:220px}
+.bubble{background:#2b2b30;color:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;font-size:14px;max-width:90%}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+.checks li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.checks li.no::before{content:"! ";color:var(--warn)}
+.banner{border:1px solid #5a4512;background:#1d1405;border-radius:6px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+.banner.demo{border-color:#1d3b55;background:#07121b}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--red);padding:10px 16px;border-radius:6px;z-index:1200}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:12px;white-space:nowrap}
+.chartwrap{position:relative}
+.empty{color:var(--dim);padding:20px;text-align:center}
+.load{display:grid;place-items:center;min-height:60vh;color:var(--mute)}
+@media(max-width:1200px){.builder{grid-template-columns:240px minmax(0,1fr)}.builder .foot{grid-column:1/-1}}
+@media(max-width:980px){.two-col{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:1fr}nav.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.brand{width:100%;padding-bottom:6px}nav .sub{padding-left:12px}.who{display:none}.builder{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Sections">
+    <div class="brand">ROLLER<small>Fan HQ</small></div>
+    <button data-go="home">Dashboard</button>
+    <button data-go="fans">All fans</button>
+    <button data-go="audiences">Audiences</button>
+    <button data-go="build" class="sub">+ Build audience</button>
+    <button data-go="text">Text fans</button>
+    <button data-go="history" class="sub">Texts sent</button>
+    <button data-go="setup">Setup</button>
+    <div class="who" id="who"></div>
+  </nav>
+  <main id="main"><div class="load">Loading your fans…</div></main>
+</div>
+<aside class="drawer" id="drawer" hidden aria-label="Fan details"></aside>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"></div>
+
+<script>
+"use strict";
+/* ============ Data access: Apps Script when live, sample data in preview ============ */
+const LIVE = !!(window.google && google.script && google.script.run);
+function api(fn, ...args) {
+  if (!LIVE) return Demo[fn](...args);
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e)))[fn](...args));
+}
+
+/* ============ UK towns for the map (no fan data leaves this page to place them) ============ */
+const PLACES = {"london":[51.507,-0.128],"birmingham":[52.486,-1.89],"manchester":[53.48,-2.242],"liverpool":[53.408,-2.992],"leeds":[53.801,-1.549],"sheffield":[53.381,-1.47],"bristol":[51.455,-2.588],"newcastle":[54.978,-1.618],"newcastle upon tyne":[54.978,-1.618],"nottingham":[52.954,-1.158],"leicester":[52.637,-1.135],"coventry":[52.407,-1.512],"bradford":[53.795,-1.759],"hull":[53.745,-0.336],"kingston upon hull":[53.745,-0.336],"stoke":[53.003,-2.179],"stoke-on-trent":[53.003,-2.179],"wolverhampton":[52.587,-2.129],"derby":[52.922,-1.477],"southampton":[50.909,-1.404],"portsmouth":[50.82,-1.088],"plymouth":[50.376,-4.143],"brighton":[50.822,-0.137],"brighton and hove":[50.822,-0.137],"hove":[50.83,-0.17],"reading":[51.454,-0.978],"oxford":[51.752,-1.258],"cambridge":[52.205,0.122],"norwich":[52.63,1.297],"york":[53.96,-1.082],"exeter":[50.718,-3.534],"bath":[51.381,-2.359],"cardiff":[51.481,-3.179],"swansea":[51.621,-3.944],"newport":[51.588,-2.998],"glasgow":[55.864,-4.252],"edinburgh":[55.953,-3.188],"aberdeen":[57.149,-2.094],"dundee":[56.462,-2.971],"inverness":[57.478,-4.224],"stirling":[56.117,-3.937],"perth":[56.396,-3.437],"belfast":[54.597,-5.93],"derry":[54.997,-7.309],"londonderry":[54.997,-7.309],"sunderland":[54.906,-1.383],"middlesbrough":[54.574,-1.235],"durham":[54.776,-1.576],"carlisle":[54.892,-2.932],"lancaster":[54.047,-2.801],"preston":[53.763,-2.703],"blackpool":[53.817,-3.036],"bolton":[53.578,-2.429],"wigan":[53.545,-2.632],"warrington":[53.39,-2.597],"stockport":[53.408,-2.149],"salford":[53.488,-2.29],"oldham":[53.541,-2.111],"rochdale":[53.616,-2.155],"huddersfield":[53.645,-1.785],"wakefield":[53.683,-1.499],"doncaster":[53.523,-1.133],"rotherham":[53.43,-1.357],"barnsley":[53.553,-1.479],"lincoln":[53.234,-0.538],"grimsby":[53.567,-0.08],"chester":[53.193,-2.893],"crewe":[53.098,-2.441],"shrewsbury":[52.708,-2.754],"telford":[52.678,-2.445],"worcester":[52.192,-2.22],"hereford":[52.056,-2.716],"gloucester":[51.864,-2.244],"cheltenham":[51.9,-2.078],"swindon":[51.556,-1.78],"northampton":[52.237,-0.894],"milton keynes":[52.041,-0.759],"luton":[51.879,-0.417],"bedford":[52.136,-0.467],"peterborough":[52.573,-0.243],"ipswich":[52.057,1.148],"colchester":[51.896,0.892],"chelmsford":[51.736,0.469],"southend":[51.546,0.708],"southend-on-sea":[51.546,0.708],"canterbury":[51.28,1.08],"maidstone":[51.272,0.529],"margate":[51.389,1.386],"guildford":[51.236,-0.57],"crawley":[51.109,-0.187],"bournemouth":[50.72,-1.88],"poole":[50.715,-1.987],"salisbury":[51.069,-1.795],"winchester":[51.063,-1.308],"taunton":[51.015,-3.103],"truro":[50.263,-5.051],"falmouth":[50.153,-5.07],"bangor":[53.228,-4.129],"wrexham":[53.046,-2.993],"aberystwyth":[52.415,-4.082],"watford":[51.656,-0.39],"st albans":[51.752,-0.336],"slough":[51.51,-0.595],"croydon":[51.372,-0.1],"kingston":[51.412,-0.3],"hackney":[51.545,-0.055],"hoxton":[51.531,-0.081],"shoreditch":[51.526,-0.078],"brixton":[51.462,-0.115],"camden":[51.539,-0.142],"islington":[51.538,-0.099],"peckham":[51.474,-0.069],"walthamstow":[51.583,-0.02],"stratford":[51.541,-0.003],"leamington spa":[52.292,-1.536],"stratford-upon-avon":[52.192,-1.707],"harrogate":[53.992,-1.541],"scarborough":[54.283,-0.4],"whitby":[54.486,-0.615],"kendal":[54.328,-2.746],"dublin":[53.35,-6.26]};
+const placeOf = city => PLACES[String(city || "").trim().toLowerCase().replace(/^the /, "")] || null;
+const miles = (a, b) => { const R = 3959, r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+
+/* ============ Helpers ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => Number(n || 0).toLocaleString("en-GB");
+const gbp = n => "£" + Number(n || 0).toFixed(2);
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const day = 864e5;
+const dateGB = iso => iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+const titleCase = s => String(s || "").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3500); }
+function fail(e) { toast(e && e.message || String(e)); }
+
+/* GSM-7 vs Unicode segments, the same rule Twilio bills by */
+function segments(text) {
+  const gsm = /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡A-ZÄÖÑÜ§¿a-zäöñüà^{}\\\[~\]|€]*$/;
+  const ext = (text.match(/[\^{}\\\[~\]|€]/g) || []).length;
+  if (gsm.test(text)) { const n = text.length + ext; return { n, seg: n <= 160 ? 1 : Math.ceil(n / 153), uni: false }; }
+  const n = Array.from(text).length; return { n, seg: n <= 70 ? 1 : Math.ceil(n / 67), uni: true };
+}
+function compliant(body) {
+  let b = String(body || "").trim();
+  if (!b) return "";
+  if (!/roller/i.test(b)) b = "Roller: " + b;
+  if (!/\bSTOP\b/.test(b)) b += "\nReply STOP to opt out";
+  return b;
+}
+
+/* ============ Fan score: simple, explainable ============ */
+const SCORE_TAGS = { "saw-live": 20, "gig": 20, "merch": 20, "vinyl": 15, "presaved": 10, "vip": 10, "disco": 10, "crew": 10 };
+const IRL_SOURCES = /gig|disco|flyer|vinyl|poster|qr|hoxton|club|show/;
+function score(f) {
+  const parts = [];
+  const months = f.signedUp ? (Date.now() - new Date(f.signedUp)) / (30 * day) : 0;
+  if (months > 0.5) parts.push(["On the list " + Math.round(months) + " months", Math.min(20, Math.round(months * 2))]);
+  if (canText(f)) parts.push(["Opted in to texts", 15]);
+  if (f.birthday) parts.push(["Gave their birthday", 5]);
+  if (f.updated && f.signedUp && new Date(f.updated) - new Date(f.signedUp) > day) parts.push(["Came back and signed up again", 10]);
+  if (IRL_SOURCES.test(f.source || "")) parts.push(["Found you in real life (" + f.source + ")", 10]);
+  let tagPts = 0;
+  for (const t of f.tags || []) { const p = SCORE_TAGS[t] || 5; tagPts += p; parts.push(["Tag: " + t, p]); }
+  const total = Math.min(100, parts.reduce((a, p) => a + p[1], 0));
+  return { total, parts, level: total >= 50 ? "Superfan" : total >= 25 ? "Fan" : "New" };
+}
+const canText = f => f.consent && f.textConsent && !f.textsStopped && !!f.phone;
+
+/* ============ Audience filters ============ */
+const FILTERS = {
+  city:     { group: "Location", label: "City", make: () => ({ type: "city", op: "is", values: [] }) },
+  near:     { group: "Location", label: "Near a city", make: () => ({ type: "near", city: topCities()[0] ? topCities()[0][0] : "London", miles: 30 }) },
+  source:   { group: "How they found you", label: "Source tag", make: () => ({ type: "source", values: [] }) },
+  joined:   { group: "How they found you", label: "Signed up", make: () => ({ type: "joined", days: 30 }) },
+  canText:  { group: "Channels", label: "Can be texted", make: () => ({ type: "canText", value: true }) },
+  score:    { group: "Fan", label: "Fan level", make: () => ({ type: "score", level: "Superfan" }) },
+  tag:      { group: "Fan", label: "Tag", make: () => ({ type: "tag", values: [] }) },
+  birthday: { group: "Fan", label: "Birthday month", make: () => ({ type: "birthday", months: [new Date().getMonth() + 1] }) },
+  code:     { group: "Fan", label: "Has presale code", make: () => ({ type: "code", has: true }) }
+};
+function match(f, c) {
+  switch (c.type) {
+    case "city": { if (!c.values.length) return true; const hit = c.values.includes(normCity(f.city)); return c.op === "not" ? !hit : hit; }
+    case "near": { const a = placeOf(c.city), b = placeOf(f.city); return !!(a && b && miles(a, b) <= Number(c.miles || 0)); }
+    case "source": return !c.values.length || c.values.includes(f.source || "(none)");
+    case "joined": return !!f.signedUp && Date.now() - new Date(f.signedUp) <= Number(c.days) * day;
+    case "canText": return canText(f) === !!c.value;
+    case "score": { const lv = score(f).level; return c.level === "Superfan" ? lv === "Superfan" : c.level === "Fan" ? lv !== "New" : lv === "New"; }
+    case "tag": return !c.values.length || c.values.some(t => (f.tags || []).includes(t));
+    case "birthday": { const m = /^\d{1,2}\/(\d{1,2})$/.exec(f.birthday || ""); return !!m && c.months.includes(Number(m[1])); }
+    case "code": return ((f.codes || []).length > 0) === !!c.has;
+  }
+  return true;
+}
+const normCity = c => titleCase(String(c || "").trim()) || "(blank)";
+const applyFilters = (fans, fs) => fans.filter(f => fs.every(c => match(f, c)));
+function describe(c) {
+  switch (c.type) {
+    case "city": return c.values.length ? (c.op === "not" ? "Not in " : "In ") + c.values.join(", ") : "Any city";
+    case "near": return "Within " + c.miles + " miles of " + c.city;
+    case "source": return c.values.length ? "Came from " + c.values.join(", ") : "Any source";
+    case "joined": return "Signed up in the last " + c.days + " days";
+    case "canText": return c.value ? "Can be texted" : "Can't be texted";
+    case "score": return c.level === "Fan" ? "Fan level or higher" : c.level;
+    case "tag": return c.values.length ? "Tagged " + c.values.join(" or ") : "Any tag";
+    case "birthday": return "Birthday in " + c.months.map(m => MONTHS[m - 1]).join(", ");
+    case "code": return c.has ? "Has a presale code" : "No presale code yet";
+  }
+  return "";
+}
+
+/* ============ State ============ */
+let D = null;                     // data from the server
+const S = { page: "home", tab: "filters", draft: { id: "", name: "", filters: [], pinned: false }, textAudience: "__all", fansQuery: "", sort: "signedUp" };
+const fans = () => D.fans.filter(f => f.consent);
+const topCities = () => { const m = {}; fans().forEach(f => { const c = normCity(f.city); m[c] = (m[c] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const topSources = () => { const m = {}; fans().forEach(f => { const s = f.source || "(none)"; m[s] = (m[s] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const allTags = () => [...new Set(fans().flatMap(f => f.tags || []).concat(Object.keys(SCORE_TAGS)))].sort();
+
+async function load() {
+  try { D = await api("getData"); }
+  catch (e) { $("main").innerHTML = '<div class="card"><h2>Can\'t open the fan list</h2><p class="muted">' + esc(e.message) + '</p><p class="muted">Check SETUP.md: the SHEET_ID and ALLOWED_EMAILS script properties, and that the Sheet is shared with you.</p></div>'; return; }
+  $("who").textContent = (LIVE ? "Signed in as " : "") + D.me;
+  go(location.hash.slice(1) || "home");
+}
+function go(p) {
+  if (!VIEWS[p]) p = "home";
+  S.page = p;
+  if (history.replaceState) history.replaceState(null, "", "#" + p);
+  document.querySelectorAll("nav.side button").forEach(b => { if (b.dataset.go === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  closeDrawer();
+  VIEWS[p]();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("nav.side button").forEach(b => b.addEventListener("click", () => { if (b.dataset.go === "build") S.draft = { id: "", name: "", filters: [], pinned: false }; go(b.dataset.go); }));
+
+const banner = () => (LIVE ? "" : '<div class="banner demo"><b>Preview with made-up fans.</b> None of these people are real. Once it\'s set up in Google, this page shows your real sign-ups and only the two of you can open it.</div>');
+
+/* ============ Dashboard ============ */
+const VIEWS = {};
+VIEWS.home = () => {
+  const all = fans(), now = Date.now();
+  const textable = all.filter(canText).length;
+  const new30 = all.filter(f => f.signedUp && now - new Date(f.signedUp) <= 30 * day).length;
+  const prev30 = all.filter(f => f.signedUp && now - new Date(f.signedUp) > 30 * day && now - new Date(f.signedUp) <= 60 * day).length;
+  const supers = all.filter(f => score(f).level === "Superfan").length;
+  const change = prev30 ? Math.round((new30 - prev30) / prev30 * 100) : null;
+  const pinned = D.segments.filter(s => s.pinned);
+  const cities = topCities().slice(0, 8), srcs = topSources().slice(0, 8);
+  const mx = Math.max(1, ...cities.map(c => c[1])), ms = Math.max(1, ...srcs.map(c => c[1]));
+  const bMonth = all.filter(f => match(f, { type: "birthday", months: [new Date().getMonth() + 1] })).length;
+  const recs = [];
+  if (!D.texting.enabled) recs.push(["Switch on texting", "Add your Twilio number in Setup. Until then nothing can be sent.", "setup"]);
+  if (cities[0]) recs.push(["Plan a show in " + cities[0][0], fmt(cities[0][1]) + " fans live there. Build an audience to announce it.", "build:city:" + cities[0][0]]);
+  if (bMonth) recs.push(["Birthdays this month", fmt(bMonth) + " fans have a birthday in " + MONTHS[new Date().getMonth()] + ".", "build:birthday"]);
+  if (supers) recs.push(["Thank your superfans", fmt(supers) + " superfans. Give them presale codes first.", "build:super"]);
+  $("main").innerHTML = banner() + `
+  <div class="head"><div><h1>Hi, Roller</h1><p>Here's how your fanbase is growing.</p></div>
+    <div class="row"><a class="btn" href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open the Sheet</a><button class="btn primary" data-go2="build">+ Build audience</button></div></div>
+  <div class="grid kpis">
+    <div class="card kpi hi"><div class="l">Contactable fans</div><div class="v">${fmt(all.length)}</div><div class="s">Ticked the email box</div></div>
+    <div class="card kpi"><div class="l">Can be texted</div><div class="v">${fmt(textable)}</div><div class="s">${pct(textable, all.length)}% of fans</div></div>
+    <div class="card kpi"><div class="l">New in 30 days</div><div class="v">${fmt(new30)}</div><div class="s">${change === null ? "Nothing to compare yet" : (change >= 0 ? "Up " : "Down ") + Math.abs(change) + "% on the 30 days before"}</div></div>
+    <div class="card kpi"><div class="l">Superfans</div><div class="v">${fmt(supers)}</div><div class="s">Fan score 50 or more</div></div>
+  </div>
+  <div class="grid two-col" style="margin-top:14px">
+    <div class="grid">
+      <div class="card"><div class="row" style="margin-bottom:8px"><h2>Fan growth</h2><span class="spacer"></span>
+        <div class="legend" aria-hidden="true"><span><i class="sw" style="background:var(--red)"></i>Contactable</span><span><i class="sw" style="background:var(--blue)"></i>Can be texted</span></div></div>
+        <div class="chartwrap" id="growth"></div></div>
+      <div class="card"><div class="row" style="margin-bottom:6px"><h2>Where your fans are</h2><span class="spacer"></span><span class="small dim">Dot size = fans in that town</span></div><div id="map"></div><p class="small dim" id="unmapped"></p></div>
+      <div class="card"><div class="row"><h2>Tracked audiences</h2><span class="spacer"></span><button class="btn small" data-go2="audiences">See all</button></div>
+        ${pinned.length ? audTable(pinned) : '<p class="empty">Pin an audience to keep an eye on it here.</p>'}</div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2 style="margin-bottom:10px">Recommended</h2><div class="grid" style="gap:8px">${recs.map(r => `<button class="btn" style="justify-content:flex-start;text-align:left;height:auto;padding:10px 12px;display:block" data-rec="${esc(r[2])}"><b>${esc(r[0])}</b><br><span class="small muted" style="font-weight:400">${esc(r[1])}</span></button>`).join("")}</div></div>
+      <div class="card"><h2 style="margin-bottom:10px">Top cities</h2><div class="bars">${cities.map(c => barRow(c[0], c[1], mx)).join("") || '<p class="empty">No sign-ups yet</p>'}</div></div>
+      <div class="card"><h2 style="margin-bottom:4px">Where they came from</h2><p class="small dim" style="margin:0 0 10px">From the ?src= tag on your links and QR codes</p><div class="bars">${srcs.map(c => barRow(c[0], c[1], ms)).join("") || '<p class="empty">No sign-ups yet</p>'}</div></div>
+    </div>
+  </div>`;
+  wire();
+  growthChart($("growth"), all);
+  drawMap("map", all, "unmapped");
+};
+const barRow = (k, n, mx) => `<div class="bar"><span class="k" title="${esc(k)}">${esc(k)}</span><span class="t"><span class="f" style="display:block;width:${Math.max(1, n / mx * 100)}%"></span></span><span class="n">${fmt(n)}</span></div>`;
+function audTable(list) {
+  const total = fans().length;
+  return `<table><thead><tr><th>Name</th><th class="num">Fans</th><th class="num">Can text</th><th></th></tr></thead><tbody>${list.map(s => {
+    const m = applyFilters(fans(), s.filters);
+    return `<tr class="click" data-seg="${esc(s.id)}"><td>${s.pinned ? "📌 " : ""}${esc(s.name)}<div class="small dim">${esc(s.filters.map(describe).join(" · ") || "Everyone")}</div></td><td class="num">${fmt(m.length)} <span class="dim">(${pct(m.length, total)}%)</span></td><td class="num">${fmt(m.filter(canText).length)}</td><td class="num"><button class="btn small" data-textseg="${esc(s.id)}">Text</button></td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+
+/* Growth: cumulative contactable vs textable, by week. One axis, two series, legend + direct end labels, hover crosshair. */
+function growthChart(el, all) {
+  const dated = all.filter(f => f.signedUp).sort((a, b) => new Date(a.signedUp) - new Date(b.signedUp));
+  if (dated.length < 2) { el.innerHTML = '<p class="empty">The growth line appears after a few sign-ups.</p>'; return; }
+  const start = new Date(dated[0].signedUp); start.setHours(0, 0, 0, 0);
+  const weeks = Math.max(2, Math.ceil((Date.now() - start) / (7 * day)) + 1);
+  const pts = [];
+  for (let w = 0; w < weeks; w++) {
+    const t = Math.min(Date.now(), start.getTime() + w * 7 * day + 7 * day - 1);
+    const upto = dated.filter(f => new Date(f.signedUp) <= t);
+    pts.push({ t, a: upto.length, b: upto.filter(canText).length });
+  }
+  const W = 760, H = 240, L = 44, R = 118, T = 12, B = 28, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...pts.map(p => p.a)), nice = Math.ceil(max / 5) * 5 || 5;
+  const x = i => L + i / (pts.length - 1) * iw, y = v => T + ih - v / nice * ih;
+  const line = k => pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(p[k]).toFixed(1)).join("");
+  const ticks = [0, nice / 2, nice];
+  const lab = (i) => new Date(pts[i].t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const last = pts[pts.length - 1];
+  let ya = y(last.a), yb = y(last.b); if (Math.abs(ya - yb) < 16) { if (ya < yb) yb = ya + 16; else ya = yb + 16; }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Fan growth: ${fmt(last.a)} contactable fans and ${fmt(last.b)} who can be texted">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a0d0c"/><text x="${L - 8}" y="${y(v) + 4}" fill="#8f6a64" font-size="11" text-anchor="end">${fmt(v)}</text>`).join("")}
+    <text x="${L}" y="${H - 6}" fill="#8f6a64" font-size="11">${lab(0)}</text><text x="${W - R}" y="${H - 6}" fill="#8f6a64" font-size="11" text-anchor="end">${lab(pts.length - 1)}</text>
+    <path d="${line("a")}" fill="none" stroke="#ff4a32" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${line("b")}" fill="none" stroke="#4a9ad8" stroke-width="2" stroke-linejoin="round"/>
+    <text x="${W - R + 8}" y="${ya + 4}" fill="#f4e6e2" font-size="12">${fmt(last.a)} contactable</text>
+    <text x="${W - R + 8}" y="${yb + 4}" fill="#f4e6e2" font-size="12">${fmt(last.b)} textable</text>
+    <line id="gx" y1="${T}" y2="${T + ih}" stroke="#b99a94" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle id="ga" r="4" fill="#ff4a32" stroke="#160607" stroke-width="2" visibility="hidden"/><circle id="gb" r="4" fill="#4a9ad8" stroke="#160607" stroke-width="2" visibility="hidden"/>
+    <rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent" id="ghit"/></svg><div class="tip" id="gtip" hidden></div>`;
+  const svg = el.querySelector("svg"), tip = $("gtip");
+  const show = ev => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(pts.length - 1, Math.round((sx - L) / iw * (pts.length - 1)))), p = pts[i];
+    for (const [id, attrs] of [["gx", { x1: x(i), x2: x(i) }], ["ga", { cx: x(i), cy: y(p.a) }], ["gb", { cx: x(i), cy: y(p.b) }]]) { const n = svg.querySelector("#" + id); n.setAttribute("visibility", "visible"); for (const k in attrs) n.setAttribute(k, attrs[k]); }
+    tip.hidden = false; tip.innerHTML = `<b>Week to ${esc(lab(i))}</b><br><i class="sw" style="background:var(--red)"></i>${fmt(p.a)} contactable<br><i class="sw" style="background:var(--blue)"></i>${fmt(p.b)} can be texted`;
+    const px = x(i) / W * r.width; tip.style.left = Math.min(px + 12, r.width - 170) + "px"; tip.style.top = "10px";
+  };
+  svg.querySelector("#ghit").addEventListener("mousemove", show);
+  svg.querySelector("#ghit").addEventListener("mouseleave", () => { tip.hidden = true; ["gx", "ga", "gb"].forEach(id => svg.querySelector("#" + id).setAttribute("visibility", "hidden")); });
+}
+
+const maps = {};
+function drawMap(id, list, unmappedId) {
+  if (!window.L) { $(id).innerHTML = '<p class="empty">The map couldn\'t load. Check your connection.</p>'; return; }
+  if (maps[id]) { maps[id].remove(); delete maps[id]; }
+  const m = L.map(id, { scrollWheelZoom: false, attributionControl: true }).setView([54.3, -2.8], 5);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(m);
+  const by = {}, miss = {};
+  list.forEach(f => { const p = placeOf(f.city), c = normCity(f.city); if (p) { (by[c] = by[c] || { p, n: 0, t: 0 }).n++; if (canText(f)) by[c].t++; } else miss[c] = (miss[c] || 0) + 1; });
+  const mx = Math.max(1, ...Object.values(by).map(v => v.n));
+  Object.entries(by).forEach(([c, v]) => L.circleMarker(v.p, { radius: 5 + Math.sqrt(v.n / mx) * 22, color: "#160607", weight: 2, fillColor: "#ff4a32", fillOpacity: .75 }).bindTooltip(`<b>${esc(c)}</b><br>${fmt(v.n)} fans · ${fmt(v.t)} can be texted`).addTo(m));
+  maps[id] = m;
+  setTimeout(() => m.invalidateSize(), 50);
+  const mk = Object.entries(miss).sort((a, b) => b[1] - a[1]);
+  if (unmappedId && $(unmappedId)) $(unmappedId).textContent = mk.length ? "Not on the map (town not in our list yet): " + mk.slice(0, 8).map(([c, n]) => c + " (" + n + ")").join(", ") + (mk.length > 8 ? "…" : "") : "";
+}
+
+/* ============ All fans ============ */
+VIEWS.fans = () => {
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Fans</div><h1>All fans</h1><p>Everyone who ticked the email box. Click a fan for details, tags and their fan score.</p></div>
+    <div class="row"><input type="search" id="q" placeholder="Search name, email, city, source" aria-label="Search fans" value="${esc(S.fansQuery)}" style="min-width:260px">
+    <select id="sort" aria-label="Sort"><option value="signedUp">Newest first</option><option value="score">Highest fan score</option><option value="city">City A to Z</option></select>
+    <button class="btn" id="csv">Download CSV</button></div></div>
+  <div class="card" style="overflow:auto"><div id="ftable"></div></div>`;
+  $("sort").value = S.sort;
+  const draw = () => {
+    const q = S.fansQuery.toLowerCase();
+    let list = fans().filter(f => !q || [f.first, f.last, f.email, f.city, f.source, (f.tags || []).join(" ")].join(" ").toLowerCase().includes(q));
+    list = sortFans(list);
+    $("ftable").innerHTML = fanTable(list.slice(0, 500)) + (list.length > 500 ? `<p class="dim small">Showing 500 of ${fmt(list.length)}. Search or build an audience to narrow it down.</p>` : "");
+    wire();
+  };
+  $("q").addEventListener("input", e => { S.fansQuery = e.target.value; draw(); });
+  $("sort").addEventListener("change", e => { S.sort = e.target.value; draw(); });
+  $("csv").addEventListener("click", () => downloadCsv(sortFans(fans()), "roller-fans"));
+  draw();
+};
+function sortFans(list) {
+  const k = S.sort;
+  return list.slice().sort((a, b) => k === "score" ? score(b).total - score(a).total : k === "city" ? normCity(a.city).localeCompare(normCity(b.city)) : new Date(b.signedUp || 0) - new Date(a.signedUp || 0));
+}
+function fanTable(list) {
+  if (!list.length) return '<p class="empty">No fans match.</p>';
+  return `<table><thead><tr><th>Name</th><th>City</th><th>Source</th><th>Signed up</th><th>Texts</th><th class="num">Fan score</th></tr></thead><tbody>${list.map(f => {
+    const s = score(f);
+    return `<tr class="click" data-fan="${esc(f.email)}"><td><b>${esc(f.first)} ${esc(f.last)}</b><div class="small dim">${esc(f.email)}</div></td><td>${esc(normCity(f.city))}</td><td>${esc(f.source || "")}</td><td class="small">${esc(dateGB(f.signedUp))}</td><td>${canText(f) ? '<span class="pill blue">Yes</span>' : f.textsStopped ? '<span class="pill warn">Said STOP</span>' : '<span class="pill">No</span>'}</td><td class="num">${s.total} <span class="pill ${s.level === "Superfan" ? "red" : ""}">${s.level}</span></td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+function openFan(email) {
+  const f = D.fans.find(x => x.email === email); if (!f) return;
+  const s = score(f);
+  const dr = $("drawer");
+  dr.innerHTML = `<div class="row"><h2>${esc(f.first)} ${esc(f.last)}</h2><span class="spacer"></span><button class="btn small" id="dclose" aria-label="Close">Close</button></div>
+  <p class="muted small" style="margin:4px 0 14px">${esc(f.email)}${f.phone && canText(f) ? " · " + esc(f.phone) : ""}</p>
+  <table><tbody>
+   <tr><td class="muted">City</td><td>${esc(normCity(f.city))}</td></tr>
+   <tr><td class="muted">Source</td><td>${esc(f.source || "none")}</td></tr>
+   <tr><td class="muted">Signed up</td><td>${esc(dateGB(f.signedUp))}</td></tr>
+   <tr><td class="muted">Birthday</td><td>${esc(f.birthday || "not given")}</td></tr>
+   <tr><td class="muted">Email</td><td>${f.consent ? '<span class="pill ok">Consented</span>' : '<span class="pill">No</span>'}</td></tr>
+   <tr><td class="muted">Texts</td><td>${canText(f) ? '<span class="pill blue">Opted in</span>' : f.textsStopped ? '<span class="pill warn">Replied STOP ' + esc(dateGB(f.textsStopped)) + '</span>' : '<span class="pill">Not opted in</span>'}</td></tr>
+   <tr><td class="muted">Presale codes</td><td>${(f.codes || []).map(c => `<span class="pill">${esc(c.code)} · ${esc(c.label)}</span>`).join(" ") || "none"}</td></tr>
+  </tbody></table>
+  <h3 style="margin:18px 0 8px">Fan score: ${s.total} (${s.level})</h3>
+  <ul class="checks">${s.parts.map(p => `<li>${esc(p[0])} <span class="dim">+${p[1]}</span></li>`).join("") || '<li class="no">Nothing yet</li>'}</ul>
+  <h3 style="margin:18px 0 8px">Tags</h3>
+  <p class="small dim" style="margin:0 0 8px">Tap to add or remove. Tags like saw-live and merch raise the fan score.</p>
+  <div class="chips" id="tagchips">${allTags().map(t => `<button class="chip" aria-pressed="${(f.tags || []).includes(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+  <div class="row" style="margin-top:8px"><input type="text" id="newtag" placeholder="New tag, e.g. hoxton-shoot" aria-label="New tag"><button class="btn small" id="addtag">Add</button></div>
+  <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email to the "Do not contact" tab in the Sheet and delete their row in Fans.</p>`;
+  dr.hidden = false;
+  $("dclose").onclick = closeDrawer; $("dclose").focus();
+  const save = async tags => { try { f.tags = await api("setTags", f.email, tags); openFan(f.email); toast("Tags saved"); } catch (e) { fail(e); } };
+  dr.querySelectorAll("#tagchips .chip").forEach(b => b.onclick = () => { const t = b.dataset.t, has = (f.tags || []).includes(t); save(has ? f.tags.filter(x => x !== t) : (f.tags || []).concat(t)); });
+  $("addtag").onclick = () => { const t = $("newtag").value.trim().toLowerCase().replace(/[^a-z0-9 _-]/g, ""); if (t) save((f.tags || []).concat(t)); };
+}
+function closeDrawer() { $("drawer").hidden = true; }
+addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); if (!$("modal").hidden) $("modal").hidden = true; } });
+function downloadCsv(list, name) {
+  const cols = ["First name", "Surname", "Email", "City", "Source", "Signed up", "Can text", "Fan score", "Tags"];
+  const q = v => { let s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = list.map(f => [f.first, f.last, f.email, normCity(f.city), f.source, f.signedUp ? f.signedUp.slice(0, 10) : "", canText(f) ? "yes" : "no", score(f).total, (f.tags || []).join(" ")].map(q).join(","));
+  const blob = new Blob([[cols.map(q).join(",")].concat(rows).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name + "-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+  toast("Downloaded " + fmt(list.length) + " fans. Keep the file private and delete it when you're done.");
+}
+
+/* ============ Audiences ============ */
+VIEWS.audiences = () => {
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Fans</div><h1>Audiences</h1><p>Saved groups of fans. Counts update by themselves as new fans sign up.</p></div><button class="btn primary" data-go2="build">+ Build new</button></div>
+  <div class="card">${D.segments.length ? audTable(D.segments.slice().sort((a, b) => b.pinned - a.pinned || a.name.localeCompare(b.name))) : '<p class="empty">No audiences yet. Build one from cities, sources, fan level or birthdays.</p>'}</div>`;
+  wire();
+};
+
+VIEWS.build = () => {
+  const d = S.draft;
+  const groups = {};
+  Object.entries(FILTERS).forEach(([k, v]) => (groups[v.group] = groups[v.group] || []).push([k, v]));
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Fans / Audiences</div><h1>${d.id ? esc(d.name) : "New audience"}</h1></div>
+   <div class="row"><button class="btn" id="bcodes">Presale codes</button><button class="btn" id="bcsv">Download CSV</button><button class="btn primary" id="btext">Text this audience</button></div></div>
+  <div class="tabs" role="tablist">${[["filters", "Filters"], ["map", "Map"], ["list", "Fans"]].map(([k, l]) => `<button role="tab" aria-selected="${S.tab === k}" data-tab="${k}">${l}</button>`).join("")}</div>
+  <div class="builder">
+    <div class="card palette"><b>Add filter</b>${Object.entries(groups).map(([g, items]) => `<h3>${esc(g.toUpperCase())}</h3><div class="opts">${items.map(([k, v]) => `<button data-add="${k}">${esc(v.label)}</button>`).join("")}</div>`).join("")}</div>
+    <div id="bcentre"></div>
+    <div class="card foot" id="foot"></div>
+  </div>`;
+  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { d.filters.push(FILTERS[b.dataset.add].make()); S.tab = "filters"; VIEWS.build(); });
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; VIEWS.build(); });
+  $("bcsv").onclick = () => downloadCsv(applyFilters(fans(), d.filters), "roller-audience");
+  $("btext").onclick = () => { S.textAudience = "__draft"; go("text"); };
+  $("bcodes").onclick = codesModal;
+  drawCentre(); drawFoot();
+};
+function drawCentre() {
+  const d = S.draft, el = $("bcentre");
+  if (S.tab === "map") { el.innerHTML = '<div class="card"><div id="bmap"></div><p class="small dim" id="bun"></p></div>'; drawMap("bmap", applyFilters(fans(), d.filters), "bun"); return; }
+  if (S.tab === "list") { const list = sortFans(applyFilters(fans(), d.filters)); el.innerHTML = '<div class="card" style="overflow:auto">' + fanTable(list.slice(0, 300)) + "</div>"; wire(); return; }
+  const cities = topCities().map(c => c[0]), srcs = topSources().map(s => s[0]);
+  el.innerHTML = `<div class="chain"><div class="node root">All contactable fans · ${fmt(fans().length)}</div>
+  ${d.filters.map((c, i) => `<div class="link"></div><span class="and">${i ? "AND" : "WHERE"}</span><div class="link"></div>
+    <div class="node" data-i="${i}"><div class="top"><span>${esc(FILTERS[c.type].label)}</span><span class="small muted">${esc(describe(c))} · ${fmt(applyFilters(fans(), d.filters.slice(0, i + 1)).length)} left</span><button class="x" data-rm="${i}" aria-label="Remove filter">×</button></div>${editor(c, i, cities, srcs)}</div>`).join("")}
+  <div class="link"></div><p class="dim small" style="text-align:center">${d.filters.length ? "Add another filter on the left to narrow it down." : "Start building by picking a filter on the left. The panel on the right counts your audience as you go."}</p></div>`;
+  el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { d.filters.splice(+b.dataset.rm, 1); VIEWS.build(); });
+  el.querySelectorAll("[data-i]").forEach(node => {
+    const c = d.filters[+node.dataset.i];
+    node.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { const k = b.dataset.k, v = k === "months" ? +b.dataset.v : b.dataset.v; const arr = c[k]; const j = arr.indexOf(v); j > -1 ? arr.splice(j, 1) : arr.push(v); VIEWS.build(); });
+    node.querySelectorAll("[data-set]").forEach(inp => inp.onchange = () => { const k = inp.dataset.set; c[k] = inp.type === "number" ? Number(inp.value) : inp.value === "true" ? true : inp.value === "false" ? false : inp.value; VIEWS.build(); });
+  });
+}
+function editor(c, i, cities, srcs) {
+  const chips = (k, opts) => `<div class="chips">${opts.slice(0, 30).map(o => `<button class="chip" data-k="${k}" data-v="${esc(o)}" aria-pressed="${c[k].includes(o)}">${esc(o)}</button>`).join("")}</div>`;
+  switch (c.type) {
+    case "city": return `<div class="row" style="margin-bottom:8px"><select data-set="op" aria-label="Is or is not"><option value="is"${c.op === "is" ? " selected" : ""}>is any of</option><option value="not"${c.op === "not" ? " selected" : ""}>is none of</option></select></div>` + chips("values", cities);
+    case "near": return `<div class="row">Within <input type="number" min="1" max="300" data-set="miles" value="${esc(c.miles)}" style="width:80px" aria-label="Miles"> miles of <select data-set="city" aria-label="City">${Object.keys(PLACES).map(titleCase).filter((v, j, a) => a.indexOf(v) === j).sort().map(p => `<option${p === c.city ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></div>`;
+    case "source": return chips("values", srcs);
+    case "joined": return `<div class="row">In the last <select data-set="days" aria-label="Days">${[7, 14, 30, 60, 90, 180, 365].map(n => `<option value="${n}"${+c.days === n ? " selected" : ""}>${n} days</option>`).join("")}</select></div>`;
+    case "canText": return `<select data-set="value" aria-label="Can be texted"><option value="true"${c.value ? " selected" : ""}>Opted in to texts</option><option value="false"${!c.value ? " selected" : ""}>Not opted in to texts</option></select>`;
+    case "score": return `<select data-set="level" aria-label="Fan level">${["Superfan", "Fan", "New"].map(l => `<option value="${l}"${c.level === l ? " selected" : ""}>${l === "Fan" ? "Fan or Superfan (25+)" : l === "Superfan" ? "Superfan (50+)" : "New (under 25)"}</option>`).join("")}</select>`;
+    case "tag": return chips("values", allTags());
+    case "birthday": return `<div class="chips">${MONTHS.map((m, j) => `<button class="chip" data-k="months" data-v="${j + 1}" aria-pressed="${c.months.includes(j + 1)}">${m}</button>`).join("")}</div>`;
+    case "code": return `<select data-set="has" aria-label="Has a code"><option value="true"${c.has ? " selected" : ""}>Has a code</option><option value="false"${!c.has ? " selected" : ""}>Has no code yet</option></select>`;
+  }
+  return "";
+}
+function drawFoot() {
+  const d = S.draft, all = fans(), m = applyFilters(all, d.filters), p = pct(m.length, all.length);
+  const r = 46, C = 2 * Math.PI * r, arc = C * 0.75;
+  $("foot").innerHTML = `<b>Audience footprint</b>
+   <div class="gauge"><svg width="150" height="120" viewBox="0 0 120 100" role="img" aria-label="${p}% of all fans"><g transform="rotate(135 60 60)"><circle cx="60" cy="60" r="${r}" fill="none" stroke="#2a0d0c" stroke-width="9" stroke-dasharray="${arc} ${C}" stroke-linecap="round"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="#ff4a32" stroke-width="9" stroke-dasharray="${arc * p / 100} ${C}" stroke-linecap="round"/></g><text x="60" y="62" text-anchor="middle" fill="#f4e6e2" font-family="Anton,Impact" font-size="22">${p}%</text><text x="60" y="78" text-anchor="middle" fill="#b99a94" font-size="9">of all fans</text></svg></div>
+   <div class="row2"><span class="muted">Fans</span><span class="big">${fmt(m.length)}</span></div>
+   <div class="row2"><span class="muted">Can be texted</span><span class="big">${fmt(m.filter(canText).length)}</span></div>
+   <div class="row2"><span class="muted">Superfans</span><span class="big">${fmt(m.filter(f => score(f).level === "Superfan").length)}</span></div>
+   <label class="small muted" for="aname" style="display:block;margin-top:8px">Audience name</label>
+   <input type="text" id="aname" value="${esc(d.name)}" placeholder="e.g. Manchester superfans" style="width:100%;margin:4px 0 8px">
+   <label class="small row" style="gap:6px;margin-bottom:10px"><input type="checkbox" id="apin" ${d.pinned ? "checked" : ""}> Pin to dashboard</label>
+   <div class="row"><button class="btn primary" id="asave">Save audience</button>${d.id ? '<button class="btn" id="adel">Delete</button>' : ""}</div>`;
+  $("aname").oninput = e => { d.name = e.target.value; };
+  $("apin").onchange = e => { d.pinned = e.target.checked; };
+  $("asave").onclick = async () => {
+    if (!d.name.trim()) { $("aname").focus(); toast("Give the audience a name first"); return; }
+    try { d.id = await api("saveSegment", { id: d.id, name: d.name, filters: d.filters, pinned: d.pinned }); D = await api("getData"); toast("Saved " + d.name); VIEWS.build(); } catch (e) { fail(e); }
+  };
+  if ($("adel")) $("adel").onclick = async () => { if (!confirmInline($("adel"), "Delete " + d.name + "?")) return; try { await api("deleteSegment", d.id); D = await api("getData"); go("audiences"); toast("Deleted"); } catch (e) { fail(e); } };
+}
+/* Two-tap confirm without a browser dialog */
+function confirmInline(btn, text) { if (btn.dataset.armed) return true; btn.dataset.armed = "1"; btn.textContent = text + " Tap again"; setTimeout(() => { delete btn.dataset.armed; btn.textContent = "Delete"; }, 4000); return false; }
+
+function codesModal() {
+  const list = applyFilters(fans(), S.draft.filters);
+  const md = $("modal");
+  md.innerHTML = `<div class="card"><h2>Presale codes</h2><p class="muted">Gives each of the ${fmt(list.length)} fans in this audience their own code, like ROLLER-7KQ2MX. Fans who already have a code with the same label keep theirs. Codes are saved in the "Presale codes" tab. Put {code} in a text to send each fan theirs.</p>
+   <label class="small muted" for="clabel">What it's for</label><input type="text" id="clabel" value="Presale" style="width:100%;margin:4px 0 14px">
+   <div class="row"><button class="btn" id="cno">Cancel</button><span class="spacer"></span><button class="btn primary" id="cgo">Make codes</button></div></div>`;
+  md.hidden = false; $("clabel").focus();
+  $("cno").onclick = () => { md.hidden = true; };
+  $("cgo").onclick = async () => { try { const r = await api("makeCodes", list.map(f => f.email), $("clabel").value); D = await api("getData"); md.hidden = true; toast("Made " + r.made + " new codes for " + r.label); } catch (e) { fail(e); } };
+}
+
+/* ============ Texting ============ */
+function audienceFor(key) {
+  if (key === "__all") return { name: "Everyone who can be texted", list: fans() };
+  if (key === "__draft") return { name: S.draft.name || "Unsaved audience", list: applyFilters(fans(), S.draft.filters) };
+  const s = D.segments.find(x => x.id === key);
+  return s ? { name: s.name, list: applyFilters(fans(), s.filters) } : { name: "Everyone who can be texted", list: fans() };
+}
+VIEWS.text = () => {
+  const st = D.texting, ready = st.enabled && st.hasCreds && st.hasSender;
+  const labels = [...new Set(fans().flatMap(f => (f.codes || []).map(c => c.label)))];
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Text fans</h1><p>Texts only ever go to fans who ticked the text box and haven't replied STOP.</p></div></div>
+  ${ready ? "" : '<div class="banner"><b>Texting is switched off.</b> You can write and preview texts, but nothing can be sent until your Twilio number is added in Setup.</div>'}
+  <div class="grid two-col">
+    <div class="card grid">
+      <label class="muted small" for="aud">Who to text</label>
+      <select id="aud">${S.textAudience === "__draft" ? `<option value="__draft">${esc(S.draft.name || "Audience you were building")}</option>` : ""}<option value="__all">Everyone who can be texted</option>${D.segments.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select>
+      <div id="audinfo" class="small"></div>
+      <label class="muted small" for="body">Message</label>
+      <textarea id="body" maxlength="600" placeholder="Hey {first_name}, presale for our first headline show opens Friday 10am. Your code: {code}"></textarea>
+      <div class="row small"><button class="btn small" data-ins="{first_name}">+ First name</button><button class="btn small" data-ins="{code}">+ Presale code</button>
+        <select id="clab" aria-label="Which presale codes" ${labels.length ? "" : "hidden"}>${labels.map(l => `<option>${esc(l)}</option>`).join("")}</select><span class="spacer"></span><span id="count" class="muted"></span></div>
+      <ul class="checks" id="checks"></ul>
+      <div class="row"><button class="btn" id="test" ${ready && st.testNumbers ? "" : "disabled"}>Send a test to our phones</button><span class="spacer"></span><button class="btn primary" id="review">Review send…</button></div>
+      <p class="small dim" style="margin:0">Nothing is sent when you press Review. You'll see exactly who gets it and what it costs, then type a confirm phrase.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><b>Preview</b><p class="small dim" style="margin:4px 0 10px">How it lands for the first fan in this audience</p><div class="phone"><div class="bubble" id="bubble">Your message appears here.</div></div></div>
+      <div class="card small"><b>UK rules we follow</b><ul class="checks" style="margin-top:8px"><li>Only fans who gave text consent (PECR)</li><li>Every text says it's from Roller</li><li>Every text says how to stop (reply STOP)</li><li>STOP replies are blocked by Twilio and marked in the Sheet</li><li>No texts late at night without an extra tick</li></ul></div>
+    </div>
+  </div>`;
+  if ([...$("aud").options].some(o => o.value === S.textAudience)) $("aud").value = S.textAudience;
+  const upd = () => {
+    S.textAudience = $("aud").value;
+    const a = audienceFor(S.textAudience), ok = a.list.filter(canText);
+    $("audinfo").innerHTML = `<b>${fmt(ok.length)}</b> can be texted <span class="dim">(of ${fmt(a.list.length)} in this audience; ${fmt(a.list.length - ok.length)} haven't opted in to texts or said STOP)</span>`;
+    const raw = $("body").value, final = compliant(raw), first = ok[0] || { first: "Sam", codes: [] };
+    const code = (first.codes || []).filter(c => c.label === $("clab").value).pop();
+    const shown = final.replace(/\{first_name\}/g, (first.first || "").split(" ")[0] || "you").replace(/\{code\}/g, code ? code.code : "ROLLER-ABC123");
+    $("bubble").textContent = shown || "Your message appears here.";
+    const sg = segments(shown || " ");
+    $("count").textContent = `${sg.n} characters · ${sg.seg} text${sg.seg > 1 ? "s" : ""} each${sg.uni ? " (emoji or special characters use more)" : ""} · about ${gbp(ok.length * sg.seg * D.pricePerText)}`;
+    const h = new Date().toLocaleString("en-GB", { timeZone: "Europe/London", hour: "numeric", hour12: false }) * 1;
+    $("checks").innerHTML = [
+      [/roller/i.test(raw), /roller/i.test(raw) ? "Says it's from Roller" : "\"Roller:\" will be added at the start"],
+      [/\bSTOP\b/.test(raw), /\bSTOP\b/.test(raw) ? "Says how to stop" : "\"Reply STOP to opt out\" will be added at the end"],
+      [!/\{code\}/.test(raw) || ok.some(f => (f.codes || []).length), /\{code\}/.test(raw) ? "Fans without a code are skipped" : "No presale code used"],
+      [!(h >= 21 || h < 8), h >= 21 || h < 8 ? "It's late in the UK. Best to wait until the morning" : "Good time to send"]
+    ].map(([good, t]) => `<li class="${good ? "" : "no"}">${esc(t)}</li>`).join("");
+  };
+  $("aud").onchange = upd; $("body").oninput = upd; $("clab").onchange = upd;
+  document.querySelectorAll("[data-ins]").forEach(b => b.onclick = () => { const t = $("body"), s = t.selectionStart || t.value.length; t.value = t.value.slice(0, s) + b.dataset.ins + t.value.slice(s); t.focus(); upd(); });
+  $("test").onclick = async () => { try { const r = await api("sendTestText", $("body").value, $("clab").value); toast("Test sent to " + r.sent + " phone(s)" + (r.errors.length ? ". Problem: " + r.errors[0] : "")); } catch (e) { fail(e); } };
+  $("review").onclick = review;
+  upd();
+};
+async function review() {
+  const body = $("body").value.trim();
+  if (!body) { $("body").focus(); toast("Write a message first"); return; }
+  const a = audienceFor(S.textAudience);
+  let prep;
+  try { prep = await api("prepareText", { emails: a.list.filter(canText).map(f => f.email), body, audience: a.name, codeLabel: $("clab").value || "" }); } catch (e) { fail(e); return; }
+  const st = prep.status, ready = st.enabled && st.hasCreds && st.hasSender;
+  const sk = prep.skipped, skipped = sk.noTextConsent + sk.stopped + sk.badNumber + sk.noCode;
+  const md = $("modal");
+  md.innerHTML = `<div class="card grid"><h2>Check before sending</h2>
+    <table><tbody>
+      <tr><td class="muted">Audience</td><td>${esc(a.name)}</td></tr>
+      <tr><td class="muted">Will receive it</td><td><b>${fmt(prep.count)} fans</b></td></tr>
+      <tr><td class="muted">Left out</td><td>${fmt(skipped)}${skipped ? ` <span class="dim small">(${[[sk.noTextConsent, "no text consent"], [sk.stopped, "said STOP"], [sk.badNumber, "number isn't a UK mobile"], [sk.noCode, "no presale code"]].filter(x => x[0]).map(x => x[0] + " " + x[1]).join(", ")})</span>` : ""}</td></tr>
+      <tr><td class="muted">Each text</td><td>${prep.segments} part${prep.segments > 1 ? "s" : ""}</td></tr>
+      <tr><td class="muted">Rough cost</td><td>${gbp(prep.estCost)} <span class="dim small">(Twilio bills in US dollars, so it moves a little)</span></td></tr>
+    </tbody></table>
+    <div class="phone" style="min-height:0"><div class="bubble">${esc($("bubble").textContent)}</div></div><p class="small dim" style="margin:0">Shown for the first fan. {first_name} and {code} change for each fan.</p>
+    ${prep.lateNight ? '<label class="row small" style="gap:6px"><input type="checkbox" id="late"> It\'s after 9pm or before 8am in the UK. Send anyway.</label>' : ""}
+    ${ready ? `<label class="small muted" for="conf">To send, type <b style="color:var(--ink)">${esc(prep.confirmPhrase)}</b></label><input type="text" id="conf" autocomplete="off" aria-describedby="confhelp"><span id="confhelp" class="small dim">This is the only step that sends. It can't be undone.</span>` : '<p class="banner" style="margin:0">Texting is switched off, so this is a dry run. Add Twilio in Setup to send for real.</p>'}
+    <div class="row"><button class="btn" id="mno">Cancel</button><span class="spacer"></span><button class="btn primary" id="mgo" disabled>Send ${fmt(prep.count)} texts</button></div></div>`;
+  md.hidden = false;
+  $("mno").onclick = () => { md.hidden = true; };
+  $("mno").focus();
+  if (!ready || !prep.count) return;
+  $("conf").oninput = () => { $("mgo").disabled = $("conf").value.trim().toUpperCase() !== prep.confirmPhrase; };
+  $("mgo").onclick = async () => {
+    $("mgo").disabled = true; $("mgo").textContent = "Sending…";
+    try {
+      const r = await api("sendText", prep.token, $("conf").value, !!($("late") && $("late").checked));
+      md.hidden = true; D = await api("getData");
+      toast(`Sent ${r.sent}. ${r.failed ? r.failed + " failed. " : ""}${r.stopped ? r.stopped + " had said STOP. " : ""}About ${gbp(r.cost)}.`);
+      go("history");
+    } catch (e) { fail(e); $("mgo").textContent = "Send"; }
+  };
+}
+
+VIEWS.history = () => {
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Texts sent</h1><p>Every send, who pressed the button and what it cost. Per-fan results are in the "Text log" tab.</p></div><button class="btn primary" data-go2="text">New text</button></div>
+  <div class="card" style="overflow:auto">${D.texts.length ? `<table><thead><tr><th>Sent</th><th>Audience</th><th>Message</th><th class="num">To</th><th class="num">Went</th><th class="num">Failed</th><th class="num">Cost</th><th>By</th></tr></thead><tbody>${D.texts.map(t => `<tr><td class="small">${esc(new Date(t.sent).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${esc(t.audience)}</td><td class="small" style="max-width:320px">${esc(t.message)}</td><td class="num">${fmt(t.recipients)}</td><td class="num">${fmt(t.ok)}</td><td class="num">${fmt(t.failed + t.stopped)}</td><td class="num">${gbp(t.cost)}</td><td class="small dim">${esc(t.by)}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No texts sent yet.</p>'}</div>`;
+  wire();
+};
+
+VIEWS.setup = () => {
+  const st = D.texting;
+  const item = (ok, t, help) => `<li class="${ok ? "" : "no"}">${esc(t)}${help ? `<div class="small dim">${esc(help)}</div>` : ""}</li>`;
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>Setup</h1><p>Full steps are in SETUP.md in the website repo.</p></div></div>
+  <div class="grid two-col"><div class="card"><h2 style="margin-bottom:10px">Texting with Twilio</h2><ul class="checks">
+    ${item(st.hasCreds, "Twilio account details added", "Script properties: TWILIO_ACCOUNT_SID, plus TWILIO_API_KEY and TWILIO_API_SECRET")}
+    ${item(st.hasSender, "Sending number added", "TWILIO_FROM (your UK mobile number, +447...) or TWILIO_MESSAGING_SERVICE_SID")}
+    ${item(st.testNumbers > 0, st.testNumbers + " test number(s) for your own phones", "TEST_NUMBERS, comma separated")}
+    ${item(st.enabled, st.enabled ? "Texting switched on" : "Texting switched off", "TEXTING_ENABLED = yes, once the above work and a test text arrived")}
+  </ul></div>
+  <div class="card"><h2 style="margin-bottom:10px">Fan list</h2><p class="muted">All data stays in your Google Sheet. This page reads it each time you open it.</p><a class="btn" href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open the Sheet</a>
+   <p class="small dim" style="margin-top:14px">Price per text used for estimates: ${gbp(D.pricePerText)} (PRICE_PER_TEXT_GBP).</p></div></div>`;
+};
+
+/* Shared click wiring for rows and jump buttons */
+function wire() {
+  document.querySelectorAll("[data-go2]").forEach(b => b.onclick = () => { if (b.dataset.go2 === "build") S.draft = { id: "", name: "", filters: [], pinned: false }; go(b.dataset.go2); });
+  document.querySelectorAll("tr[data-fan]").forEach(r => r.onclick = () => openFan(r.dataset.fan));
+  document.querySelectorAll("tr[data-seg]").forEach(r => r.onclick = e => { if (e.target.closest("[data-textseg]")) return; const s = D.segments.find(x => x.id === r.dataset.seg); S.draft = JSON.parse(JSON.stringify(s)); S.tab = "filters"; go("build"); });
+  document.querySelectorAll("[data-textseg]").forEach(b => b.onclick = e => { e.stopPropagation(); S.textAudience = b.dataset.textseg; go("text"); });
+  document.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => {
+    const r = b.dataset.rec;
+    if (r === "setup") return go("setup");
+    S.draft = { id: "", name: "", filters: [], pinned: false }; S.tab = "filters";
+    if (r.indexOf("build:city:") === 0) { const c = r.slice(11); S.draft.filters = [{ type: "near", city: placeOf(c) ? titleCase(c) : "London", miles: 30 }]; S.draft.name = c + " area"; if (!placeOf(c)) S.draft.filters = [{ type: "city", op: "is", values: [c] }]; }
+    if (r === "build:birthday") { S.draft.filters = [FILTERS.birthday.make()]; S.draft.name = "Birthdays in " + MONTHS[new Date().getMonth()]; }
+    if (r === "build:super") { S.draft.filters = [FILTERS.score.make()]; S.draft.name = "Superfans"; }
+    go("build");
+  });
+}
+
+/* ============ Preview mode: made-up fans so you can try it before setup ============ */
+const Demo = (() => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const firsts = ["Sam", "Alex", "Jordan", "Charlie", "Robin", "Jamie", "Casey", "Taylor", "Morgan", "Riley", "Ash", "Frankie", "Jesse", "Rowan", "Kit", "Remi", "Max", "Ellis", "Billie", "Dani"];
+  const lasts = ["Example", "Sample", "Demo", "Test", "Placeholder", "Mock", "Preview", "Fictional"];
+  const cities = [["London", 30], ["Manchester", 14], ["Leeds", 8], ["Bristol", 8], ["Glasgow", 6], ["Birmingham", 6], ["Brighton", 5], ["Liverpool", 5], ["Sheffield", 4], ["Cardiff", 3], ["Nottingham", 3], ["Newcastle", 3], ["Edinburgh", 2], ["Hackney", 3], ["Tamworth", 1]];
+  const srcs = [["instagram", 30], ["tiktok", 20], ["disco-night", 12], ["gig-hoxton", 8], ["flyer", 6], ["vinyl", 4], ["ads", 10], ["", 10]];
+  const wpick = arr => { const t = arr.reduce((a, x) => a + x[1], 0); let r = rnd() * t; for (const [v, w] of arr) { if ((r -= w) < 0) return v; } return arr[0][0]; };
+  const fansList = [];
+  for (let i = 0; i < 240; i++) {
+    const daysAgo = Math.floor(Math.pow(rnd(), 1.6) * 150);
+    const signed = new Date(Date.now() - daysAgo * day - rnd() * day);
+    const text = rnd() < 0.45, f = pick(firsts), l = pick(lasts);
+    const back = rnd() < 0.12;
+    const tags = []; if (rnd() < 0.15) tags.push("saw-live"); if (rnd() < 0.1) tags.push("merch"); if (rnd() < 0.06) tags.push("presaved");
+    fansList.push({ email: (f + "." + l + i).toLowerCase() + "@example.com", first: f, last: l, phone: text ? "07700 900" + String(100 + i).slice(-3) : "", city: wpick(cities), consent: true, textConsent: text,
+      textsStopped: text && rnd() < 0.04 ? new Date(Date.now() - 5 * day).toISOString() : "", birthday: rnd() < 0.35 ? (1 + Math.floor(rnd() * 28)) + "/" + (1 + Math.floor(rnd() * 12)) : "",
+      source: wpick(srcs), signedUp: signed.toISOString(), updated: back ? new Date(signed.getTime() + 9 * day).toISOString() : signed.toISOString(), tags, codes: [] });
+  }
+  const segs = [{ id: "d1", name: "London superfans", filters: [{ type: "near", city: "London", miles: 20 }, { type: "score", level: "Fan" }], pinned: true, createdBy: "demo", updated: "" },
+                { id: "d2", name: "Disco night crowd", filters: [{ type: "source", values: ["disco-night"] }], pinned: true, createdBy: "demo", updated: "" }];
+  const texts = [];
+  const status = { enabled: false, hasCreds: false, hasSender: false, testNumbers: 0, allowInternational: false };
+  const later = v => new Promise(r => setTimeout(() => r(v), 120));
+  return {
+    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#" }),
+    saveSegment: s => { const id = s.id || "d" + (segs.length + 1) + Date.now() % 1000; const i = segs.findIndex(x => x.id === id); const row = { id, name: s.name, filters: JSON.parse(JSON.stringify(s.filters)), pinned: !!s.pinned, createdBy: "demo" }; if (i > -1) segs[i] = row; else segs.push(row); return later(id); },
+    deleteSegment: id => { const i = segs.findIndex(x => x.id === id); if (i > -1) segs.splice(i, 1); return later(true); },
+    setTags: (email, tags) => { const f = fansList.find(x => x.email === email); f.tags = tags.slice(); return later(f.tags); },
+    makeCodes: (emails, label) => { let n = 0; emails.forEach(e => { const f = fansList.find(x => x.email === e); if (f && !f.codes.some(c => c.label === label)) { f.codes.push({ code: "ROLLER-" + Math.random().toString(36).slice(2, 8).toUpperCase(), label: label || "Presale" }); n++; } }); return later({ made: n, label: label || "Presale" }); },
+    prepareText: req => { const final = compliant(req.body); const ok = fansList.filter(f => req.emails.includes(f.email) && canText(f)); const h = Number(new Date().toLocaleString("en-GB", { timeZone: "Europe/London", hour: "numeric", hour12: false })); return later({ token: "demo", count: ok.length, skipped: { noTextConsent: 0, stopped: 0, badNumber: 0, noCode: 0 }, body: final, segments: segments(final).seg, estCost: Math.round(ok.length * segments(final).seg * 0.045 * 100) / 100, lateNight: h >= 21 || h < 8, status, confirmPhrase: "SEND " + ok.length }); },
+    sendText: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
+    sendTestText: () => Promise.reject(new Error("This is a preview. Nothing can be sent."))
+  };
+})();
+
+load();
+</script>
+</body>
+</html>

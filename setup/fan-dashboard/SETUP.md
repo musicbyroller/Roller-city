@@ -1,0 +1,80 @@
+# Roller Fan HQ: setup
+
+Fan HQ is your private fan dashboard. It reads the **Roller fan list** Google Sheet that rollerhq.co.uk/fans writes to, so there's nothing to import and no new company holding fan data. It runs as a Google Apps Script web app: free, and you sign in with your Google accounts.
+
+What's in it:
+- **Dashboard:** contactable fans, textable fans, new in 30 days, superfans, a growth line, a map, top cities, where fans came from (`?src=` tags), pinned audiences and suggested next steps.
+- **All fans:** search, sort, a fan card with fan score, tags and presale codes, and CSV download.
+- **Audiences:** build one from filters (city, near a city, source tag, sign-up date, can be texted, fan level, tag, birthday month, has a code), see it on a map or as a list, save and pin it.
+- **Text fans:** write a text, preview it, see the cost, then confirm by typing `SEND <number>`. Texting stays off until you switch it on (step 5).
+- **Texts sent:** every send, who pressed the button and the cost.
+
+Takes about 15 minutes. Do steps 1 to 4 signed in to the **Roller Google account** (the one that owns the Sheet).
+
+## Before you start: update the sign-up script
+The /fans form now has a separate text box and an optional birthday, so the sign-up script needs the new version first:
+1. Open the Sheet, then **Extensions > Apps Script**.
+2. Replace everything in `Code.gs` with the new `setup/fan-signups.gs` and press **Save**.
+3. Pick **setup** in the function menu and press **Run**. This adds the new columns (Text consent, Birthday, Texts stopped, Tags) to the Fans tab. Existing rows aren't touched.
+4. **Deploy > Manage deployments > pencil icon > Version: New version > Deploy.** The URL stays the same.
+
+## 1. Make the dashboard project
+1. Go to https://script.google.com and press **New project**. Name it **Roller Fan HQ**.
+2. Replace everything in `Code.gs` with `setup/fan-dashboard/Code.gs`.
+3. Press **+** next to Files, choose **HTML**, name it `Index` (no `.html`), and paste in `setup/fan-dashboard/Index.html`.
+4. Press **Save**.
+
+## 2. Tell it which Sheet and who may open it
+**Project Settings** (cog) > **Script properties** > **Add script property**:
+
+| Property | Value |
+|---|---|
+| `SHEET_ID` | `1rEmxshUEAXJW4tflfYrbbcvWyqsIoJyxw5eKKzsjH2k` |
+| `ALLOWED_EMAILS` | The Google emails that may open it, comma separated. If you both use the Roller account, just that one. |
+
+If you'll each use your own Google account, also share the Sheet with both of you as **Editor** (Share button in the Sheet). Nobody else.
+
+## 3. Run setup once
+Back in the editor, pick **setup** and press **Run**. Approve the permissions (Advanced > Go to Roller Fan HQ > Allow). It adds tabs to the Sheet: Audiences, Texts sent, Text log, Presale codes and Do not contact.
+
+## 4. Publish it privately
+1. **Deploy > New deployment**, cog > **Web app**.
+2. **Execute as: User accessing the web app.** **Who has access: Anyone with Google account.**
+   This sounds open, but it isn't: anyone not in `ALLOWED_EMAILS` gets a "this page is private" message and no data, and they couldn't open the Sheet anyway.
+3. Press **Deploy** and bookmark the URL. Each of you opens it once and presses Allow.
+
+When you update the code later: **Manage deployments > pencil > New version**, so the bookmark keeps working.
+
+## 5. Texting with Twilio (when you're ready)
+Texting is off until every box in the dashboard's **Setup** page is ticked.
+
+**Costs (Twilio's UK price list, checked 11 Dec 2026):** a UK mobile number is US$2.50 a month (about £1.90), and each text is US$0.056 (about 4.5p) per 160 characters. Emoji make texts shorter, so they can cost double. 500 fans is roughly £22 a send.
+
+1. Make a Twilio account and upgrade it (a trial can only text numbers you've verified). Add a spending limit or low-balance alert in Billing.
+2. Buy a **UK mobile number** (+447...). Twilio asks for an address and ID for UK numbers. Landline (01/02) numbers can't send texts. Avoid a letter-based sender name like "ROLLER": fans can't reply STOP to those.
+3. Make an **API key** (Account > API keys > Standard). Copy the SID and secret once.
+4. In the **dashboard** project's Script properties add:
+   - `TWILIO_ACCOUNT_SID` (starts AC)
+   - `TWILIO_API_KEY` (starts SK) and `TWILIO_API_SECRET`
+   - `TWILIO_FROM` = your Twilio number, e.g. `+447700900123`
+   - `TEST_NUMBERS` = your own two mobiles, comma separated
+5. **STOP replies:** Twilio already blocks anyone who replies STOP. To mark it in the Sheet too:
+   - In the **sign-up** project's Script properties add `TWILIO_WEBHOOK_KEY` = a long random word (e.g. from a password generator). Never share it.
+   - In Twilio: Phone Numbers > your number > Messaging > **A message comes in**: Webhook, HTTP POST, URL = your sign-up `/exec` URL + `?key=` + that word.
+   - Text STOP to your number from your own phone and check the "Texts stopped" column fills in. Text START to undo it. If it doesn't fill in, don't worry: the dashboard also marks a fan as stopped the first time Twilio refuses to text them.
+6. In the dashboard, write a text and press **Send a test to our phones**.
+7. When the test arrives, add `TEXTING_ENABLED` = `yes`.
+
+## The rules the texting follows (UK PECR and GDPR)
+- Only fans who ticked the separate **text box** on /fans, with a number, who haven't replied STOP. The server checks this again at the moment of sending, whatever the audience says.
+- Every text says it's from Roller and ends with "Reply STOP to opt out" (added if you leave it out).
+- Nothing sends until one of you reviews it and types `SEND <number of fans>`. The confirm only works once, for 15 minutes, for the person who pressed Review.
+- Between 9pm and 8am UK time it needs an extra "send anyway" tick.
+- Every send is logged with who sent it (Texts sent tab) and every fan's result (Text log tab).
+- Fans in the **Do not contact** tab never show up anywhere in the dashboard.
+
+## Deleting a fan (unsubscribe or data request)
+Add their email to the **Do not contact** tab, delete their row in **Fans**, and delete their rows in **Presale codes**. If they'd opted in to texts, they've usually already replied STOP, which Twilio remembers.
+
+## Privacy policy
+The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live) and Twilio (texts). If you add or change a tool, update the policy in the same change.

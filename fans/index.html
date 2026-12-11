@@ -51,6 +51,7 @@ h2{font:400 clamp(30px,3vw,40px)/1.05 Anton,Impact,sans-serif;text-transform:upp
 form{display:grid;gap:14px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 label{display:grid;gap:6px;font-size:15px;color:var(--mute)}
+[hidden]{display:none!important}
 .opt{font-weight:400;color:#8f6a64}
 input{font:16px "Hanken Grotesk",sans-serif;min-height:50px;padding:0 14px;border-radius:2px;border:1.5px solid var(--line);background:#0b0304;color:var(--ink)}
 input:hover{border-color:var(--ember)}
@@ -119,16 +120,21 @@ body.pol .page{display:none}body.pol .policy{display:block}
         </div>
         <label for="email">Email<input id="email" name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120"></label>
         <div class="two">
-          <label for="phone"><span>Phone <span class="opt">(optional)</span></span><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>
           <label for="city">City<input id="city" name="city" required autocomplete="address-level2" maxlength="60"></label>
+          <label for="bday"><span>Birthday <span class="opt">(optional, DD/MM)</span></span><input id="bday" name="birthday" inputmode="numeric" placeholder="14/03" maxlength="5" autocomplete="off"></label>
         </div>
         <label class="check" for="consent">
           <input id="consent" name="consent" type="checkbox" value="yes" required>
-          <span>Yes, Roller can email me about new music, shows and merch, and text me if I've added my number. I can unsubscribe any time.</span>
+          <span>Yes, Roller can email me about new music, shows and merch. I can unsubscribe any time.</span>
         </label>
+        <label class="check" for="textConsent">
+          <input id="textConsent" name="text_consent" type="checkbox" value="yes">
+          <span>Text me too. Roller can text me about new music, shows and presales. I can reply STOP to any text to stop. <span class="opt">(optional)</span></span>
+        </label>
+        <label for="phone" id="phoneWrap" hidden><span>Mobile number</span><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="07..."></label>
         <details>
           <summary>How we use your details</summary>
-          <p>We use your name, email, phone number if you give it, and city only to tell you about our music, shows and merch, and to decide where to play. Your details are stored in a private Google Sheet that only we can open. We never sell your details. Unsubscribe any time. Read our full <a href="#privacy">privacy policy</a>.</p>
+          <p>We use your name, email and city to tell you about our music, shows and merch, and to decide where to play. If you tick the text box, we also use your mobile number to text you, and you can reply STOP at any time. If you give your birthday (day and month only), we may send you a message on the day. Your details are stored in a private Google Sheet that only we can open. We never sell your details. Unsubscribe any time. Read our full <a href="#privacy">privacy policy</a>.</p>
         </details>
         <div class="msg" id="msg" role="status" aria-live="polite"></div>
         <button class="btn" type="submit" id="go">Join the list</button>
@@ -152,38 +158,44 @@ body.pol .page{display:none}body.pol .policy{display:block}
   <ul>
     <li>Your first name and surname</li>
     <li>Your email address</li>
-    <li>Your phone number, only if you choose to give it</li>
+    <li>Your mobile number, only if you tick the box to get texts</li>
     <li>Your city</li>
-    <li>The date and time you signed up, and that you ticked the consent box</li>
+    <li>Your birthday (day and month only, never the year), only if you choose to give it</li>
+    <li>The date and time you signed up, which boxes you ticked and the exact wording you agreed to</li>
     <li>Which link brought you here, if it was tagged (for example "instagram" or a poster QR code), so we know which posts and posters work</li>
   </ul>
-  <p>We also keep a record of which emails or texts you open or unsubscribe from, through the tool we use to send them.</p>
+  <p>We also keep a record of which emails you open or unsubscribe from, through the tool we use to send them, and of each text we send you, whether it went through, and whether you replied STOP.</p>
+  <p>We may add simple notes to your entry ourselves, such as "came to a show" or "bought merch", and give you a group or a presale code. From these we work out a simple "superfan" level so we can thank our most involved fans first, for example with early access to tickets. It never affects anything except which of our messages and offers you get.</p>
 
   <h2>Why we use it, and our legal basis</h2>
   <table>
     <thead><tr><th>What we do</th><th>Legal basis</th></tr></thead>
     <tbody>
-      <tr><td>Send you emails, and texts if you gave your number, about our music, releases, shows, presales and merch</td><td>Your consent, given when you tick the box</td></tr>
+      <tr><td>Send you emails about our music, releases, shows, presales and merch</td><td>Your consent, given when you tick the email box</td></tr>
+      <tr><td>Send you texts about the same things, only if you ticked the separate text box</td><td>Your consent, given when you tick the text box</td></tr>
+      <tr><td>Send you a message on your birthday, if you gave it</td><td>Your consent, given when you add your birthday</td></tr>
+      <tr><td>Group fans (for example by city or how long they've been on the list), work out a superfan level and give out presale codes, so the right people hear about the right things</td><td>Our legitimate interest in sending fans messages that are relevant to them. You can object at any time</td></tr>
       <tr><td>Use cities to see where our fans are and plan where to play</td><td>Your consent, given when you tick the box</td></tr>
       <tr><td>See which links and posters bring people to the list</td><td>Our legitimate interest in knowing what works, using only the link tag, never anything that tracks you elsewhere</td></tr>
       <tr><td>Keep a record of your consent and unsubscribes</td><td>Our legal obligation to show we have consent</td></tr>
     </tbody>
   </table>
-  <p>You can withdraw consent at any time by using the unsubscribe link in any email, replying STOP to a text, or emailing us. Withdrawing doesn't affect anything we sent before.</p>
+  <p>You can withdraw consent at any time by using the unsubscribe link in any email, replying STOP to any text (that stops texts straight away), or emailing us. Withdrawing doesn't affect anything we sent before.</p>
 
   <h2>Who else handles your details</h2>
   <p>We never sell your details or give them to other artists, labels or advertisers. We use a few services to run the page and the list, and they only handle your details to provide that service to us:</p>
   <ul>
     <li><b>Website host:</b> GitHub Pages, run by GitHub, Inc. (USA). It serves this page and, like any web host, briefly sees your IP address when you visit. It does not receive the form.</li>
     <li><b>Where the list is stored:</b> Google (Google Sheets and Google Apps Script, run by Google LLC, USA). When you press Join, your details go straight to a private Google Sheet in our Google account that only we can open.</li>
-    <li><b>Email and text tool:</b> <span class="fill">name of the tool, for example Laylo or Mailchimp, and its country</span>, which sends our messages.</li>
+    <li><b>Email tool:</b> <span class="fill">name of the tool, for example Laylo or Mailchimp, and its country</span>, which sends our emails.</li>
+    <li><b>Texts:</b> Twilio (Twilio Inc., USA, with UK and EU offices). If you ticked the text box, your first name and mobile number go to Twilio only when we send you a text, and Twilio passes on any STOP reply. Twilio keeps a record of messages for a limited time under its own data processing terms.</li>
     <li><b>Visit counts:</b> GoatCounter (Netherlands) counts how many people open this page and how many sign up. It uses no cookies and does not store your name, email or IP address in our stats.</li>
-    <li><b>Our private fan dashboard:</b> only we can see it, and we use it to understand where fans are.</li>
+    <li><b>Our private fan dashboard:</b> a private page built on Google Apps Script (Google, as above) that reads the same Google Sheet. Only the two of us can open it, by signing in with our own Google accounts. We use it to see where fans are, build groups of fans and send texts.</li>
   </ul>
   <p>Some of these services are based outside the UK, mainly in the USA. When your details go abroad, we rely on the safeguards UK law requires, such as the UK&ndash;US data bridge or the UK's approved contract terms.</p>
 
   <h2>How long we keep it</h2>
-  <p>We keep your details while you're on the list. If you unsubscribe, we delete them within <span class="fill">30 days</span>, apart from a short record that you unsubscribed so we don't contact you again. If you haven't opened anything from us in <span class="fill">2 years</span>, we'll ask whether you want to stay, and remove you if you don't reply.</p>
+  <p>We keep your details while you're on the list. If you unsubscribe, we delete them within <span class="fill">30 days</span>, apart from a short record that you unsubscribed so we don't contact you again. If you haven't opened anything from us in <span class="fill">2 years</span>, we'll ask whether you want to stay, and remove you if you don't reply. If you reply STOP to a text, we stop texting you straight away and keep a note of your number so we never text it again by mistake. Our log of texts sent is kept for <span class="fill">2 years</span>.</p>
 
   <h2>Your rights</h2>
   <p>Under UK data protection law you can ask us to:</p>
@@ -267,16 +279,20 @@ const form = $("fanForm"), msg = $("msg");
 const say = (t, err) => { msg.textContent = t; msg.className = "msg on" + (err ? " err" : ""); };
 const bad = (id, t) => { $(id).setAttribute("aria-invalid", "true"); $(id).focus(); say(t, true); };
 form.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
+const showPhone = () => { $("phoneWrap").hidden = !$("textConsent").checked; };
+$("textConsent").addEventListener("change", () => { showPhone(); if ($("textConsent").checked) $("phone").focus(); });
 form.addEventListener("submit", async e => {
   e.preventDefault();
   const f = new FormData(form);
   if (f.get("website")) return;
-  for (const k of ["first_name", "surname", "email", "phone", "city"]) f.set(k, String(f.get(k) || "").trim());
+  for (const k of ["first_name", "surname", "email", "phone", "city", "birthday"]) f.set(k, String(f.get(k) || "").trim());
+  if (!$("textConsent").checked) f.delete("phone");    // we only keep a number from people who asked for texts
   if (!f.get("first_name")) return bad("first", "Please add your first name.");
   if (!f.get("surname")) return bad("last", "Please add your surname.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.get("email"))) return bad("email", "Please check your email address.");
-  if (f.get("phone") && !/^\+?[\d\s()-]{7,20}$/.test(f.get("phone"))) return bad("phone", "That phone number doesn't look right. It's optional, so you can leave it blank.");
   if (!f.get("city")) return bad("city", "Please add your city.");
+  if (f.get("birthday") && !/^(0?[1-9]|[12]\d|3[01])\/(0?[1-9]|1[0-2])$/.test(f.get("birthday"))) return bad("bday", "Please write your birthday as day/month, like 14/03. It's optional, so you can leave it blank.");
+  if ($("textConsent").checked && !/^\+?[\d\s()-]{10,20}$/.test(f.get("phone") || "")) return bad("phone", "Please add your mobile number for texts, or untick the text box.");
   if (!$("consent").checked) return bad("consent", "Please tick the box so we're allowed to contact you.");
   if (!okUrl(CONFIG.sheetUrl)) { say("The list isn't open quite yet. Please check back soon."); return; }
   f.set("source", source);
@@ -285,7 +301,7 @@ form.addEventListener("submit", async e => {
   try {
     // Google Apps Script doesn't send CORS headers, so the reply can't be read. A network failure still throws.
     await fetch(CONFIG.sheetUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(f).toString() });
-    form.reset();
+    form.reset(); showPhone();
     track("fans/signup");
     say("You're on the list. Thank you for being here at the start.");
   } catch (err) { say("That didn't go through. Please check your connection and try again.", true); }
