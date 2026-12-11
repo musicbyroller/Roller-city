@@ -176,10 +176,10 @@ body.pol .page{display:none}body.pol .policy{display:block}
     <li><b>Website host:</b> GitHub Pages, run by GitHub, Inc. (USA). It serves this page and, like any web host, briefly sees your IP address when you visit. It does not receive the form.</li>
     <li><b>Where the list is stored:</b> Google (Google Sheets and Google Apps Script, run by Google LLC, USA). When you press Join, your details go straight to a private Google Sheet in our Google account that only we can open.</li>
     <li><b>Text and email tools:</b> <span class="fill">name of the tool(s) that send our texts and emails, and their country</span>. They receive your number or email, and your first name if you gave it, only when we send you a message.</li>
-    <li><b>Rough location:</b> FreeIPAPI (Düsseldorf, Germany). When you start filling in the form, your browser asks FreeIPAPI which town and country your internet connection is in. FreeIPAPI sees your IP address to answer; only the town and country come back to us.</li>
+    <li><b>Rough location:</b> GeoJS (run from Australia, hosted with Hetzner and Cloudflare; it says it keeps no access logs), and if that doesn't answer, FreeIPAPI (Düsseldorf, Germany). When you start filling in the form, your browser asks one of them which town and country your internet connection is in. They see your IP address to answer; only the town and country come back to us.</li>
     <li><b>Visit counts:</b> GoatCounter (Netherlands) counts how many people open this page and how many sign up. It uses no cookies and does not store your number, email or IP address in our stats.</li>
   </ul>
-  <p>Some of these services are based outside the UK, mainly in the USA. When your details go abroad, we rely on the safeguards UK law requires, such as the UK&ndash;US data bridge or the UK's approved contract terms.</p>
+  <p>Some of these services are based outside the UK, mainly in the USA, and GeoJS in Australia. When your details go abroad, we rely on the safeguards UK law requires, such as the UK&ndash;US data bridge or the UK's approved contract terms.</p>
 
   <h2>HOW LONG WE KEEP IT</h2>
   <p>We keep your details while you're on the list. If you unsubscribe, we delete them within <span class="fill">30 days</span>, apart from a short record that you unsubscribed so we don't contact you again. If you haven't opened anything from us in <span class="fill">2 years</span>, we'll ask whether you want to stay, and remove you if you don't reply.</p>
@@ -284,7 +284,7 @@ const normPhone = raw => {
   return /^\+\d{8,15}$/.test(s) ? s : "";
 };
 
-/* Rough location, like Laylo: FreeIPAPI (Germany) turns the visitor's connection into a town and country.
+/* Rough location, like Laylo: GeoJS (backup FreeIPAPI) turns the visitor's connection into a town and country.
    The lookup starts as soon as someone starts filling in the form, so it's ready by the time they press Join.
    Only the town and country are sent to our Sheet, never the IP address.
    If the lookup is blocked (some ad blockers do) or slow, we fall back to the country from the device's time zone. */
@@ -294,12 +294,17 @@ let geoPromise = null;
 const startLookup = () => {
   if (geoPromise) return geoPromise;
   geoPromise = (async () => {
-    try {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
-      const j = await fetch("https://free.freeipapi.com/api/v1/json", { signal: ctl.signal, credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.ok ? r.json() : {});
-      clearTimeout(tm);
-      if (j.cityName || j.countryName) return { geo_city: clip(j.cityName), geo_country: clip(j.countryName), geo_country_code: clip(j.countryCode).slice(0, 2).toUpperCase(), geo_from: "ip" };
-    } catch (e) {}
+    const get = async (url, ms) => {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms);
+      try { const r = await fetch(url, { signal: ctl.signal, credentials: "omit", referrerPolicy: "no-referrer" }); return r.ok ? await r.json() : null; }
+      catch (e) { return null; } finally { clearTimeout(tm); }
+    };
+    const pack = (city, country, code) => ({ geo_city: clip(city), geo_country: clip(country), geo_country_code: clip(code).slice(0, 2).toUpperCase(), geo_from: "ip" });
+    // 1st choice GeoJS (no access logs kept), backup FreeIPAPI.
+    const a = await get("https://get.geojs.io/v1/ip/geo.json", 3500);
+    if (a && (a.city || a.country)) return pack(a.city, a.country, a.country_code);
+    const b = await get("https://free.freeipapi.com/api/v1/json", 3500);
+    if (b && (b.cityName || b.countryName)) return pack(b.cityName, b.countryName, b.countryCode);
     let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
     const c = TZ_COUNTRY[tz];
     return c ? { geo_country: c[0], geo_country_code: c[1], geo_from: "timezone" } : {};
