@@ -1040,7 +1040,7 @@ try{var fxs=localStorage.getItem("rc_fx");if(fxs==="on")RM=false;else if(fxs==="
 var fxBtn=document.getElementById("fx");
 function fxLabel(){document.documentElement.classList.toggle("nofx",RM);fxBtn.textContent="Effects: "+(RM?"off":"on");fxBtn.setAttribute("aria-pressed",String(!RM))}
 fxLabel();
-fxBtn.addEventListener("click",function(){RM=!RM;try{localStorage.setItem("rc_fx",RM?"off":"on")}catch(e){}fxLabel()});
+fxBtn.addEventListener("click",function(){RM=!RM;track("ui/effects/"+(RM?"off":"on"));try{localStorage.setItem("rc_fx",RM?"off":"on")}catch(e){}fxLabel()});
 function drawPerf(c,x,y,who,tm){
  var bop=Math.round(Math.abs(Math.sin(tm*Math.PI))*2),sk=who?"#e0a97e":"#c98a5e",hr=who?"#3b1a12":"#14060a",Y=y-bop,i,R;
  c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+35,18,3);
@@ -1609,6 +1609,15 @@ function link(label,url,hint,cls){
  return'<button class="btn '+(cls||"")+'" type="button" data-l="'+esc(label)+'" data-soon="'+esc(hint)+'"><span>'+esc(label)+'</span><span>soon</span></button>';
 }
 function track(n){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:String(n).replace(/\s+/g,"-").toLowerCase(),title:String(n),event:true})}catch(e){}}
+function linkCat(u,l){u=String(u||"").toLowerCase();l=String(l||"").toLowerCase();var L=CONFIG.links||{};
+ function is(x){return x&&u.indexOf(String(x).toLowerCase())===0}
+ if(is(L.laylo)||/laylo\.com/.test(u))return"guestlist";if(is(L.presave)||/presave|pre-save|feature\.fm|distrokid|hyperfollow/.test(u))return"presave";
+ if(is(L.jubel))return"jubel";if(/elasticstage/.test(u)||is(L.vinyl))return"vinyl";if(/spotify\.com/.test(u)||is(L.spotify))return"spotify";
+ if(/instagram\.com/.test(u)||is(L.instagram))return"instagram";if(/tiktok\.com/.test(u)||is(L.tiktok))return"tiktok";if(/youtube\.com|youtu\.be/.test(u)||is(L.youtube))return"youtube";
+ if(/apple\.com|music\.apple/.test(u))return"apple-music";if(/ticket|dice\.fm|seetickets|eventbrite|skiddle|ra\.co/.test(u)||/ticket/.test(l))return"tickets";
+ if(is(L.shop)||/shopify|myshopify|\/products\//.test(u))return"merch";
+ if(/guest/.test(l))return"guestlist";if(/pre-?save/.test(l))return"presave";if(/jubel/.test(l))return"jubel";if(/merch|store|shop|tee|hoodie|poster|tote|cap|sticker/.test(l))return"merch";if(/vinyl|pressing/.test(l))return"vinyl";return"other"}
+function linkHost(u){try{return new URL(u,location.href).hostname.replace(/^www\./,"")}catch(e){return"unknown"}}
 (function(){var c=(CONFIG.analytics||"").trim();if(!c)return;window.goatcounter={no_onload:false};var sc=document.createElement("script");sc.async=true;sc.setAttribute("data-goatcounter","https://"+c+".goatcounter.com/count");sc.src="https://gc.zgo.at/count.js";document.head.appendChild(sc)})();
 var started=false,roomId=null,clipAudio=null;
 function stopClip(){if(clipAudio){try{clipAudio.pause()}catch(e){}clipAudio=null}}
@@ -2331,14 +2340,19 @@ ROOMS.arc4.after=function(){
 ROOMS.jubel=function(){return'<h2 id="ovt">JUBEL ON TAP</h2><span class="tag">AT THE BAR</span><p>Pull up a stool. The taps are pouring Jubel tonight.</p><div class="list">'+link("Find out more about Jubel",CONFIG.links.jubel||"","Jubel link coming soon.","hot")+'</div>'};
 
 
+(function(){var b=document.getElementById("box")||box;if(!b)return;
+ b.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-l]");
+  if(a){var lb=a.getAttribute("data-l"),u=a.getAttribute("href"),cat=linkCat(u,lb);track("click/"+roomId+"/"+lb);track("cta/"+cat);track("out/"+linkHost(u));track("cta/"+cat+"/from/"+roomId);return}
+  var so=e.target.closest&&e.target.closest("[data-soon]");if(so){var l2=so.getAttribute("data-l")||"";track("soon/"+roomId+"/"+l2);track("cta-soon/"+linkCat("",l2)+"/"+roomId);return}
+  var pl=e.target.closest&&e.target.closest("[data-play]");if(pl){var sp=pl.querySelector("span");track("play/"+roomId+"/"+(sp?sp.textContent:"clip"))}
+ })})();
 function openRoom(id){
  track("room/"+id);roomId=id;blocking=true;keys={};target=null;path=[];hiN=0;drag=false;cool=true;lastFocus=document.activeElement;
  box.innerHTML=ROOMS[id]()+'<div class="row"><button class="btn" type="button" id="back">'+(scene==="studio"?"Back to the studio":scene==="cinema"?"Back to the cinema":scene==="shop"?"Back to the merch":scene==="vinyl"?"Back to the vinyl shop":scene==="club"?"Back to the club":scene==="arcade"?"Back to the game shop":scene==="pub"?"Back to the pub":"Back to the street")+'</button></div>';
  ov.classList.add("on");
  box.querySelector("#back").addEventListener("click",closeRoom);
- box.querySelectorAll("a[data-l]").forEach(function(a){a.addEventListener("click",function(){track("click/"+roomId+"/"+a.getAttribute("data-l"))})});
  box.querySelectorAll("[data-play]").forEach(function(b){b.addEventListener("click",function(){stopClip();clipAudio=new Audio(b.getAttribute("data-play"));var pr=clipAudio.play();if(pr&&pr.catch)pr.catch(function(){toast("Could not play that one.")})})});
- box.querySelectorAll("[data-soon]").forEach(function(b){b.addEventListener("click",function(){track("soon/"+roomId+"/"+(b.getAttribute("data-l")||""));toast(b.getAttribute("data-soon"))})});
+ box.querySelectorAll("[data-soon]").forEach(function(b){b.addEventListener("click",function(){toast(b.getAttribute("data-soon"))})});
  var f=box.querySelector("a,button");if(f)f.focus();
  if(ROOMS[id].after)ROOMS[id].after();
 }
@@ -2358,9 +2372,9 @@ function charSelect(){
  box.innerHTML=h;
  var bs=box.querySelectorAll("#pick button");
  bs.forEach(function(b,i){var c=b.querySelector("canvas").getContext("2d");c.imageSmoothingEnabled=false;c.scale(3,3);drawSprite(c,i,0,7,0);
-  b.addEventListener("click",function(){player.s=i;bs.forEach(function(x,j){x.setAttribute("aria-pressed",j===i)})})});
- document.getElementById("go").addEventListener("click",function(){audioStart();started=true;ov.classList.remove("on");blocking=false});
- document.getElementById("links0").addEventListener("click",function(){audioStart();started=true;openRoom("links")});
+  b.addEventListener("click",function(){track("skater/"+NAMES[i]);player.s=i;bs.forEach(function(x,j){x.setAttribute("aria-pressed",j===i)})})});
+ document.getElementById("go").addEventListener("click",function(){track("start/skate/"+NAMES[player.s]);audioStart();started=true;ov.classList.remove("on");blocking=false});
+ document.getElementById("links0").addEventListener("click",function(){track("start/links");audioStart();started=true;openRoom("links")});
  document.getElementById("go").focus();
 }
 
@@ -2565,7 +2579,7 @@ function audioTick(){
  }
 }
 sndBtn.addEventListener("click",function(){
- AUD.on=!AUD.on;sndLabel();try{localStorage.setItem("rc_snd",AUD.on?"on":"off")}catch(e){}
+ AUD.on=!AUD.on;track("ui/sound/"+(AUD.on?"on":"off"));sndLabel();try{localStorage.setItem("rc_snd",AUD.on?"on":"off")}catch(e){}
  if(AUD.on)audioStart();
  if(AUD.master)AUD.master.gain.setTargetAtTime(AUD.on?0.6:0,AUD.ctx.currentTime,0.05);
 });
@@ -2811,7 +2825,7 @@ function loadMetaPixel(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=functi
 (function(){var cc=document.getElementById("cc"),v=null;try{v=localStorage.getItem("rc_cookies")}catch(e){}
  if(v==="yes"){loadMetaPixel();return}if(v==="no")return;
  cc.style.display="flex";
- function set(x){try{localStorage.setItem("rc_cookies",x)}catch(e){}cc.style.display="none";if(x==="yes")loadMetaPixel()}
+ function set(x){track("consent/"+x);try{localStorage.setItem("rc_cookies",x)}catch(e){}cc.style.display="none";if(x==="yes")loadMetaPixel()}
  document.getElementById("ccY").addEventListener("click",function(){set("yes")});
  document.getElementById("ccN").addEventListener("click",function(){set("no")});
 })();
