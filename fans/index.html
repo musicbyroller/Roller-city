@@ -33,7 +33,6 @@ a{color:var(--ink)}
 .back:hover{color:#fff}
 .top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}.top nav a{color:var(--mute);text-decoration:none}.top nav a:hover{color:var(--ink)}
 h1{font:400 clamp(40px,6.4vw,76px)/1 var(--px);margin:0;color:var(--hot);text-shadow:4px 4px 0 var(--wine),8px 8px 0 #000;letter-spacing:-1px}
-.line{margin:16px 0 0;font-size:clamp(18px,1.7vw,20px);color:var(--mute);max-width:34ch}
 .card{background:var(--deep);border:3px solid var(--red);box-shadow:8px 8px 0 #000;position:relative}
 .strip{display:block;width:100%;height:auto;image-rendering:pixelated;border-bottom:3px solid var(--red);background:#1a070c}
 .inner{padding:clamp(18px,3vw,28px)}
@@ -55,10 +54,7 @@ input[aria-invalid=true]{border-color:var(--hot)}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .fine{margin:0;font-size:13px;line-height:1.5;color:#a8857c}.fine a{color:#a8857c}
-details{font-size:15px;color:var(--mute)}
-summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;color:var(--ink)}
-summary::marker{color:var(--red)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hp{position:absolute;left:-9999px}
 .msg{padding:12px 14px;border:3px solid var(--line);background:#0b0304;display:none}.msg.on{display:block}.msg.err{border-color:var(--hot)}
 .done{text-align:center;padding:8px 0 4px}
@@ -86,7 +82,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
   .photo::after{background:linear-gradient(180deg,transparent 45%,var(--bg))}
   .side{margin:-90px auto 0;position:relative;z-index:2;padding-top:0}
 }
-@media(max-width:420px){.two{grid-template-columns:1fr}.seg button{font-size:9px}}
+@media(max-width:420px){.seg button{font-size:9px}}@media(max-width:340px){.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -101,7 +97,6 @@ body.pol .page{display:none}body.pol .policy{display:block}
 
     <div>
       <h1>ROLLER</h1>
-      <p class="line" id="line">MATTII and Jackson Homer. New album in the new year.</p>
     </div>
 
     <section class="card" id="join" aria-labelledby="joinTitle">
@@ -112,6 +107,10 @@ body.pol .page{display:none}body.pol .policy{display:block}
           <p class="lede">First to hear about new music, shows and merch. Straight from us.</p>
           <form id="fanForm" novalidate>
             <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+            <div class="two">
+              <label for="first"><span>First name <span class="opt">(optional)</span></span><input id="first" name="first_name" autocomplete="given-name" maxlength="60"></label>
+              <label for="last"><span>Surname <span class="opt">(optional)</span></span><input id="last" name="surname" autocomplete="family-name" maxlength="60"></label>
+            </div>
             <div class="seg" role="group" aria-label="How should we reach you?">
               <button type="button" id="usePhone" aria-pressed="true">PHONE</button>
               <button type="button" id="useEmail" aria-pressed="false">EMAIL</button>
@@ -119,13 +118,6 @@ body.pol .page{display:none}body.pol .policy{display:block}
             <label for="contact"><span id="contactLabel">Mobile number</span>
               <input id="contact" name="contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="07700 900123" maxlength="120" required>
             </label>
-            <details id="nameBox">
-              <summary>Add your name <span class="opt">(optional)</span></summary>
-              <div class="two">
-                <label for="first">First name<input id="first" name="first_name" autocomplete="given-name" maxlength="60"></label>
-                <label for="last">Surname<input id="last" name="surname" autocomplete="family-name" maxlength="60"></label>
-              </div>
-            </details>
             <div class="msg" id="msg" role="status" aria-live="polite"></div>
             <button class="btn" type="submit" id="go">JOIN THE LIST</button>
             <p class="fine" id="fine"></p>
@@ -227,7 +219,6 @@ body.pol .page{display:none}body.pol .policy{display:block}
 const CONFIG = {
   // Google Apps Script web app URL (ends in /exec). Empty = the form shows "not open yet" and stores nothing.
   sheetUrl: "https://script.google.com/macros/s/AKfycbxqBl1WgUabjCBXovYcaOCQ-55YW9v3QRG6BPqWDRCQsZ40xWoOwp0P5z63e5Zn8TkkXg/exec",
-  line: "",              // the one line under ROLLER; empty keeps the default
   presaveUrl: "",        // smart link from your distributor or label; shown after sign-up
   spotify: "https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",
   instagram: "https://www.instagram.com/rollerhq/",
@@ -245,7 +236,6 @@ const WORDING = {
 const $ = id => document.getElementById(id);
 const okUrl = u => /^https:\/\//.test(u || "");
 $("yr").textContent = new Date().getFullYear();
-if (CONFIG.line) $("line").textContent = CONFIG.line;
 if (CONFIG.contactEmail) for (const el of document.querySelectorAll(".pc")) { el.textContent = CONFIG.contactEmail; el.classList.remove("fill"); }
 const route = () => { const pol = location.hash === "#privacy"; document.body.classList.toggle("pol", pol); if (pol) window.scrollTo(0, 0); };
 addEventListener("hashchange", route); route();
