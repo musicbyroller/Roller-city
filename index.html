@@ -2517,7 +2517,7 @@ function audioStart(){
   AUD.kick=c.createBiquadFilter();AUD.kick.type="lowpass";AUD.kick.frequency.value=200;AUD.kick.connect(AUD.master);
   AUD.next=c.currentTime+0.2;
   setInterval(sched,100);
-  loadStage(c);loadCrowd(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);loadArcade(c);
+  loadStage(c);loadCrowd(c);loadVinyl(c);loadBeep(c);loadStudioMusic(c);loadCinemaAmb(c);loadArcade(c);loadPub(c);
   if(c.state==="suspended")c.resume();
  }catch(e){AUD.ctx=null}
 }
@@ -2543,6 +2543,48 @@ function loadStudioMusic(c){
    studioPlay();
   }).catch(function(){});
  }catch(e){}
+}
+/* pub: synthesised murmur of conversation, laughter, glass clinks and a crackling fire (no samples, so nothing to license) */
+function loadPub(c){
+ var pg=c.createGain();pg.gain.value=0;var lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2400;pg.connect(lp);lp.connect(AUD.master);AUD.pubG=pg;
+ var fg=c.createGain();fg.gain.value=0;fg.connect(AUD.master);AUD.fireG=fg;
+ loopNoise(c,AUD.brown,"lowpass",420,0.22,pg);
+ AUD.voices=[];var base=[105,118,132,150,190,215];
+ for(var i=0;i<base.length;i++){var o=c.createOscillator();o.type="sawtooth";o.frequency.value=base[i];var f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=600;f.Q.value=5;
+  var f2=c.createBiquadFilter();f2.type="bandpass";f2.frequency.value=1600;f2.Q.value=6;var g=c.createGain();g.gain.value=0;var vg=c.createGain();vg.gain.value=0.075;
+  o.connect(f);f.connect(g);o.connect(f2);f2.connect(g);g.connect(vg);vg.connect(pg);o.start();
+  var ns=c.createBufferSource();ns.buffer=AUD.white;ns.loop=true;var nf=c.createBiquadFilter();nf.type="bandpass";nf.frequency.value=1800;nf.Q.value=1.2;var ng=c.createGain();ng.gain.value=0;ns.connect(nf);nf.connect(ng);ng.connect(pg);ns.start();
+  AUD.voices.push({o:o,f:f,f2:f2,g:g,ng:ng,nf:nf,base:base[i],next:c.currentTime+Math.random()*2})}
+ /* fire: low roar + slowly wandering mid hiss, crackles are scheduled per frame */
+ loopNoise(c,AUD.brown,"lowpass",260,0.9,fg);
+ var hs=c.createBufferSource();hs.buffer=AUD.brown;hs.loop=true;var hf=c.createBiquadFilter();hf.type="bandpass";hf.frequency.value=900;hf.Q.value=0.8;var hg=c.createGain();hg.gain.value=0.12;hs.connect(hf);hf.connect(hg);hg.connect(fg);hs.start();AUD.fireHiss=hg;
+ AUD.pubNext=0;AUD.laughAt=c.currentTime+8;AUD.clinkAt=c.currentTime+5;AUD.fireWob=0;
+}
+function pubTick(c,fireLevel){
+ var t=c.currentTime,i,v;
+ for(i=0;i<AUD.voices.length;i++){v=AUD.voices[i];if(t<v.next)continue;
+  if(Math.random()<0.6){var d=0.09+Math.random()*0.24,f1=330+Math.random()*520,pit=v.base*(0.92+Math.random()*0.2);
+   v.o.frequency.setTargetAtTime(pit,t,0.03);v.f.frequency.setTargetAtTime(f1,t,0.02);v.f2.frequency.setTargetAtTime(f1*2.6+Math.random()*300,t,0.02);v.nf.frequency.setTargetAtTime(1200+Math.random()*2400,t,0.02);
+   v.g.gain.setTargetAtTime(0.55+Math.random()*0.45,t,0.025);v.g.gain.setTargetAtTime(0,t+d,0.035);v.ng.gain.setTargetAtTime(0.012,t,0.02);v.ng.gain.setTargetAtTime(0,t+d,0.03);
+   v.next=t+d+0.03+Math.random()*0.12}
+  else v.next=t+0.5+Math.random()*2}
+ /* laughter: a short run of "ha"s */
+ if(t>AUD.laughAt){var ln=3+Math.floor(Math.random()*3),lv=AUD.voices[Math.floor(Math.random()*AUD.voices.length)],lf=0.11+Math.random()*0.03;
+  for(i=0;i<ln;i++){var at=t+i*lf*1.6;lv.f.frequency.setTargetAtTime(700,at,0.01);lv.o.frequency.setTargetAtTime(lv.base*1.5*(1-i*0.04),at,0.01);lv.g.gain.setTargetAtTime(1,at,0.01);lv.g.gain.setTargetAtTime(0,at+lf,0.02)}
+  lv.next=t+ln*lf*1.6+0.4;AUD.laughAt=t+9+Math.random()*16}
+ /* glass clink */
+ if(t>AUD.clinkAt){var co=c.createOscillator(),cg=c.createGain(),fr=2600+Math.random()*1800;co.type="sine";co.frequency.value=fr;cg.gain.setValueAtTime(0,t);cg.gain.linearRampToValueAtTime(0.05,t+0.004);cg.gain.exponentialRampToValueAtTime(0.0008,t+0.3);co.connect(cg);cg.connect(AUD.pubG);co.start(t);co.stop(t+0.35);
+  var co2=c.createOscillator(),cg2=c.createGain();co2.type="sine";co2.frequency.value=fr*1.5;cg2.gain.setValueAtTime(0.025,t);cg2.gain.exponentialRampToValueAtTime(0.0008,t+0.18);co2.connect(cg2);cg2.connect(AUD.pubG);co2.start(t);co2.stop(t+0.2);
+  AUD.clinkAt=t+4+Math.random()*9}
+ /* fire crackle: bursts of filtered noise, the odd louder pop */
+ if(fireLevel>0.02){
+  if(t>AUD.fireWob){AUD.fireHiss.gain.setTargetAtTime(0.06+Math.random()*0.16,t,0.25);AUD.fireWob=t+0.3+Math.random()*0.5}
+  while(AUD.pubNext<t+0.08){var bt=Math.max(t,AUD.pubNext),big=Math.random()<0.12,bs=c.createBufferSource();bs.buffer=AUD.white;
+   var bf=c.createBiquadFilter();bf.type=big?"bandpass":"highpass";bf.frequency.value=big?900+Math.random()*900:1800+Math.random()*3200;bf.Q.value=big?1.4:0.7;
+   var bg=c.createGain(),dur=big?0.05+Math.random()*0.05:0.006+Math.random()*0.02,lv2=big?0.5+Math.random()*0.4:0.08+Math.random()*0.35;
+   bg.gain.setValueAtTime(0,bt);bg.gain.linearRampToValueAtTime(lv2,bt+0.002);bg.gain.exponentialRampToValueAtTime(0.001,bt+dur);
+   bs.connect(bf);bf.connect(bg);bg.connect(AUD.fireG);bs.start(bt,Math.random()*1.5,dur+0.02);
+   AUD.pubNext=bt+(big?0.15:0.03)+Math.random()*0.16}}
 }
 function loadCinemaAmb(c){
  try{
@@ -2699,13 +2741,16 @@ function audioTick(){
  if(AUD.beepG)AUD.beepG.gain.setTargetAtTime(0.9*bp*bp,c.currentTime,0.15);
  if(AUD.vinylG){var t3=c.currentTime;AUD.vinylG.gain.setTargetAtTime(1.3*vp*vp,t3,0.25);AUD.vinylLp.frequency.setTargetAtTime(500*Math.pow(36,vp),t3,0.25)}
  if(AUD.streetG)AUD.streetG.gain.setTargetAtTime(scene!=="street"?0:(blocking?0.06:0.16),c.currentTime,0.3);
+ if(AUD.pubG){var tp=c.currentTime,inPub=scene==="pub",pfx=player.x+12,pfy=player.y+30,fd=Math.sqrt(Math.pow((pfx-20)*0.6,2)+Math.pow(pfy-250,2)),fl=inPub?Math.max(0.12,1-fd/230):0;if(roomId)fl*=0.4;
+  AUD.pubG.gain.setTargetAtTime(inPub?(roomId?0.3:(blocking?0.45:0.8)):0,tp,0.4);AUD.fireG.gain.setTargetAtTime(inPub?fl*0.7:0,tp,0.3);
+  if(inPub&&started&&c.state==="running")pubTick(c,fl)}
  if(AUD.arcG){var ta=c.currentTime,ar=scene==="arcade";AUD.arcG.gain.setTargetAtTime(ar?(roomId?0.25:(blocking?0.5:0.95)):0,ta,0.35);
   if(AUD.arcSongG)AUD.arcSongG.gain.setTargetAtTime(ar&&!roomId?(blocking?0.12:0.3):0,ta,0.35)}
  if(AUD.cinG)AUD.cinG.gain.setTargetAtTime(scene==="cinema"?(blocking?0.5:0.9):0,c.currentTime,0.35);
  if(AUD.studioG){var ps=(scene==="street"&&!roomId)?Math.max(0,1-zd(156,454)/140):0,tS=c.currentTime;
   AUD.studioG.gain.setTargetAtTime(scene==="studio"?(blocking?0.4:0.85):0.5*ps*ps,tS,0.35);
   if(AUD.studioLp)AUD.studioLp.frequency.setTargetAtTime(scene==="studio"?(blocking?2500:18000):350+250*ps,tS,0.35)}
- if(!started){var tm0=c.currentTime;["crowdG","stageG","beepG","streetG","cinG","studioG","songG","arcG","arcSongG"].forEach(function(k){if(AUD[k])AUD[k].gain.setTargetAtTime(0,tm0,0.1)});
+ if(!started){var tm0=c.currentTime;["crowdG","stageG","beepG","streetG","cinG","studioG","songG","arcG","arcSongG","pubG","fireG"].forEach(function(k){if(AUD[k])AUD[k].gain.setTargetAtTime(0,tm0,0.1)});
   if(AUD.vinylG){AUD.vinylG.gain.setTargetAtTime(1.1,tm0,0.4);AUD.vinylLp.frequency.setTargetAtTime(AUD.menuF||18000,tm0,0.45)}}
  if(AUD.songG){
   var tt=c.currentTime;
