@@ -42,6 +42,7 @@ function doPost(e) {
   };
   const email = String(p.email || '').trim().toLowerCase().slice(0, 120);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return done_();
+  if (/^[=+\-]/.test(email)) return done_();           // never write anything Sheets would run as a formula
   if (p.consent !== 'yes') return done_();             // no consent, store nothing
 
   const row = {
