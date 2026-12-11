@@ -64,6 +64,10 @@ input[aria-invalid=true]{border-color:var(--hot)}
 .hp{position:absolute;left:-9999px}
 .event{display:grid;gap:4px;margin:0 0 4px;padding:12px 14px;border:3px solid var(--line);background:#0b0304}
 .event b{font:11px/1.5 var(--px);color:var(--gold);letter-spacing:.5px}.event span{color:var(--ink)}.event small{color:var(--mute);font-size:14px}
+.event .warn{font:inherit;color:var(--hot);letter-spacing:0}
+.rules{padding:12px 14px;border:3px dashed var(--red);margin:10px 0 4px}.rules b{font:11px/1.5 var(--px);color:var(--hot)}
+.rules ol{margin:8px 0 0;padding-left:22px;display:grid;gap:2px}.rules li{color:var(--ink)}
+.optin{border:3px solid var(--gold);background:#1c0a06;padding:12px 14px}.optin strong{display:block;font:11px/1.6 var(--px);color:var(--gold);margin-bottom:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tick{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--ink);cursor:pointer}
 .tick input{flex:0 0 auto;width:24px;height:24px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--red);cursor:pointer}
@@ -113,7 +117,12 @@ body.pol .page{display:none}body.pol .policy{display:block}
             <b>ROLLER ALBUM SHOOT</b>
             <span id="evWhen">Tuesday 19 January 2027</span>
             <span id="evWhere">Hideout Bar, 90 Hackney Wick, London</span>
+            <small>Doors 7pm &middot; shooting starts 7:30pm &middot; <b class="warn">no entry after 8pm</b> &middot; ends 10:30pm</small>
             <small>Free entry, limited space. Come and be part of the album: the night is being filmed.</small>
+          </div>
+          <div class="rules" aria-label="House rules">
+            <b>HOUSE RULES</b>
+            <ol><li>No phones</li><li>Dance like nobody is watching</li><li>Wish MATTII a happy birthday</li></ol>
           </div>
           <form id="fanForm" novalidate>
             <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -132,9 +141,12 @@ body.pol .page{display:none}body.pol .policy{display:block}
               <input id="contact" name="contact" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="07700 900123" maxlength="120" required aria-labelledby="contactLabel">
             </div>
             <label class="tick"><input type="checkbox" id="plusTick"> Bringing a plus one</label>
-            <label for="plusName" id="plusRow" hidden>Their full name<input id="plusName" maxlength="80" autocomplete="off"></label>
+            <div id="plusRow" hidden style="display:grid;gap:14px">
+              <label for="plusName">Plus one's full name<input id="plusName" maxlength="80" autocomplete="off"></label>
+              <label for="plusEmail">Plus one's email<input id="plusEmail" type="email" inputmode="email" maxlength="120" autocomplete="off"></label>
+            </div>
             <label class="tick"><input type="checkbox" id="filmTick" required> <span id="filmText"></span></label>
-            <label class="tick"><input type="checkbox" id="listTick"> <span><span id="fine"></span> <small>Optional. You'll get your ticket either way.</small></span></label>
+            <label class="tick optin"><input type="checkbox" id="listTick"> <span><strong>JOIN THE ROLLER LIST</strong><span style="display:block;margin-bottom:4px">First to hear about new music, secret shows and presales.</span><span id="fine"></span> <small>Optional, and you'll get your ticket either way.</small></span></label>
             <div class="msg" id="msg" role="status" aria-live="polite"></div>
             <button class="btn" type="submit" id="go">GET FREE TICKETS</button>
             <p class="fine">We use your details to run the guest list and contact you about this event. We also note your rough town from your internet connection and never keep your IP address. <a href="/fans/#privacy">Privacy policy</a></p>
@@ -165,7 +177,7 @@ const CONFIG = {
   // Google Apps Script web app URL (ends in /exec). Empty = the form shows "not open yet" and stores nothing.
   sheetUrl: "https://script.google.com/macros/s/AKfycbxqBl1WgUabjCBXovYcaOCQ-55YW9v3QRG6BPqWDRCQsZ40xWoOwp0P5z63e5Zn8TkkXg/exec",
   // The event. Fill in start/end ("19:00") when the time is confirmed; blank shows "Time TBC" and the calendar file is all-day.
-  event: { id: "album-shoot", title: "Roller album shoot", date: "2027-01-19", start: "", end: "",
+  event: { id: "album-shoot", title: "Roller album shoot", date: "2027-01-19", start: "19:00", end: "22:30",
            venue: "Hideout Bar, 90 Hackney Wick, London" },
   spotify: "https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",
   instagram: "https://www.instagram.com/rollerhq/",
@@ -175,8 +187,8 @@ const CONFIG = {
 };
 // Keep these word for word the same as setup/fan-signups.gs, so the Sheet records exactly what people agreed to.
 const WORDING = {
-  phone: "Also keep me on the Roller list: Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.",
-  email: "Also keep me on the Roller list: Roller can email me about new music, shows, presales and merch. I can unsubscribe any time."
+  phone: "Yes, Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.",
+  email: "Yes, Roller can email me about new music, shows, presales and merch. I can unsubscribe any time."
 };
 const FILMING = "I know the event is being filmed for Roller's album content and I may appear in photos and video that Roller shares.";
 
@@ -187,7 +199,7 @@ $("filmText").textContent = FILMING;
 const EV = CONFIG.event;
 const evDate = new Date(EV.date + "T12:00:00");
 const niceDate = evDate.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", "");
-$("evWhen").textContent = niceDate + (EV.start ? ", " + EV.start + (EV.end ? " to " + EV.end : "") : ", time TBC");
+$("evWhen").textContent = niceDate + (EV.start ? "" : ", time TBC");
 $("evWhere").textContent = EV.venue;
 $("plusTick").addEventListener("change", () => { $("plusRow").hidden = !$("plusTick").checked; if ($("plusTick").checked) $("plusName").focus(); });
 for (const [id, key] of [["spNav", "spotify"], ["igNav", "instagram"], ["ytNav", "youtube"], ["ttNav", "tiktok"]]) {
@@ -347,8 +359,10 @@ form.addEventListener("submit", async e => {
   }
   if ($("plusTick").checked) {
     const pn = $("plusName").value.trim();
+    const pe = $("plusEmail").value.trim();
     if (!pn) return bad($("plusName"), "Please add your plus one's name, or untick the box.");
-    body.set("plus_one", pn);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pe)) return bad($("plusEmail"), "Please add your plus one's email, or untick the box.");
+    body.set("plus_one", pn); body.set("plus_one_email", pe);
   }
   if (!$("filmTick").checked) return bad($("filmTick"), "Please tick to say you know the night is being filmed.");
   body.set("filming", "yes");
@@ -367,9 +381,9 @@ form.addEventListener("submit", async e => {
     $("doneTitle").textContent = wait ? "YOU'RE ON THE WAITING LIST" : "YOU'RE ON THE LIST!";
     $("doneText").textContent = "Thanks " + first + ". " + (wait
       ? "It's full right now, but we'll " + (mode === "phone" ? "text" : "email") + " you if a space opens up."
-      : (/already/.test(status) ? "You'd already got your name down, so you're all set. " : "") + "Your name" + ($("plusTick").checked ? " and your plus one's are" : " is") + " on the door. We'll " + (mode === "phone" ? "text" : "email") + " you closer to the day.");
+      : (/already/.test(status) ? "You'd already got your name down, so you're all set. " : "") + "Your name" + ($("plusTick").checked ? " and your plus one's are" : " is") + " on the door. Doors 7pm, and no entry after 8pm. We'll " + (mode === "phone" ? "text" : "email") + " you closer to the day.");
     $("formWrap").hidden = true; $("doneBox").hidden = false; $("doneBox").focus();
-    for (const id of ["first", "surname", "plusName"]) $(id).value = ""; contact.value = "";
+    for (const id of ["first", "surname", "plusName", "plusEmail"]) $(id).value = ""; contact.value = "";
     if (pixelOn && window.fbq) { try { fbq("track", "Lead", { content_name: "Album shoot tickets" }); } catch (x) {} }
     cheer = 1;
   } catch (err) { say("That didn't go through. Please check your connection and try again.", true); }

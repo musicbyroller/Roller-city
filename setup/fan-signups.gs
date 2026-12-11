@@ -18,8 +18,8 @@
  * request goes on the "Guest list" tab, and the person is also added to (or
  * matched with) the Fans tab, tagged with the event id. They only get
  * marketing consent if they ticked "keep me on the Roller list".
- * Capacity: Script properties > CAP_<EVENT ID> (e.g. CAP_ALBUM_SHOOT = 80),
- * counted in tickets (a plus-one is 2). Default 80. Full = waiting list.
+ * Capacity: Script properties > CAP_<EVENT ID> (e.g. CAP_ALBUM_SHOOT = 120),
+ * counted in tickets (a plus-one is 2). Default: the cap in EVENTS. Full = waiting list.
  */
 
 const SHEET_NAME = 'Fans';
@@ -33,12 +33,15 @@ const CONSENT_WORDING = "By pressing Join the list, I agree Roller can email me 
 const TEXT_CONSENT_WORDING = "By pressing Join the list, I agree Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.";
 // Free ticket events. Add one here, and a page posting event=<id>, to run another.
 const EVENTS = {
-  'album-shoot': { name: 'Roller album shoot, Hideout Bar, Hackney Wick, Tue 19 Jan 2027', cap: 80 }
+  'album-shoot': { name: 'Roller album shoot, Hideout Bar, Hackney Wick, Tue 19 Jan 2027', cap: 120 }
 };
 const GUEST_SHEET = 'Guest list';
-const GUEST_HEADERS = ['Requested', 'Event', 'First name', 'Surname', 'Email', 'Phone', 'Plus one', 'Tickets',
+const GUEST_HEADERS = ['Requested', 'Event', 'First name', 'Surname', 'Email', 'Phone', 'Plus one', 'Plus one email', 'Tickets',
   'Status', 'Filming OK', 'Joined list', 'Came from', 'City', 'Country'];
 const FILMING_WORDING = "I know the event is being filmed for Roller's album content and I may appear in photos and video that Roller shares.";
+// Opt-in wording on event pages (shoot/index.html WORDING): a separate, unticked box next to the ticket form.
+const EVENT_CONSENT_WORDING = "Ticked on an event page: Yes, Roller can email me about new music, shows, presales and merch. I can unsubscribe any time.";
+const EVENT_TEXT_CONSENT_WORDING = "Ticked on an event page: Yes, Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.";
 const STOP_WORDS = ['STOP', 'STOPALL', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'REVOKE', 'OPTOUT'];
 const START_WORDS = ['START', 'YES', 'UNSTOP'];
 
@@ -145,7 +148,7 @@ function used_(g, id) {
   const last = g.getLastRow();
   if (last < 2) return 0;
   return g.getRange(2, 1, last - 1, GUEST_HEADERS.length).getValues()
-    .filter(r => r[1] === id && r[8] === 'confirmed').reduce((n, r) => n + (Number(r[7]) || 1), 0);
+    .filter(r => r[1] === id && r[9] === 'confirmed').reduce((n, r) => n + (Number(r[8]) || 1), 0);
 }
 
 function ticket_(p) {
@@ -164,6 +167,9 @@ function ticket_(p) {
   if ((!email && !phone) || !first || p.filming !== 'yes') return json_({ status: 'invalid' });
   const optIn = p.list_optin === 'yes';
   const plus = clean(p.plus_one, 80);
+  let plusEmail = String(p.plus_one_email || '').trim().toLowerCase().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(plusEmail) || /^[=+\-]/.test(plusEmail)) plusEmail = '';
+  if (plus && !plusEmail) return json_({ status: 'invalid' });   // plus ones need a name AND an email
   const tickets = plus ? 2 : 1;
   const city = clean(p.geo_city, 60), country = clean(p.geo_country, 60);
   const locFrom = city || country ? (p.geo_from === 'timezone' ? 'timezone' : 'ip') : '';
@@ -178,10 +184,10 @@ function ticket_(p) {
     const mine = gv.find(r => r[1] === id && ((email && String(r[4]).toLowerCase() === email) || (phone && norm_(r[5]) === phone)));
     let status;
     if (mine) {
-      status = 'already-' + mine[8];
+      status = 'already-' + mine[9];
     } else {
       status = used_(g, id) + tickets <= cap_(id) ? 'confirmed' : 'waiting list';
-      g.appendRow([now, id, first, last, email, phone ? "'" + phone : '', plus, tickets, status,
+      g.appendRow([now, id, first, last, email, phone ? "'" + phone : '', plus, plus ? plusEmail : '', tickets, status,
         'yes: ' + FILMING_WORDING, optIn ? 'yes' : 'no', clean(p.source, 40), city, country]);
     }
 
@@ -196,15 +202,15 @@ function ticket_(p) {
       const r = i + 2, prev = vals[i], keep = (n, v) => prev[n] || v;
       sh.getRange(r, 2, 1, 5).setValues([[keep(1, first), keep(2, last), keep(3, email), keep(4, phone ? "'" + phone : ''), keep(5, city)]]);
       if (!prev[17] && country) sh.getRange(r, 18, 1, 2).setValues([[country, prev[18] || locFrom]]);
-      if (emailYes) sh.getRange(r, 7, 1, 2).setValues([['yes', CONSENT_WORDING]]);
-      if (textYes) { sh.getRange(r, 12, 1, 2).setValues([['yes', TEXT_CONSENT_WORDING]]); sh.getRange(r, 15).setValue(''); }
+      if (emailYes) sh.getRange(r, 7, 1, 2).setValues([['yes', EVENT_CONSENT_WORDING]]);
+      if (textYes) { sh.getRange(r, 12, 1, 2).setValues([['yes', EVENT_TEXT_CONSENT_WORDING]]); sh.getRange(r, 15).setValue(''); }
       const tags = String(prev[15] || '').split(',').map(t => t.trim()).filter(String);
       if (tags.indexOf(id) < 0) sh.getRange(r, 16).setValue(tags.concat(id).join(', '));
       sh.getRange(r, 11).setValue(now);
     } else {
       sh.appendRow([now, first, last, email, phone ? "'" + phone : '', city,
-        emailYes ? 'yes' : 'no', emailYes ? CONSENT_WORDING : '', id, clean(p.page, 60), now,
-        textYes ? 'yes' : 'no', textYes ? TEXT_CONSENT_WORDING : '', '', '', id, '',
+        emailYes ? 'yes' : 'no', emailYes ? EVENT_CONSENT_WORDING : '', id, clean(p.page, 60), now,
+        textYes ? 'yes' : 'no', textYes ? EVENT_TEXT_CONSENT_WORDING : '', '', '', id, '',
         country, locFrom]);
     }
     return json_({ status: status });
