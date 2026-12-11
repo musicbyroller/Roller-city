@@ -68,7 +68,7 @@ main{padding:24px clamp(16px,3vw,36px) 60px;min-width:0}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid #2a0d0c;vertical-align:middle}
-tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
+tr.click,.kpi.click{cursor:pointer}.kpi.click:hover{border-color:var(--red)}tr.click:hover td{background:var(--panel2)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .pill.ok{color:var(--ok);border-color:#24502f}.pill.red{color:var(--red);border-color:#5a1a12}.pill.blue{color:var(--blue);border-color:#1d3b55}.pill.warn{color:var(--warn);border-color:#5a4512}
@@ -224,6 +224,7 @@ function compliant(body) {
 }
 
 /* ============ Fan score: simple, explainable ============ */
+const MERCH_BIG_SPEND = 50;
 const SCORE_TAGS = { "saw-live": 20, "gig": 20, "merch": 20, "vinyl": 15, "presaved": 10, "vip": 10, "disco": 10, "crew": 10 };
 const IRL_SOURCES = /gig|disco|flyer|vinyl|poster|qr|hoxton|club|show/;
 function score(f) {
@@ -234,8 +235,13 @@ function score(f) {
   if (f.birthday) parts.push(["Gave their birthday", 5]);
   if (f.updated && f.signedUp && new Date(f.updated) - new Date(f.signedUp) > day) parts.push(["Came back and signed up again", 10]);
   if (IRL_SOURCES.test(f.source || "")) parts.push(["Found you in real life (" + f.source + ")", 10]);
-  let tagPts = 0;
-  for (const t of f.tags || []) { const p = SCORE_TAGS[t] || 5; tagPts += p; parts.push(["Tag: " + t, p]); }
+  const mo = f.merch;
+  if (mo && mo.orders) {
+    parts.push(["Bought merch (" + mo.orders + (mo.orders === 1 ? " order" : " orders") + ")", 25]);
+    if (mo.orders > 1) parts.push(["Bought again", Math.min(20, (mo.orders - 1) * 10)]);
+    if (mo.spend >= MERCH_BIG_SPEND) parts.push(["Spent " + gbp(mo.spend) + " in total", 10]);
+  }
+  for (const t of f.tags || []) { if (t === "merch" && mo && mo.orders) continue; parts.push(["Tag: " + t, SCORE_TAGS[t] || 5]); }
   const total = Math.min(100, parts.reduce((a, p) => a + p[1], 0));
   return { total, parts, level: total >= 50 ? "Superfan" : total >= 25 ? "Fan" : "New" };
 }
@@ -254,7 +260,8 @@ const FILTERS = {
   score:    { group: "Fan", label: "Fan level", make: () => ({ type: "score", level: "Superfan" }) },
   tag:      { group: "Fan", label: "Tag", make: () => ({ type: "tag", values: [] }) },
   birthday: { group: "Fan", label: "Birthday month", make: () => ({ type: "birthday", months: [new Date().getMonth() + 1] }) },
-  code:     { group: "Fan", label: "Has presale code", make: () => ({ type: "code", has: true }) }
+  code:     { group: "Fan", label: "Has presale code", make: () => ({ type: "code", has: true }) },
+  merch:    { group: "Fan", label: "Bought merch", make: () => ({ type: "merch", how: "any" }) }
 };
 function match(f, c) {
   switch (c.type) {
@@ -268,6 +275,7 @@ function match(f, c) {
     case "tag": return !c.values.length || c.values.some(t => (f.tags || []).includes(t));
     case "birthday": { const m = /^\d{1,2}\/(\d{1,2})$/.exec(f.birthday || ""); return !!m && c.months.includes(Number(m[1])); }
     case "code": return ((f.codes || []).length > 0) === !!c.has;
+    case "merch": { const o = f.merch ? f.merch.orders : 0, sp = f.merch ? f.merch.spend : 0; return c.how === "none" ? !o : c.how === "repeat" ? o >= 2 : c.how === "big" ? sp >= MERCH_BIG_SPEND : o >= 1; }
   }
   return true;
 }
@@ -285,6 +293,7 @@ function describe(c) {
     case "tag": return c.values.length ? "Tagged " + c.values.join(" or ") : "Any tag";
     case "birthday": return "Birthday in " + c.months.map(m => MONTHS[m - 1]).join(", ");
     case "code": return c.has ? "Has a presale code" : "No presale code yet";
+    case "merch": return { any: "Bought merch", repeat: "Bought merch 2+ times", big: "Spent " + gbp(MERCH_BIG_SPEND) + "+ on merch", none: "Never bought merch" }[c.how] || "Bought merch";
   }
   return "";
 }
@@ -308,6 +317,7 @@ const NAV_OF = { build: "audiences", text: "email", history: "email" };
 const SUBNAV = { audiences: [["audiences", "Saved audiences"], ["build", "+ Build new"]], email: [["email", "Email"], ["text", "Text"], ["history", "Sent"]] };
 function subnav() { const g = SUBNAV[NAV_OF[S.page] || S.page]; return g ? `<div class="subnav" role="tablist">${g.map(([k, l]) => `<button role="tab" data-sub="${k}"${k === S.page ? ' aria-current="page"' : ""}>${l}</button>`).join("")}</div>` : ""; }
 document.addEventListener("click", e => { const b = e.target.closest("[data-sub],[data-act]"); if (!b) return; const k = b.dataset.sub || b.dataset.act;
+  if (k === "merchbuyers") { S.draft = { id: "", name: "Merch buyers", filters: [FILTERS.merch.make()], pinned: false }; S.tab = "list"; return go("build"); }
   if (k === "build" || k === "findplace") { S.draft = { id: "", name: "", filters: [], pinned: false }; S.tab = k === "findplace" ? "map" : "filters"; return go("build"); }
   go(k); });
 function go(p) {
@@ -333,6 +343,7 @@ VIEWS.home = () => {
   const new30 = all.filter(f => f.signedUp && now - new Date(f.signedUp) <= 30 * day).length;
   const prev30 = all.filter(f => f.signedUp && now - new Date(f.signedUp) > 30 * day && now - new Date(f.signedUp) <= 60 * day).length;
   const supers = all.filter(f => score(f).level === "Superfan").length;
+  const buyers = all.filter(f => f.merch && f.merch.orders);
   const change = prev30 ? Math.round((new30 - prev30) / prev30 * 100) : null;
   const pinned = D.segments.filter(s => s.pinned);
   const cities = topCities().slice(0, 8), srcs = topSources().slice(0, 8);
@@ -345,6 +356,8 @@ VIEWS.home = () => {
   if (!D.texting.enabled) recs.push(["Switch on texting", "Add your Twilio number in Setup. Until then nothing can be sent.", "setup"]);
   if (cities[0]) recs.push(["Plan a show in " + cities[0][0], fmt(cities[0][1]) + " fans live there. Build an audience to announce it.", "build:city:" + cities[0][0]]);
   if (bMonth) recs.push(["Birthdays this month", fmt(bMonth) + " fans have a birthday in " + MONTHS[new Date().getMonth()] + ".", "build:birthday"]);
+  if (buyers.length) recs.push(["Thank your merch buyers", fmt(buyers.length) + " fans have bought from the shop. Give them first dibs on the next drop.", "build:merch"]);
+  else if (!(D.merch && D.merch.connected)) recs.push(["Count merch buyers", "Connect Shopify in Setup so buyers score as superfans.", "setup"]);
   if (supers) recs.push(["Thank your superfans", fmt(supers) + " superfans. Give them presale codes first.", "build:super"]);
   $("main").innerHTML = banner() + `
   <div class="head"><div><h1>Hi, Roller</h1><p>Here's how your fanbase is growing.</p></div>
@@ -357,7 +370,7 @@ VIEWS.home = () => {
   </div>
   <div class="grid kpis">
     <div class="card kpi hi"><div class="l">Contactable fans</div><div class="v">${fmt(all.length)}</div><div class="s">${fmt(emailable)} by email · ${fmt(textable)} by text</div></div>
-    <div class="card kpi"><div class="l">Can be texted</div><div class="v">${fmt(textable)}</div><div class="s">${pct(textable, all.length)}% of fans</div></div>
+    <div class="card kpi click" data-act="merchbuyers" role="button" tabindex="0"><div class="l">Merch buyers</div><div class="v">${fmt(buyers.length)}</div><div class="s">${buyers.length ? gbp(buyers.reduce((a, f) => a + f.merch.spend, 0)) + " spent · " + pct(buyers.length, all.length) + "% of fans" : D.merch && D.merch.orders ? "No orders match a fan yet" : "Connect Shopify in Setup"}</div></div>
     <div class="card kpi"><div class="l">New in 30 days</div><div class="v">${fmt(new30)}</div><div class="s">${change === null ? "Nothing to compare yet" : (change >= 0 ? "Up " : "Down ") + Math.abs(change) + "% on the 30 days before"}</div></div>
     <div class="card kpi"><div class="l">Superfans</div><div class="v">${fmt(supers)}</div><div class="s">Fan score 50 or more</div></div>
   </div>
@@ -521,6 +534,7 @@ function openFan(id) {
    <tr><td class="muted">Birthday</td><td>${esc(f.birthday || "not given")}</td></tr>
    <tr><td class="muted">Email</td><td>${f.emailsStopped ? '<span class="pill warn">Unsubscribed ' + esc(dateGB(f.emailsStopped)) + '</span>' : canEmail(f) ? '<span class="pill ok">Consented</span>' : '<span class="pill">No email</span>'}</td></tr>
    <tr><td class="muted">Texts</td><td>${canText(f) ? '<span class="pill blue">Opted in</span>' : f.textsStopped ? '<span class="pill warn">Replied STOP ' + esc(dateGB(f.textsStopped)) + '</span>' : '<span class="pill">Not opted in</span>'}</td></tr>
+   <tr><td class="muted">Merch</td><td>${f.merch ? `${f.merch.orders} ${f.merch.orders === 1 ? "order" : "orders"} · ${gbp(f.merch.spend)} · last ${esc(dateGB(f.merch.last))}${f.merch.items.length ? '<div class="small dim">' + esc(f.merch.items.join(" · ")) + "</div>" : ""}` : '<span class="dim">no orders found</span>'}</td></tr>
    <tr><td class="muted">Presale codes</td><td>${(f.codes || []).map(c => `<span class="pill">${esc(c.code)} · ${esc(c.label)}</span>`).join(" ") || "none"}</td></tr>
   </tbody></table>
   <h3 style="margin:18px 0 8px">Fan score: ${s.total} (${s.level})</h3>
@@ -529,7 +543,7 @@ function openFan(id) {
   <p class="small dim" style="margin:0 0 8px">Tap to add or remove. Tags like saw-live and merch raise the fan score.</p>
   <div class="chips" id="tagchips">${allTags().map(t => `<button class="chip" aria-pressed="${(f.tags || []).includes(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
   <div class="row" style="margin-top:8px"><input type="text" id="newtag" placeholder="New tag, e.g. hoxton-shoot" aria-label="New tag"><button class="btn small" id="addtag">Add</button></div>
-  <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email or phone to the "Do not contact" tab in the Sheet and delete their row in Fans.</p>`;
+  <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email or phone to the "Do not contact" tab in the Sheet, delete their row in Fans and any rows of theirs in Merch orders.</p>`;
   dr.hidden = false;
   $("dclose").onclick = closeDrawer; $("dclose").focus();
   const save = async tags => { try { f.tags = await api("setTags", f.id, tags); openFan(f.id); toast("Tags saved"); } catch (e) { fail(e); } };
@@ -556,6 +570,7 @@ VIEWS.audiences = () => {
 
 const STARTERS = () => { const top = topCities()[0] ? topCities()[0][0] : "London"; return [
   ["Superfans", () => [FILTERS.score.make()]],
+  ["Merch buyers", () => [FILTERS.merch.make()]],
   ["Everyone who can be texted", () => [FILTERS.canText.make()]],
   ["Near " + top, () => [{ type: "near", city: top, miles: 30 }]],
   ["Birthdays in " + MONTHS[new Date().getMonth()], () => [FILTERS.birthday.make()]],
@@ -610,6 +625,7 @@ function editor(c, i, cities, srcs) {
     case "score": return `<select data-set="level" aria-label="Fan level">${["Superfan", "Fan", "New"].map(l => `<option value="${l}"${c.level === l ? " selected" : ""}>${l === "Fan" ? "Fan or Superfan (25+)" : l === "Superfan" ? "Superfan (50+)" : "New (under 25)"}</option>`).join("")}</select>`;
     case "tag": return chips("values", allTags());
     case "birthday": return `<div class="chips">${MONTHS.map((m, j) => `<button class="chip" data-k="months" data-v="${j + 1}" aria-pressed="${c.months.includes(j + 1)}">${m}</button>`).join("")}</div>`;
+    case "merch": return `<select data-set="how" aria-label="Merch">${[["any", "Has bought anything"], ["repeat", "Bought 2 or more times"], ["big", "Spent " + gbp(MERCH_BIG_SPEND) + " or more"], ["none", "Never bought"]].map(([v, l]) => `<option value="${v}"${c.how === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
     case "code": return `<select data-set="has" aria-label="Has a code"><option value="true"${c.has ? " selected" : ""}>Has a code</option><option value="false"${!c.has ? " selected" : ""}>Has no code yet</option></select>`;
   }
   return "";
@@ -891,6 +907,52 @@ VIEWS.history = () => {
 };
 
 const setupLeft = () => [D.texting.hasCreds, D.texting.hasSender, D.texting.testNumbers > 0, D.texting.enabled, D.emailing.hasKey, D.emailing.hasSender, D.emailing.testEmails > 0, D.emailing.enabled].filter(x => !x).length;
+function merchCard() {
+  const m = D.merch || {}, matched = fans().filter(f => f.merch && f.merch.orders).length;
+  return `<ul class="checks">
+    <li class="${m.connected ? "" : "no"}">${m.connected ? "Connected to " + esc(m.store) + ".myshopify.com" : "Not connected yet"}<div class="small dim">${m.connected ? (m.lastSync ? "Last synced " + esc(dateGB(m.lastSync)) + ". New orders come in every morning." : "Not synced yet. Press Sync now.") : "SHOPIFY_STORE, SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET (SETUP.md step 7)"}</div></li>
+    ${m.lastError ? `<li class="no">Last sync failed<div class="small dim">${esc(m.lastError)}</div></li>` : ""}
+    <li class="${m.orders ? "" : "no"}">${fmt(m.orders || 0)} orders from ${fmt(m.buyers || 0)} buyers<div class="small dim">${fmt(matched)} of them are on your fan list and get superfan points. Buyers who never joined the list are only counted, never contacted.</div></li></ul>
+  <p class="small muted">Points: first order +25, each repeat order +10 (up to +20), ${gbp(MERCH_BIG_SPEND)} or more in total +10. Cancelled and refunded orders don't count.</p>
+  <div class="row">${m.connected ? '<button class="btn primary" id="msync">Sync now</button>' : ""}<label class="btn" for="mcsv">Import orders CSV</label><input type="file" id="mcsv" accept=".csv,text/csv" hidden></div>
+  <p class="small dim" style="margin-top:8px">No connection yet? In Shopify go to Orders, Export, "All orders", CSV for Excel, then import the file here.</p>`;
+}
+/* Shopify orders CSV: one row per line item, order details on the first row of each order */
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+function shopifyOrdersFromCsv(text) {
+  const rows = parseCsv(text.replace(/^\uFEFF/, "")); const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  const col = n => head.indexOf(n);
+  const c = { name: col("name"), email: col("email"), fin: col("financial status"), total: col("total"), created: col("created at"), qty: col("lineitem quantity"), item: col("lineitem name"), bill: col("billing name"), phone: col("phone"), billPhone: col("billing phone"), cancelled: col("cancelled at"), refunded: col("refunded amount") };
+  if (c.name < 0 || c.email < 0 || c.total < 0) throw new Error("This doesn't look like a Shopify orders export. It needs Name, Email and Total columns.");
+  const by = {};
+  rows.forEach(r => {
+    const id = (r[c.name] || "").trim(); if (!id) return;
+    const o = by[id] = by[id] || { order: id, items: [] };
+    const v = k => c[k] > -1 ? (r[c[k]] || "").trim() : "";
+    if (!o.date && v("created")) { o.date = v("created"); o.email = v("email"); o.phone = v("phone") || v("billPhone"); o.name = v("bill"); o.total = parseFloat(v("total")) || 0; o.status = v("cancelled") ? "cancelled" : v("fin").toLowerCase(); }
+    if (v("item")) o.items.push((Number(v("qty")) > 1 ? v("qty") + " x " : "") + v("item"));
+  });
+  return Object.values(by).map(o => Object.assign(o, { items: o.items.join(", ") }));
+}
+function wireMerch() {
+  if ($("msync")) $("msync").onclick = async () => { $("msync").disabled = true; try { const r = await api("syncShopifyNow"); D = await api("getData"); toast("Synced: " + r.added + " new orders, " + r.updated + " updated"); VIEWS.setup(); } catch (e) { fail(e); VIEWS.setup(); } };
+  if ($("mcsv")) $("mcsv").onchange = async () => {
+    const file = $("mcsv").files[0]; if (!file) return;
+    try { const orders = shopifyOrdersFromCsv(await file.text()); if (!orders.length) throw new Error("No orders found in that file."); const r = await api("importOrders", orders); D = await api("getData"); toast("Imported " + fmt(orders.length) + " orders (" + r.added + " new)"); VIEWS.setup(); } catch (e) { fail(e); }
+  };
+}
 VIEWS.setup = () => {
   const st = D.texting;
   const item = (ok, t, help) => `<li class="${ok ? "" : "no"}">${esc(t)}${help ? `<div class="small dim">${esc(help)}</div>` : ""}</li>`;
@@ -907,8 +969,10 @@ VIEWS.setup = () => {
     ${item(D.emailing.testEmails > 0, D.emailing.testEmails + " test inbox(es)", "TEST_EMAILS, comma separated")}
     ${item(D.emailing.enabled, D.emailing.enabled ? "Sending switched on" : "Sending switched off", "EMAIL_ENABLED = yes, once a test arrived")}
   </ul></div>
+  <div class="card"><h2 style="margin-bottom:10px">Merch from Shopify</h2>${merchCard()}</div>
   <div class="card"><h2 style="margin-bottom:10px">Fan list</h2><p class="muted">All data stays in your Google Sheet. This page reads it each time you open it.</p><a class="btn" href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open the Sheet</a>
    <p class="small dim" style="margin-top:14px">Price per text used for estimates: ${gbp(D.pricePerText)} (PRICE_PER_TEXT_GBP).</p></div></div>`;
+  wireMerch();
 };
 
 /* Shared click wiring for rows and jump buttons */
@@ -924,6 +988,7 @@ function wire() {
     S.draft = { id: "", name: "", filters: [], pinned: false }; S.tab = "filters";
     if (r.indexOf("build:city:") === 0) { const c = r.slice(11); S.draft.filters = [{ type: "near", city: placeOf(c) ? titleCase(c) : "London", miles: 30 }]; S.draft.name = c + " area"; if (!placeOf(c)) S.draft.filters = [{ type: "city", op: "is", values: [c] }]; }
     if (r === "build:birthday") { S.draft.filters = [FILTERS.birthday.make()]; S.draft.name = "Birthdays in " + MONTHS[new Date().getMonth()]; }
+    if (r === "build:merch") { S.draft.filters = [FILTERS.merch.make()]; S.draft.name = "Merch buyers"; }
     if (r === "build:super") { S.draft.filters = [FILTERS.score.make()]; S.draft.name = "Superfans"; }
     go("build");
   });
@@ -944,11 +1009,13 @@ const Demo = (() => {
     const signed = new Date(Date.now() - daysAgo * day - rnd() * day);
     const mode = rnd(), text = mode < 0.45, hasMail = mode > 0.3, named = rnd() < 0.7, f = named ? pick(firsts) : "", l = named && rnd() < 0.6 ? pick(lasts) : "";
     const back = rnd() < 0.12;
-    const tags = []; if (rnd() < 0.15) tags.push("saw-live"); if (rnd() < 0.1) tags.push("merch"); if (rnd() < 0.06) tags.push("presaved");
+    const tags = []; if (rnd() < 0.15) tags.push("saw-live"); if (rnd() < 0.03) tags.push("merch"); if (rnd() < 0.06) tags.push("presaved");
     const email = hasMail ? ((f || "fan") + "." + (l || "x") + i).toLowerCase() + "@example.com" : "", phone = text ? "+447700900" + String(100 + i).slice(-3) : "";
     fansList.push({ id: email || "tel:" + phone, email, first: f, last: l, phone, city: rnd() < 0.85 ? wpick(cities) : "", consent: hasMail, textConsent: text, emailsStopped: "",
       textsStopped: text && rnd() < 0.04 ? new Date(Date.now() - 5 * day).toISOString() : "", birthday: rnd() < 0.35 ? (1 + Math.floor(rnd() * 28)) + "/" + (1 + Math.floor(rnd() * 12)) : "",
-      source: wpick(srcs), signedUp: signed.toISOString(), updated: back ? new Date(signed.getTime() + 9 * day).toISOString() : signed.toISOString(), tags, codes: [] });
+      source: wpick(srcs), signedUp: signed.toISOString(), updated: back ? new Date(signed.getTime() + 9 * day).toISOString() : signed.toISOString(), tags, codes: [], merch: null });
+    if (email && rnd() < 0.14) { const n = rnd() < 0.3 ? 2 + Math.floor(rnd() * 2) : 1, items = []; let spend = 0; for (let k = 0; k < n; k++) { const it = pick([["Roller tee", 25], ["Debut album vinyl", 28], ["Tote bag", 15], ["Mirror ball poster", 12], ["Hoodie", 45]]); items.push(it[0]); spend += it[1] + 4.5; }
+      fansList[fansList.length - 1].merch = { orders: n, spend: Math.round(spend * 100) / 100, last: new Date(Date.now() - Math.floor(rnd() * daysAgo + 1) * day).toISOString(), items }; }
   }
   const segs = [{ id: "d1", name: "London superfans", filters: [{ type: "near", city: "London", miles: 20 }, { type: "score", level: "Fan" }], pinned: true, createdBy: "demo", updated: "" },
                 { id: "d2", name: "Disco night crowd", filters: [{ type: "source", values: ["disco-night"] }], pinned: true, createdBy: "demo", updated: "" }];
@@ -956,7 +1023,7 @@ const Demo = (() => {
   const status = { enabled: false, hasCreds: false, hasSender: false, testNumbers: 0, allowInternational: false };
   const later = v => new Promise(r => setTimeout(() => r(v), 120));
   return {
-    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
+    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], merch: { connected: false, store: "", lastSync: "", lastError: "", orders: fansList.reduce((a, f) => a + (f.merch ? f.merch.orders : 0), 0) + 4, buyers: fansList.filter(f => f.merch).length + 4 }, emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
     saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },
     deleteDraft: id => { const i = drafts.findIndex(x => x.id === id); if (i > -1) drafts.splice(i, 1); return later(true); },
     prepareEmail: req => { const ok = fansList.filter(f => req.ids.includes(f.id) && canEmail(f)); return later({ token: "demo", count: ok.length, stopped: 0, status: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0 }, overLimit: ok.length > 300, confirmPhrase: "SEND " + ok.length }); },
@@ -967,6 +1034,8 @@ const Demo = (() => {
     setTags: (id, tags) => { const f = fansList.find(x => x.id === id); f.tags = tags.slice(); return later(f.tags); },
     makeCodes: (ids, label) => { let n = 0; ids.forEach(e => { const f = fansList.find(x => x.id === e); if (f && !f.codes.some(c => c.label === label)) { f.codes.push({ code: "ROLLER-" + Math.random().toString(36).slice(2, 8).toUpperCase(), label: label || "Presale" }); n++; } }); return later({ made: n, label: label || "Presale" }); },
     prepareText: req => { const final = compliant(req.body); const ok = fansList.filter(f => req.ids.includes(f.id) && canText(f)); const h = Number(new Date().toLocaleString("en-GB", { timeZone: "Europe/London", hour: "numeric", hour12: false })); return later({ token: "demo", count: ok.length, skipped: { noTextConsent: 0, stopped: 0, badNumber: 0, noCode: 0 }, body: final, segments: segments(final).seg, estCost: Math.round(ok.length * segments(final).seg * 0.045 * 100) / 100, lateNight: h >= 21 || h < 8, status, confirmPhrase: "SEND " + ok.length }); },
+    importOrders: rows => later({ added: rows.length, updated: 0 }),
+    syncShopifyNow: () => Promise.reject(new Error("This is a preview. Connect Shopify once Fan HQ is set up.")),
     sendText: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
     sendTestText: () => Promise.reject(new Error("This is a preview. Nothing can be sent."))
   };

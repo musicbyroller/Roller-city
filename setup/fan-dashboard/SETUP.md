@@ -36,7 +36,7 @@ The live sign-up script is already on the latest version (one box, mobile or ema
 If you'll each use your own Google account, also share the Sheet with both of you as **Editor** (Share button in the Sheet). Nobody else.
 
 ## 3. Run setup once
-Back in the editor, pick **setup** and press **Run**. Approve the permissions (Advanced > Go to Roller Fan HQ > Allow). It adds tabs to the Sheet: Audiences, Texts sent, Text log, Presale codes, Do not contact, Email drafts and Emails sent.
+Back in the editor, pick **setup** and press **Run**. Approve the permissions (Advanced > Go to Roller Fan HQ > Allow). It adds tabs to the Sheet: Audiences, Texts sent, Text log, Presale codes, Do not contact, Email drafts, Emails sent and Merch orders.
 
 ## 4. Publish it privately
 1. **Deploy > New deployment**, cog > **Web app**.
@@ -87,6 +87,23 @@ Newsletters go out through **Brevo**, not Gmail. Sending from Gmail through Apps
 
 How a send works: Fan HQ makes a Brevo list with exactly the fans in the audience who can be emailed, creates a campaign and sends it. You'll see each one under Campaigns in Brevo, with opens and clicks. Unsubscribes happen on Brevo's page, and Fan HQ copies them into the "Emails stopped" column so those fans are left out of everything after that.
 
+## 7. Merch buyers from Shopify (when the shop is on Shopify)
+Fans who buy merch score superfan points: first order +25, each repeat order +10 (up to +20), and £50 or more in total +10. Cancelled and refunded orders don't count. Orders land in a **Merch orders** tab and are matched to fans by email or mobile. Buyers who never joined the list are only counted, never added as fans or contacted.
+
+**Quick way, no setup:** in Shopify go to **Orders > Export**, choose "All orders" and "CSV for Excel", then in Fan HQ open **Setup > Merch from Shopify > Import orders CSV**. Re-importing is safe: orders update by order number.
+
+**Automatic daily sync:**
+1. Sign in to the Shopify **Dev Dashboard** (dev.shopify.com) with the same account that owns the store, and create an app called "Roller Fan HQ". (Shopify stopped letting new stores make "custom apps" inside the admin, so this is the route now.)
+2. On the app's version, give it the Admin API scopes **read_orders** and **read_customers**. If you want orders older than 60 days, add **read_all_orders** too. Release the version and install the app on your store.
+3. If Shopify asks about **protected customer data**, request the name, email and phone fields with the reason "Match our own shop orders to our own fan list". If a sync runs but every order comes in with a blank email, this step is what's missing.
+4. From the app's **Settings**, copy the Client ID and Client secret. In Fan HQ's **Script properties** add:
+   - `SHOPIFY_STORE` = the bit before .myshopify.com (for example `roller-merch`)
+   - `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`
+   - optional `SHOPIFY_API_VERSION` (defaults to `2026-10`)
+5. Run **setup** again. It adds a daily 6am sync. Then press **Sync now** in Fan HQ Setup.
+
+Fan HQ swaps the Client ID and secret for a 24-hour access token each time (Shopify's client credentials grant). The app and the store must be in the same Shopify organisation. If a sync fails, the reason shows in Setup.
+
 ## The rules sending follows (UK PECR and GDPR)
 Emails:
 - Only fans who joined with their email and haven't unsubscribed. This is checked again at the moment of sending.
@@ -102,7 +119,7 @@ Texts:
 - Fans whose email or phone is in the **Do not contact** tab never show up anywhere in the dashboard.
 
 ## Deleting a fan (unsubscribe or data request)
-Add their email or phone to the **Do not contact** tab, delete their row in **Fans**, and delete their rows in **Presale codes**. If they'd opted in to texts, they've usually already replied STOP, which Twilio remembers.
+Add their email or phone to the **Do not contact** tab, delete their row in **Fans**, delete their rows in **Presale codes**, and delete their rows in **Merch orders** (Shopify keeps its own order record for the shop's accounts). If they'd opted in to texts, they've usually already replied STOP, which Twilio remembers.
 
 ## Privacy policy
-The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live), Brevo (emails) and Twilio (texts). If you add or change a tool, update the policy in the same change.
+The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live), Brevo (emails), Twilio (texts) and Shopify (shop orders matched to fans). If you add or change a tool, update the policy in the same change.

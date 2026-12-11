@@ -28,6 +28,7 @@ const CODES_TAB = 'Presale codes';
 const DNC_TAB = 'Do not contact';
 const DRAFTS_TAB = 'Email drafts';
 const EMAILS_TAB = 'Emails sent';
+const MERCH_TAB = 'Merch orders';
 
 const TAB_HEADERS = {
   [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated'],
@@ -36,7 +37,8 @@ const TAB_HEADERS = {
   [CODES_TAB]: ['Fan', 'Code', 'For', 'Created', 'Created by'],
   [DNC_TAB]: ['Email', 'Phone', 'Added', 'Reason'],
   [DRAFTS_TAB]: ['Id', 'Name', 'Subject', 'Preview text', 'Blocks', 'Updated by', 'Updated'],
-  [EMAILS_TAB]: ['Sent', 'Sent by', 'Audience', 'Subject', 'Recipients', 'Brevo campaign id', 'Brevo list id']
+  [EMAILS_TAB]: ['Sent', 'Sent by', 'Audience', 'Subject', 'Recipients', 'Brevo campaign id', 'Brevo list id'],
+  [MERCH_TAB]: ['Order', 'Date', 'Email', 'Phone', 'Name', 'Items', 'Total £', 'Status', 'From', 'Imported']
 };
 
 /* ---------- Access ---------- */
@@ -81,6 +83,11 @@ function setup() {
   if (!fans) throw new Error('No "Fans" tab. Run setup() in the sign-up script first.');
   headerIndex_(fans, 'Tags', true);
   headerIndex_(fans, 'Emails stopped', true);
+  // Daily Shopify sync, only once the store is connected (see SETUP.md step 7)
+  if (props_().getProperty('SHOPIFY_STORE')) {
+    ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'shopifyDailySync').forEach(t => ScriptApp.deleteTrigger(t));
+    ScriptApp.newTrigger('shopifyDailySync').timeBased().everyDays(1).atHour(6).create();
+  }
 }
 
 function tab_(ss, name) {
@@ -153,6 +160,7 @@ function fans_(ss) {
     const e = String(r['Fan']).toLowerCase();
     (codes[e] = codes[e] || []).push({ code: String(r['Code']), label: String(r['For'] || '') });
   });
+  const merch = merchIndex_(ss);
   return readTab_(sh).map(r => {
     const email = String(r['Email'] || '').trim().toLowerCase();
     const phone = normPhone_(r['Phone']);
@@ -175,7 +183,8 @@ function fans_(ss) {
       signedUp: iso_(r['Signed up']),
       updated: iso_(r['Last updated']),
       tags: String(r['Tags'] || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-      codes: codes[id] || []
+      codes: codes[id] || [],
+      merch: merchFor_(merch, email, phone)
     };
   }).filter(f => f.id && !blocked[f.email] && !blocked[f.phone]);
 }
@@ -214,6 +223,7 @@ function getData() {
     segments: segs,
     texts: texts,
     texting: textingStatus_(),
+    merch: merchStatus_(ss),
     pricePerText: Number(p.getProperty('PRICE_PER_TEXT_GBP')) || 0.045,
     sheetUrl: ss.getUrl()
   };
@@ -671,4 +681,147 @@ function brevoFolder_() {
   const id = f ? f.id : brevo_('post', '/contacts/folders', { name: 'Fan HQ' }).id;
   try { p.setProperty('BREVO_FOLDER_ID', String(id)); } catch (e) {}
   return id;
+}
+
+/* ---------- Merch (Shopify) ---------- */
+/* Orders live in the "Merch orders" tab, one row per order. They arrive two ways:
+   1. Import: Shopify admin > Orders > Export (CSV), then "Import orders" in Fan HQ Setup.
+   2. Automatic: once SHOPIFY_STORE, SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET are set, a daily sync pulls new orders.
+   Orders are matched to fans by email, or by mobile number. Buyers who never joined the list are NOT added as fans
+   and are never contacted from here: they only show as a count. Cancelled and refunded orders don't count. */
+
+function merchRows_(ss) {
+  const sh = ss.getSheetByName(MERCH_TAB);
+  return sh ? readTab_(sh) : [];
+}
+
+function merchCounts_(r) {
+  const st = String(r['Status'] || '').toLowerCase();
+  return !/cancel|refund|void/.test(st);
+}
+
+function merchIndex_(ss) {
+  const byEmail = {}, byPhone = {};
+  merchRows_(ss).filter(merchCounts_).forEach(r => {
+    const o = { order: String(r['Order']), date: iso_(r['Date']), items: String(r['Items'] || ''), total: Number(r['Total £']) || 0 };
+    const e = String(r['Email'] || '').trim().toLowerCase(), ph = normPhone_(r['Phone']);
+    if (e) (byEmail[e] = byEmail[e] || []).push(o);
+    else if (ph) (byPhone[ph] = byPhone[ph] || []).push(o);
+  });
+  return { byEmail: byEmail, byPhone: byPhone };
+}
+
+function merchFor_(idx, email, phone) {
+  const seen = {}, list = [];
+  [].concat(email ? idx.byEmail[email] || [] : [], phone ? idx.byPhone[phone] || [] : []).forEach(o => { if (!seen[o.order]) { seen[o.order] = 1; list.push(o); } });
+  if (!list.length) return null;
+  list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return { orders: list.length, spend: Math.round(list.reduce((a, o) => a + o.total, 0) * 100) / 100, last: list[0].date, items: list.slice(0, 5).map(o => o.items).filter(Boolean) };
+}
+
+function merchStatus_(ss) {
+  const p = props_(), rows = merchRows_(ss).filter(merchCounts_);
+  const buyers = {};
+  rows.forEach(r => { const k = String(r['Email'] || '').trim().toLowerCase() || normPhone_(r['Phone']); if (k) buyers[k] = 1; });
+  return {
+    connected: !!(p.getProperty('SHOPIFY_STORE') && p.getProperty('SHOPIFY_CLIENT_ID') && p.getProperty('SHOPIFY_CLIENT_SECRET')),
+    store: String(p.getProperty('SHOPIFY_STORE') || ''),
+    lastSync: String(p.getProperty('SHOPIFY_LAST_SYNC') || ''),
+    lastError: String(p.getProperty('SHOPIFY_LAST_ERROR') || ''),
+    orders: rows.length,
+    buyers: Object.keys(buyers).length
+  };
+}
+
+/** Adds or updates orders by order number. rows: [{order, date, email, phone, name, items, total, status}] */
+function upsertOrders_(ss, rows, from) {
+  const sh = tab_(ss, MERCH_TAB);
+  const have = {};
+  readTab_(sh).forEach(r => { have[String(r['Order'])] = r._row; });
+  const now = new Date(), add = [];
+  let updated = 0;
+  rows.forEach(o => {
+    const order = String(o.order || '').trim();
+    if (!order) return;
+    const d = o.date ? new Date(o.date) : '';
+    const vals = [cleanCell_(order), d && !isNaN(d) ? d : '', String(o.email || '').trim().toLowerCase(), cleanCell_(o.phone ? normPhone_(o.phone) || o.phone : ''),
+      cleanCell_(String(o.name || '').slice(0, 80)), cleanCell_(String(o.items || '').slice(0, 300)), Number(o.total) || 0, cleanCell_(String(o.status || '')), from, now];
+    if (have[order]) { sh.getRange(have[order], 1, 1, vals.length).setValues([vals]); updated++; }
+    else { add.push(vals); have[order] = -1; }
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add);
+  return { added: add.length, updated: updated };
+}
+
+/** From the dashboard: orders parsed from a Shopify orders CSV export. */
+function importOrders(rows) {
+  currentUser_();
+  if (!Array.isArray(rows) || rows.length > 20000) throw new Error('That file looks wrong. Export orders from Shopify as CSV and try again.');
+  return upsertOrders_(ss_(), rows, 'csv');
+}
+
+/** "Sync now" button. */
+function syncShopifyNow() {
+  currentUser_();
+  return syncShopify_(true);
+}
+
+/** Daily trigger (made by setup() once SHOPIFY_STORE is set). */
+function shopifyDailySync() {
+  const me = String(Session.getActiveUser().getEmail() || '').toLowerCase();
+  if (me) { try { currentUser_(); } catch (e) { return; } }
+  try { syncShopify_(false); } catch (e) { /* error is saved in SHOPIFY_LAST_ERROR and shown in Setup */ }
+}
+
+function shopifyToken_() {
+  const p = props_(), cache = CacheService.getScriptCache();
+  const hit = cache.get('shopify_token');
+  if (hit) return hit;
+  const store = String(p.getProperty('SHOPIFY_STORE') || '').replace(/^https?:\/\//, '').replace(/\.myshopify\.com.*$/, '');
+  const res = UrlFetchApp.fetch('https://' + store + '.myshopify.com/admin/oauth/access_token', {
+    method: 'post', muteHttpExceptions: true,
+    payload: { grant_type: 'client_credentials', client_id: p.getProperty('SHOPIFY_CLIENT_ID'), client_secret: p.getProperty('SHOPIFY_CLIENT_SECRET') }
+  });
+  if (res.getResponseCode() !== 200) throw new Error('Shopify sign-in failed (' + res.getResponseCode() + '): ' + res.getContentText().slice(0, 200));
+  const j = JSON.parse(res.getContentText());
+  cache.put('shopify_token', j.access_token, Math.min(21600, Math.max(60, (Number(j.expires_in) || 3600) - 300)));
+  return j.access_token;
+}
+
+function syncShopify_(full) {
+  const p = props_();
+  if (!p.getProperty('SHOPIFY_STORE') || !p.getProperty('SHOPIFY_CLIENT_ID') || !p.getProperty('SHOPIFY_CLIENT_SECRET')) throw new Error('Shopify is not connected yet. See SETUP.md step 7.');
+  const store = String(p.getProperty('SHOPIFY_STORE')).replace(/^https?:\/\//, '').replace(/\.myshopify\.com.*$/, '');
+  const version = p.getProperty('SHOPIFY_API_VERSION') || '2026-10';
+  const since = !full && p.getProperty('SHOPIFY_LAST_SYNC') ? new Date(new Date(p.getProperty('SHOPIFY_LAST_SYNC')).getTime() - 2 * 86400000) : null;
+  const q = 'query($c:String,$q:String){orders(first:100,after:$c,query:$q,sortKey:UPDATED_AT){pageInfo{hasNextPage endCursor} nodes{name createdAt email phone cancelledAt displayFinancialStatus totalPriceSet{shopMoney{amount currencyCode}} customer{firstName lastName} lineItems(first:20){nodes{title quantity}}}}}';
+  const rows = [];
+  let cursor = null, pages = 0;
+  try {
+    do {
+      const res = UrlFetchApp.fetch('https://' + store + '.myshopify.com/admin/api/' + version + '/graphql.json', {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: { 'X-Shopify-Access-Token': shopifyToken_() },
+        payload: JSON.stringify({ query: q, variables: { c: cursor, q: since ? 'updated_at:>=' + since.toISOString() : null } })
+      });
+      const j = JSON.parse(res.getContentText() || '{}');
+      if (res.getResponseCode() !== 200 || j.errors) throw new Error('Shopify said: ' + JSON.stringify(j.errors || res.getContentText()).slice(0, 300));
+      const o = j.data.orders;
+      o.nodes.forEach(n => rows.push({
+        order: n.name, date: n.createdAt, email: n.email, phone: n.phone,
+        name: n.customer ? [n.customer.firstName, n.customer.lastName].filter(Boolean).join(' ') : '',
+        items: n.lineItems.nodes.map(li => (li.quantity > 1 ? li.quantity + ' x ' : '') + li.title).join(', '),
+        total: n.totalPriceSet ? Number(n.totalPriceSet.shopMoney.amount) : 0,
+        status: n.cancelledAt ? 'cancelled' : String(n.displayFinancialStatus || '').toLowerCase()
+      }));
+      cursor = o.pageInfo.hasNextPage ? o.pageInfo.endCursor : null;
+    } while (cursor && ++pages < 50);
+  } catch (e) {
+    p.setProperty('SHOPIFY_LAST_ERROR', new Date().toISOString() + ' ' + String(e.message || e).slice(0, 300));
+    throw e;
+  }
+  const out = upsertOrders_(ss_(), rows, 'shopify');
+  p.setProperty('SHOPIFY_LAST_SYNC', new Date().toISOString());
+  p.deleteProperty('SHOPIFY_LAST_ERROR');
+  return out;
 }
