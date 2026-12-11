@@ -3,7 +3,7 @@
 Fan HQ is your private fan dashboard. It reads the **Roller fan list** Google Sheet that rollerhq.co.uk/fans writes to, so there's nothing to import and no new company holding fan data. It runs as a Google Apps Script web app: free, and you sign in with your Google accounts.
 
 What's in it:
-- **Dashboard:** contactable fans, textable fans, new in 30 days, superfans, a growth line, a map, top cities, where fans came from (`?src=` tags), pinned audiences and suggested next steps.
+- **Dashboard:** contactable fans (by email and by text), new in 30 days, superfans, a growth line, a world map and countries (for fans who gave a city), top cities, where fans came from (`?src=` tags), pinned audiences and suggested next steps.
 - **All fans:** search, sort, a fan card with fan score, tags and presale codes, and CSV download.
 - **Audiences:** build one from filters (city, near a city, source tag, sign-up date, can be texted, fan level, tag, birthday month, has a code), see it on a map or as a list, save and pin it.
 - **Email fans:** a newsletter builder (heading, text, image, button, divider blocks, plus templates for a new single, a show and a presale), a desktop/phone preview, saved drafts, a test send to yourselves, then a typed confirm. Sending is off until step 6.
@@ -12,8 +12,8 @@ What's in it:
 
 Takes about 15 minutes. Do steps 1 to 4 signed in to the **Roller Google account** (the one that owns the Sheet).
 
-## Before you start: update the sign-up script
-The /fans form now has a separate text box and an optional birthday, so the sign-up script needs the new version first:
+## Before you start: the sign-up script
+The live sign-up script is already on the latest version (one box, mobile or email). If you ever paste in a newer one:
 1. Open the Sheet, then **Extensions > Apps Script**.
 2. Replace everything in `Code.gs` with the new `setup/fan-signups.gs` and press **Save**.
 3. Pick **setup** in the function menu and press **Run**. This adds the new columns (Text consent, Birthday, Texts stopped, Tags, Emails stopped) to the Fans tab. Existing rows aren't touched.
@@ -89,20 +89,20 @@ How a send works: Fan HQ makes a Brevo list with exactly the fans in the audienc
 
 ## The rules sending follows (UK PECR and GDPR)
 Emails:
-- Only fans who ticked the email box and haven't unsubscribed. This is checked again at the moment of sending.
+- Only fans who joined with their email and haven't unsubscribed. This is checked again at the moment of sending.
 - Every email has an unsubscribe link, says why they're getting it and links to the privacy policy. Fan HQ won't send without the link.
 - Same typed `SEND <number>` confirm as texts, and the daily limit is enforced.
 
 Texts:
-- Only fans who ticked the separate **text box** on /fans, with a number, who haven't replied STOP. The server checks this again at the moment of sending, whatever the audience says.
+- Only fans who joined with their mobile number (pressing Join next to the text wording) and haven't replied STOP. The server checks this again at the moment of sending, whatever the audience says.
 - Every text says it's from Roller and ends with "Reply STOP to opt out" (added if you leave it out).
 - Nothing sends until one of you reviews it and types `SEND <number of fans>`. The confirm only works once, for 15 minutes, for the person who pressed Review.
 - Between 9pm and 8am UK time it needs an extra "send anyway" tick.
 - Every send is logged with who sent it (Texts sent tab) and every fan's result (Text log tab).
-- Fans in the **Do not contact** tab never show up anywhere in the dashboard.
+- Fans whose email or phone is in the **Do not contact** tab never show up anywhere in the dashboard.
 
 ## Deleting a fan (unsubscribe or data request)
-Add their email to the **Do not contact** tab, delete their row in **Fans**, and delete their rows in **Presale codes**. If they'd opted in to texts, they've usually already replied STOP, which Twilio remembers.
+Add their email or phone to the **Do not contact** tab, delete their row in **Fans**, and delete their rows in **Presale codes**. If they'd opted in to texts, they've usually already replied STOP, which Twilio remembers.
 
 ## Privacy policy
 The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live), Brevo (emails) and Twilio (texts). If you add or change a tool, update the policy in the same change.

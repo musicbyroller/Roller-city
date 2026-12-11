@@ -28,7 +28,8 @@ Send that URL to Claude (or edit it yourself): in `fans/index.html`, paste it in
 Open https://rollerhq.co.uk/fans/ on your phone, sign up with your own email, and check a new row appears in the **Fans** tab. Sign up again with the same email: it should update that row, not add a second.
 
 ## Good to know
-- The form has two tick boxes: email (required) and texts (optional, and only then does it ask for a mobile number). A phone number is only stored if the text box is ticked. Birthday is optional, day and month only.
+- Fans sign up with a mobile number OR an email (their choice), and can add their name. Each row records which one they gave and the exact wording they agreed to.
+- If you replace the script with a newer version from this repo, run **setup** once more (it only rewrites the heading row) and then publish a new version as below.
 - The private fan dashboard (Roller Fan HQ) reads this same Sheet: see `setup/fan-dashboard/SETUP.md`.
 - If you change the script later, use **Deploy > Manage deployments > Edit (pencil) > Version: New version**, so the URL stays the same.
 - Tagged links: add `?src=` to links so you can see what works, e.g. `rollerhq.co.uk/fans/?src=instagram` or `?src=hoxton-poster`. It lands in the **Source** column.

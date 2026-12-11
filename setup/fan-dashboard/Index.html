@@ -221,7 +221,9 @@ function score(f) {
   const total = Math.min(100, parts.reduce((a, p) => a + p[1], 0));
   return { total, parts, level: total >= 50 ? "Superfan" : total >= 25 ? "Fan" : "New" };
 }
-const canText = f => f.consent && f.textConsent && !f.textsStopped && !!f.phone;
+const canText = f => f.textConsent && !f.textsStopped && !!f.phone;
+const canEmail = f => f.consent && !f.emailsStopped && !!f.email;
+const nm = f => [f.first, f.last].join(" ").trim() || f.email || f.phone || "Fan";
 
 /* ============ Audience filters ============ */
 const FILTERS = {
@@ -272,8 +274,8 @@ function describe(c) {
 /* ============ State ============ */
 let D = null;                     // data from the server
 const S = { page: "home", tab: "filters", draft: { id: "", name: "", filters: [], pinned: false }, textAudience: "__all", fansQuery: "", sort: "signedUp" };
-const fans = () => D.fans.filter(f => f.consent);
-const topCities = () => { const m = {}; fans().forEach(f => { const c = normCity(f.city); m[c] = (m[c] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const fans = () => D.fans.filter(f => (f.consent && f.email) || (f.textConsent && f.phone));
+const topCities = () => { const m = {}; fans().forEach(f => { if (!String(f.city || "").trim()) return; const c = normCity(f.city); m[c] = (m[c] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
 const topSources = () => { const m = {}; fans().forEach(f => { const s = f.source || "(none)"; m[s] = (m[s] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
 const allTags = () => [...new Set(fans().flatMap(f => f.tags || []).concat(Object.keys(SCORE_TAGS)))].sort();
 
@@ -300,7 +302,7 @@ const banner = () => (LIVE ? "" : '<div class="banner demo"><b>Preview with made
 const VIEWS = {};
 VIEWS.home = () => {
   const all = fans(), now = Date.now();
-  const textable = all.filter(canText).length;
+  const textable = all.filter(canText).length, emailable = all.filter(canEmail).length;
   const new30 = all.filter(f => f.signedUp && now - new Date(f.signedUp) <= 30 * day).length;
   const prev30 = all.filter(f => f.signedUp && now - new Date(f.signedUp) > 30 * day && now - new Date(f.signedUp) <= 60 * day).length;
   const supers = all.filter(f => score(f).level === "Superfan").length;
@@ -321,7 +323,7 @@ VIEWS.home = () => {
   <div class="head"><div><h1>Hi, Roller</h1><p>Here's how your fanbase is growing.</p></div>
     <div class="row"><a class="btn" href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open the Sheet</a><button class="btn primary" data-go2="build">+ Build audience</button></div></div>
   <div class="grid kpis">
-    <div class="card kpi hi"><div class="l">Contactable fans</div><div class="v">${fmt(all.length)}</div><div class="s">Ticked the email box</div></div>
+    <div class="card kpi hi"><div class="l">Contactable fans</div><div class="v">${fmt(all.length)}</div><div class="s">${fmt(emailable)} by email · ${fmt(textable)} by text</div></div>
     <div class="card kpi"><div class="l">Can be texted</div><div class="v">${fmt(textable)}</div><div class="s">${pct(textable, all.length)}% of fans</div></div>
     <div class="card kpi"><div class="l">New in 30 days</div><div class="v">${fmt(new30)}</div><div class="s">${change === null ? "Nothing to compare yet" : (change >= 0 ? "Up " : "Down ") + Math.abs(change) + "% on the 30 days before"}</div></div>
     <div class="card kpi"><div class="l">Superfans</div><div class="v">${fmt(supers)}</div><div class="s">Fan score 50 or more</div></div>
@@ -404,7 +406,7 @@ function drawMap(id, list, unmappedId) {
   const m = L.map(id, { scrollWheelZoom: false, attributionControl: true, worldCopyJump: true, minZoom: 1 });
   L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 12, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(m);
   const by = {}, miss = {};
-  list.forEach(f => { const p = placeOf(f.city), c = normCity(f.city); if (p) { (by[c] = by[c] || { p, n: 0, t: 0 }).n++; if (canText(f)) by[c].t++; } else miss[c] = (miss[c] || 0) + 1; });
+  list.forEach(f => { if (!String(f.city || "").trim()) return; const p = placeOf(f.city), c = normCity(f.city); if (p) { (by[c] = by[c] || { p, n: 0, t: 0 }).n++; if (canText(f)) by[c].t++; } else miss[c] = (miss[c] || 0) + 1; });
   const mx = Math.max(1, ...Object.values(by).map(v => v.n));
   Object.entries(by).forEach(([c, v]) => L.circleMarker([v.p[0], v.p[1]], { radius: 5 + Math.sqrt(v.n / mx) * 22, color: "#160607", weight: 2, fillColor: "#ff4a32", fillOpacity: .75 }).bindTooltip(`<b>${esc(c)}</b><br>${fmt(v.n)} fans · ${fmt(v.t)} can be texted`).addTo(m));
   maps[id] = m;
@@ -422,7 +424,7 @@ function drawMap(id, list, unmappedId) {
 
 /* ============ All fans ============ */
 VIEWS.fans = () => {
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Fans</div><h1>All fans</h1><p>Everyone who ticked the email box. Click a fan for details, tags and their fan score.</p></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Fans</div><h1>All fans</h1><p>Everyone who joined by email or text. Click a fan for details, tags and their fan score.</p></div>
     <div class="row"><input type="search" id="q" placeholder="Search name, email, city, source" aria-label="Search fans" value="${esc(S.fansQuery)}" style="min-width:260px">
     <select id="sort" aria-label="Sort"><option value="signedUp">Newest first</option><option value="score">Highest fan score</option><option value="city">City A to Z</option></select>
     <button class="btn" id="csv">Download CSV</button></div></div>
@@ -430,7 +432,7 @@ VIEWS.fans = () => {
   $("sort").value = S.sort;
   const draw = () => {
     const q = S.fansQuery.toLowerCase();
-    let list = fans().filter(f => !q || [f.first, f.last, f.email, f.city, f.source, (f.tags || []).join(" ")].join(" ").toLowerCase().includes(q));
+    let list = fans().filter(f => !q || [f.first, f.last, f.email, f.phone, f.city, f.source, (f.tags || []).join(" ")].join(" ").toLowerCase().includes(q));
     list = sortFans(list);
     $("ftable").innerHTML = fanTable(list.slice(0, 500)) + (list.length > 500 ? `<p class="dim small">Showing 500 of ${fmt(list.length)}. Search or build an audience to narrow it down.</p>` : "");
     wire();
@@ -446,23 +448,23 @@ function sortFans(list) {
 }
 function fanTable(list) {
   if (!list.length) return '<p class="empty">No fans match.</p>';
-  return `<table><thead><tr><th>Name</th><th>City</th><th>Source</th><th>Signed up</th><th>Texts</th><th class="num">Fan score</th></tr></thead><tbody>${list.map(f => {
+  return `<table><thead><tr><th>Name</th><th>City</th><th>Source</th><th>Signed up</th><th>Email</th><th>Texts</th><th class="num">Fan score</th></tr></thead><tbody>${list.map(f => {
     const s = score(f);
-    return `<tr class="click" data-fan="${esc(f.email)}"><td><b>${esc(f.first)} ${esc(f.last)}</b><div class="small dim">${esc(f.email)}</div></td><td>${esc(normCity(f.city))}</td><td>${esc(f.source || "")}</td><td class="small">${esc(dateGB(f.signedUp))}</td><td>${canText(f) ? '<span class="pill blue">Yes</span>' : f.textsStopped ? '<span class="pill warn">Said STOP</span>' : '<span class="pill">No</span>'}</td><td class="num">${s.total} <span class="pill ${s.level === "Superfan" ? "red" : ""}">${s.level}</span></td></tr>`;
+    return `<tr class="click" data-fan="${esc(f.id)}"><td><b>${esc(nm(f))}</b><div class="small dim">${esc([f.email, f.phone].filter(x => x && x !== nm(f)).join(" · "))}</div></td><td>${esc(f.city ? normCity(f.city) : "")}</td><td>${esc(f.source || "")}</td><td class="small">${esc(dateGB(f.signedUp))}</td><td>${canEmail(f) ? '<span class="pill ok">Yes</span>' : f.emailsStopped ? '<span class="pill warn">Unsubscribed</span>' : '<span class="pill">No</span>'}</td><td>${canText(f) ? '<span class="pill blue">Yes</span>' : f.textsStopped ? '<span class="pill warn">Said STOP</span>' : '<span class="pill">No</span>'}</td><td class="num">${s.total} <span class="pill ${s.level === "Superfan" ? "red" : ""}">${s.level}</span></td></tr>`;
   }).join("")}</tbody></table>`;
 }
-function openFan(email) {
-  const f = D.fans.find(x => x.email === email); if (!f) return;
+function openFan(id) {
+  const f = D.fans.find(x => x.id === id); if (!f) return;
   const s = score(f);
   const dr = $("drawer");
-  dr.innerHTML = `<div class="row"><h2>${esc(f.first)} ${esc(f.last)}</h2><span class="spacer"></span><button class="btn small" id="dclose" aria-label="Close">Close</button></div>
-  <p class="muted small" style="margin:4px 0 14px">${esc(f.email)}${f.phone && canText(f) ? " · " + esc(f.phone) : ""}</p>
+  dr.innerHTML = `<div class="row"><h2>${esc(nm(f))}</h2><span class="spacer"></span><button class="btn small" id="dclose" aria-label="Close">Close</button></div>
+  <p class="muted small" style="margin:4px 0 14px">${esc([f.email, f.phone].filter(Boolean).join(" · "))}</p>
   <table><tbody>
-   <tr><td class="muted">City</td><td>${esc(normCity(f.city))} <span class="dim">· ${esc(countryOf(f))}</span></td></tr>
+   <tr><td class="muted">City</td><td>${f.city ? esc(normCity(f.city)) + ' <span class="dim">· ' + esc(countryOf(f)) + "</span>" : '<span class="dim">not given</span>'}</td></tr>
    <tr><td class="muted">Source</td><td>${esc(f.source || "none")}</td></tr>
    <tr><td class="muted">Signed up</td><td>${esc(dateGB(f.signedUp))}</td></tr>
    <tr><td class="muted">Birthday</td><td>${esc(f.birthday || "not given")}</td></tr>
-   <tr><td class="muted">Email</td><td>${f.emailsStopped ? '<span class="pill warn">Unsubscribed ' + esc(dateGB(f.emailsStopped)) + '</span>' : f.consent ? '<span class="pill ok">Consented</span>' : '<span class="pill">No</span>'}</td></tr>
+   <tr><td class="muted">Email</td><td>${f.emailsStopped ? '<span class="pill warn">Unsubscribed ' + esc(dateGB(f.emailsStopped)) + '</span>' : canEmail(f) ? '<span class="pill ok">Consented</span>' : '<span class="pill">No email</span>'}</td></tr>
    <tr><td class="muted">Texts</td><td>${canText(f) ? '<span class="pill blue">Opted in</span>' : f.textsStopped ? '<span class="pill warn">Replied STOP ' + esc(dateGB(f.textsStopped)) + '</span>' : '<span class="pill">Not opted in</span>'}</td></tr>
    <tr><td class="muted">Presale codes</td><td>${(f.codes || []).map(c => `<span class="pill">${esc(c.code)} · ${esc(c.label)}</span>`).join(" ") || "none"}</td></tr>
   </tbody></table>
@@ -472,19 +474,19 @@ function openFan(email) {
   <p class="small dim" style="margin:0 0 8px">Tap to add or remove. Tags like saw-live and merch raise the fan score.</p>
   <div class="chips" id="tagchips">${allTags().map(t => `<button class="chip" aria-pressed="${(f.tags || []).includes(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
   <div class="row" style="margin-top:8px"><input type="text" id="newtag" placeholder="New tag, e.g. hoxton-shoot" aria-label="New tag"><button class="btn small" id="addtag">Add</button></div>
-  <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email to the "Do not contact" tab in the Sheet and delete their row in Fans.</p>`;
+  <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email or phone to the "Do not contact" tab in the Sheet and delete their row in Fans.</p>`;
   dr.hidden = false;
   $("dclose").onclick = closeDrawer; $("dclose").focus();
-  const save = async tags => { try { f.tags = await api("setTags", f.email, tags); openFan(f.email); toast("Tags saved"); } catch (e) { fail(e); } };
+  const save = async tags => { try { f.tags = await api("setTags", f.id, tags); openFan(f.id); toast("Tags saved"); } catch (e) { fail(e); } };
   dr.querySelectorAll("#tagchips .chip").forEach(b => b.onclick = () => { const t = b.dataset.t, has = (f.tags || []).includes(t); save(has ? f.tags.filter(x => x !== t) : (f.tags || []).concat(t)); });
   $("addtag").onclick = () => { const t = $("newtag").value.trim().toLowerCase().replace(/[^a-z0-9 _-]/g, ""); if (t) save((f.tags || []).concat(t)); };
 }
 function closeDrawer() { $("drawer").hidden = true; }
 addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); if (!$("modal").hidden) $("modal").hidden = true; } });
 function downloadCsv(list, name) {
-  const cols = ["First name", "Surname", "Email", "City", "Source", "Signed up", "Can text", "Fan score", "Tags"];
+  const cols = ["First name", "Surname", "Email", "Phone", "City", "Source", "Signed up", "Can text", "Fan score", "Tags"];
   const q = v => { let s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const rows = list.map(f => [f.first, f.last, f.email, normCity(f.city), f.source, f.signedUp ? f.signedUp.slice(0, 10) : "", canText(f) ? "yes" : "no", score(f).total, (f.tags || []).join(" ")].map(q).join(","));
+  const rows = list.map(f => [f.first, f.last, f.email, canText(f) ? f.phone : "", f.city ? normCity(f.city) : "", f.source, f.signedUp ? f.signedUp.slice(0, 10) : "", canText(f) ? "yes" : "no", score(f).total, (f.tags || []).join(" ")].map(q).join(","));
   const blob = new Blob([[cols.map(q).join(",")].concat(rows).join("\n")], { type: "text/csv" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name + "-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
   toast("Downloaded " + fmt(list.length) + " fans. Keep the file private and delete it when you're done.");
@@ -580,7 +582,7 @@ function codesModal() {
    <div class="row"><button class="btn" id="cno">Cancel</button><span class="spacer"></span><button class="btn primary" id="cgo">Make codes</button></div></div>`;
   md.hidden = false; $("clabel").focus();
   $("cno").onclick = () => { md.hidden = true; };
-  $("cgo").onclick = async () => { try { const r = await api("makeCodes", list.map(f => f.email), $("clabel").value); D = await api("getData"); md.hidden = true; toast("Made " + r.made + " new codes for " + r.label); } catch (e) { fail(e); } };
+  $("cgo").onclick = async () => { try { const r = await api("makeCodes", list.map(f => f.id), $("clabel").value); D = await api("getData"); md.hidden = true; toast("Made " + r.made + " new codes for " + r.label); } catch (e) { fail(e); } };
 }
 
 /* ============ Texting ============ */
@@ -593,7 +595,7 @@ function audienceFor(key) {
 VIEWS.text = () => {
   const st = D.texting, ready = st.enabled && st.hasCreds && st.hasSender;
   const labels = [...new Set(fans().flatMap(f => (f.codes || []).map(c => c.label)))];
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Text fans</h1><p>Texts only ever go to fans who ticked the text box and haven't replied STOP.</p></div></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Text fans</h1><p>Texts only ever go to fans who joined with their mobile and haven't replied STOP.</p></div></div>
   ${ready ? "" : '<div class="banner"><b>Texting is switched off.</b> You can write and preview texts, but nothing can be sent until your Twilio number is added in Setup.</div>'}
   <div class="grid two-col">
     <div class="card grid">
@@ -610,14 +612,14 @@ VIEWS.text = () => {
     </div>
     <div class="grid">
       <div class="card"><b>Preview</b><p class="small dim" style="margin:4px 0 10px">How it lands for the first fan in this audience</p><div class="phone"><div class="bubble" id="bubble">Your message appears here.</div></div></div>
-      <div class="card small"><b>UK rules we follow</b><ul class="checks" style="margin-top:8px"><li>Only fans who gave text consent (PECR)</li><li>Every text says it's from Roller</li><li>Every text says how to stop (reply STOP)</li><li>STOP replies are blocked by Twilio and marked in the Sheet</li><li>No texts late at night without an extra tick</li></ul></div>
+      <div class="card small"><b>UK rules we follow</b><ul class="checks" style="margin-top:8px"><li>Only fans who joined with their mobile (PECR consent)</li><li>Every text says it's from Roller</li><li>Every text says how to stop (reply STOP)</li><li>STOP replies are blocked by Twilio and marked in the Sheet</li><li>No texts late at night without an extra tick</li></ul></div>
     </div>
   </div>`;
   if ([...$("aud").options].some(o => o.value === S.textAudience)) $("aud").value = S.textAudience;
   const upd = () => {
     S.textAudience = $("aud").value;
     const a = audienceFor(S.textAudience), ok = a.list.filter(canText);
-    $("audinfo").innerHTML = `<b>${fmt(ok.length)}</b> can be texted <span class="dim">(of ${fmt(a.list.length)} in this audience; ${fmt(a.list.length - ok.length)} haven't opted in to texts or said STOP)</span>`;
+    $("audinfo").innerHTML = `<b>${fmt(ok.length)}</b> can be texted <span class="dim">(of ${fmt(a.list.length)} in this audience; ${fmt(a.list.length - ok.length)} joined by email only or said STOP)</span>`;
     const raw = $("body").value, final = compliant(raw), first = ok[0] || { first: "Sam", codes: [] };
     const code = (first.codes || []).filter(c => c.label === $("clab").value).pop();
     const shown = final.replace(/\{first_name\}/g, (first.first || "").split(" ")[0] || "you").replace(/\{code\}/g, code ? code.code : "ROLLER-ABC123");
@@ -643,7 +645,7 @@ async function review() {
   if (!body) { $("body").focus(); toast("Write a message first"); return; }
   const a = audienceFor(S.textAudience);
   let prep;
-  try { prep = await api("prepareText", { emails: a.list.filter(canText).map(f => f.email), body, audience: a.name, codeLabel: $("clab").value || "" }); } catch (e) { fail(e); return; }
+  try { prep = await api("prepareText", { ids: a.list.filter(canText).map(f => f.id), body, audience: a.name, codeLabel: $("clab").value || "" }); } catch (e) { fail(e); return; }
   const st = prep.status, ready = st.enabled && st.hasCreds && st.hasSender;
   const sk = prep.skipped, skipped = sk.noTextConsent + sk.stopped + sk.badNumber + sk.noCode;
   const md = $("modal");
@@ -651,7 +653,7 @@ async function review() {
     <table><tbody>
       <tr><td class="muted">Audience</td><td>${esc(a.name)}</td></tr>
       <tr><td class="muted">Will receive it</td><td><b>${fmt(prep.count)} fans</b></td></tr>
-      <tr><td class="muted">Left out</td><td>${fmt(skipped)}${skipped ? ` <span class="dim small">(${[[sk.noTextConsent, "no text consent"], [sk.stopped, "said STOP"], [sk.badNumber, "number isn't a UK mobile"], [sk.noCode, "no presale code"]].filter(x => x[0]).map(x => x[0] + " " + x[1]).join(", ")})</span>` : ""}</td></tr>
+      <tr><td class="muted">Left out</td><td>${fmt(skipped)}${skipped ? ` <span class="dim small">(${[[sk.noTextConsent, "joined by email only"], [sk.stopped, "said STOP"], [sk.badNumber, "number isn't a UK mobile"], [sk.noCode, "no presale code"]].filter(x => x[0]).map(x => x[0] + " " + x[1]).join(", ")})</span>` : ""}</td></tr>
       <tr><td class="muted">Each text</td><td>${prep.segments} part${prep.segments > 1 ? "s" : ""}</td></tr>
       <tr><td class="muted">Rough cost</td><td>${gbp(prep.estCost)} <span class="dim small">(Twilio bills in US dollars, so it moves a little)</span></td></tr>
     </tbody></table>
@@ -730,11 +732,10 @@ function mailAudience(key) {
   const s = D.segments.find(x => x.id === key);
   return s ? { name: s.name, list: applyFilters(fans(), s.filters) } : { name: "Everyone on the email list", list: fans() };
 }
-const canEmail = f => f.consent && !f.emailsStopped;
 
 VIEWS.email = () => {
   const m = S.mail, st = D.emailing, ready = st.enabled && st.hasKey && st.hasSender;
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Email fans</h1><p>Build a newsletter, preview it, and send it to an audience. Only fans who ticked the email box and haven't unsubscribed get it.</p></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Email fans</h1><p>Build a newsletter, preview it, and send it to an audience. Only fans who joined with their email and haven't unsubscribed get it.</p></div>
     <div class="row"><select id="dpick" aria-label="Open a saved newsletter"><option value="">Open a saved newsletter…</option>${D.drafts.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("")}</select>
     <select id="tpick" aria-label="Start from a template"><option value="">Start from a template…</option>${Object.entries(TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join("")}</select></div></div>
   ${ready ? "" : '<div class="banner"><b>Sending is switched off.</b> You can build, save and preview newsletters. Sending starts once Brevo is added in Setup.</div>'}
@@ -758,7 +759,7 @@ VIEWS.email = () => {
   if ([...$("maud").options].some(o => o.value === m.audience)) $("maud").value = m.audience;
   const preview = () => {
     const a = mailAudience($("maud").value), ok = a.list.filter(canEmail), first = ok[0] || { first: "Sam" };
-    $("maudinfo").innerHTML = `<b>${fmt(ok.length)}</b> <span class="dim">will get it (of ${fmt(a.list.length)} in this audience${a.list.length - ok.length ? "; " + fmt(a.list.length - ok.length) + " have unsubscribed" : ""})</span>`;
+    $("maudinfo").innerHTML = `<b>${fmt(ok.length)}</b> <span class="dim">will get it (of ${fmt(a.list.length)} in this audience${a.list.length - ok.length ? "; " + fmt(a.list.length - ok.length) + " joined by text only or unsubscribed" : ""})</span>`;
     $("mframe").srcdoc = renderEmail(m).replace(/\{first_name\}/g, esc((first.first || "").split(" ")[0] || "there")).replace(/\{\{ unsubscribe \}\}/g, "#");
     $("mframe").style.width = m.width + "px"; $("mframe").style.maxWidth = "100%";
   };
@@ -795,14 +796,14 @@ async function reviewEmail() {
   const broken = m.blocks.filter(b => b.t === "button" && !/^https:\/\//.test(b.href || "")).length;
   const a = mailAudience($("maud").value);
   let prep;
-  try { prep = await api("prepareEmail", { emails: a.list.filter(canEmail).map(f => f.email), subject: m.subject, preheader: m.preheader, html: renderEmail(m), audience: a.name }); } catch (e) { fail(e); return; }
+  try { prep = await api("prepareEmail", { ids: a.list.filter(canEmail).map(f => f.id), subject: m.subject, preheader: m.preheader, html: renderEmail(m), audience: a.name }); } catch (e) { fail(e); return; }
   const st = prep.status, ready = st.enabled && st.hasKey && st.hasSender;
   const md = $("modal");
   md.innerHTML = `<div class="card grid"><h2>Check before sending</h2>
     <table><tbody>
       <tr><td class="muted">Subject</td><td><b>${esc(m.subject)}</b><div class="small dim">${esc(m.preheader)}</div></td></tr>
       <tr><td class="muted">Audience</td><td>${esc(a.name)}</td></tr>
-      <tr><td class="muted">Will receive it</td><td><b>${fmt(prep.count)} fans</b>${prep.stopped ? ` <span class="dim small">(${fmt(prep.stopped)} unsubscribed, left out)</span>` : ""}</td></tr>
+      <tr><td class="muted">Will receive it</td><td><b>${fmt(prep.count)} fans</b>${prep.stopped ? ` <span class="dim small">(${fmt(prep.stopped)} without email or unsubscribed, left out)</span>` : ""}</td></tr>
       <tr><td class="muted">Today's limit</td><td>${fmt(st.sentToday)} sent of ${fmt(st.dailyLimit)}${prep.overLimit ? ' <span class="pill warn">This would go over</span>' : ""}</td></tr>
       <tr><td class="muted">Cost</td><td>Free on Brevo's free plan</td></tr>
     </tbody></table>
@@ -876,10 +877,11 @@ const Demo = (() => {
   for (let i = 0; i < 240; i++) {
     const daysAgo = Math.floor(Math.pow(rnd(), 1.6) * 150);
     const signed = new Date(Date.now() - daysAgo * day - rnd() * day);
-    const text = rnd() < 0.45, f = pick(firsts), l = pick(lasts);
+    const mode = rnd(), text = mode < 0.45, hasMail = mode > 0.3, named = rnd() < 0.7, f = named ? pick(firsts) : "", l = named && rnd() < 0.6 ? pick(lasts) : "";
     const back = rnd() < 0.12;
     const tags = []; if (rnd() < 0.15) tags.push("saw-live"); if (rnd() < 0.1) tags.push("merch"); if (rnd() < 0.06) tags.push("presaved");
-    fansList.push({ email: (f + "." + l + i).toLowerCase() + "@example.com", first: f, last: l, phone: text ? "07700 900" + String(100 + i).slice(-3) : "", city: wpick(cities), consent: true, textConsent: text,
+    const email = hasMail ? ((f || "fan") + "." + (l || "x") + i).toLowerCase() + "@example.com" : "", phone = text ? "+447700900" + String(100 + i).slice(-3) : "";
+    fansList.push({ id: email || "tel:" + phone, email, first: f, last: l, phone, city: rnd() < 0.85 ? wpick(cities) : "", consent: hasMail, textConsent: text, emailsStopped: "",
       textsStopped: text && rnd() < 0.04 ? new Date(Date.now() - 5 * day).toISOString() : "", birthday: rnd() < 0.35 ? (1 + Math.floor(rnd() * 28)) + "/" + (1 + Math.floor(rnd() * 12)) : "",
       source: wpick(srcs), signedUp: signed.toISOString(), updated: back ? new Date(signed.getTime() + 9 * day).toISOString() : signed.toISOString(), tags, codes: [] });
   }
@@ -892,14 +894,14 @@ const Demo = (() => {
     getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
     saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },
     deleteDraft: id => { const i = drafts.findIndex(x => x.id === id); if (i > -1) drafts.splice(i, 1); return later(true); },
-    prepareEmail: req => { const ok = fansList.filter(f => req.emails.includes(f.email) && canEmail(f)); return later({ token: "demo", count: ok.length, stopped: 0, status: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0 }, overLimit: ok.length > 300, confirmPhrase: "SEND " + ok.length }); },
+    prepareEmail: req => { const ok = fansList.filter(f => req.ids.includes(f.id) && canEmail(f)); return later({ token: "demo", count: ok.length, stopped: 0, status: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0 }, overLimit: ok.length > 300, confirmPhrase: "SEND " + ok.length }); },
     sendEmail: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
     sendTestEmail: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
     saveSegment: s => { const id = s.id || "d" + (segs.length + 1) + Date.now() % 1000; const i = segs.findIndex(x => x.id === id); const row = { id, name: s.name, filters: JSON.parse(JSON.stringify(s.filters)), pinned: !!s.pinned, createdBy: "demo" }; if (i > -1) segs[i] = row; else segs.push(row); return later(id); },
     deleteSegment: id => { const i = segs.findIndex(x => x.id === id); if (i > -1) segs.splice(i, 1); return later(true); },
-    setTags: (email, tags) => { const f = fansList.find(x => x.email === email); f.tags = tags.slice(); return later(f.tags); },
-    makeCodes: (emails, label) => { let n = 0; emails.forEach(e => { const f = fansList.find(x => x.email === e); if (f && !f.codes.some(c => c.label === label)) { f.codes.push({ code: "ROLLER-" + Math.random().toString(36).slice(2, 8).toUpperCase(), label: label || "Presale" }); n++; } }); return later({ made: n, label: label || "Presale" }); },
-    prepareText: req => { const final = compliant(req.body); const ok = fansList.filter(f => req.emails.includes(f.email) && canText(f)); const h = Number(new Date().toLocaleString("en-GB", { timeZone: "Europe/London", hour: "numeric", hour12: false })); return later({ token: "demo", count: ok.length, skipped: { noTextConsent: 0, stopped: 0, badNumber: 0, noCode: 0 }, body: final, segments: segments(final).seg, estCost: Math.round(ok.length * segments(final).seg * 0.045 * 100) / 100, lateNight: h >= 21 || h < 8, status, confirmPhrase: "SEND " + ok.length }); },
+    setTags: (id, tags) => { const f = fansList.find(x => x.id === id); f.tags = tags.slice(); return later(f.tags); },
+    makeCodes: (ids, label) => { let n = 0; ids.forEach(e => { const f = fansList.find(x => x.id === e); if (f && !f.codes.some(c => c.label === label)) { f.codes.push({ code: "ROLLER-" + Math.random().toString(36).slice(2, 8).toUpperCase(), label: label || "Presale" }); n++; } }); return later({ made: n, label: label || "Presale" }); },
+    prepareText: req => { const final = compliant(req.body); const ok = fansList.filter(f => req.ids.includes(f.id) && canText(f)); const h = Number(new Date().toLocaleString("en-GB", { timeZone: "Europe/London", hour: "numeric", hour12: false })); return later({ token: "demo", count: ok.length, skipped: { noTextConsent: 0, stopped: 0, badNumber: 0, noCode: 0 }, body: final, segments: segments(final).seg, estCost: Math.round(ok.length * segments(final).seg * 0.045 * 100) / 100, lateNight: h >= 21 || h < 8, status, confirmPhrase: "SEND " + ok.length }); },
     sendText: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
     sendTestText: () => Promise.reject(new Error("This is a preview. Nothing can be sent."))
   };

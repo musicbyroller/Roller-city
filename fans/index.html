@@ -4,141 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Join the list - Roller</title>
-<meta name="description" content="Join the Roller mailing list for singles, voice notes, shows and merch from MATTII and Jackson Homer.">
-<meta property="og:title" content="Join the Roller list"><meta property="og:description" content="Singles, the voice notes behind them, and first shot at tickets and merch. Straight from us."><meta property="og:type" content="website">
+<meta name="description" content="Join the Roller list for new music, shows and merch from MATTII and Jackson Homer.">
+<meta property="og:title" content="Join the Roller list"><meta property="og:description" content="First to hear about new music, shows and merch. Straight from us."><meta property="og:type" content="website">
 <meta property="og:url" content="https://rollerhq.co.uk/fans/"><meta property="og:image" content="https://rollerhq.co.uk/fans/hero.jpg"><meta property="og:image:alt" content="A mirror ball lit deep red under a warehouse ceiling">
 <link rel="canonical" href="https://rollerhq.co.uk/fans/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2314060a'/%3E%3Ccircle cx='8' cy='8' r='7' fill='%23c8102e'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2314060a'/%3E%3Ccircle cx='8' cy='8' r='1.5' fill='%23ffd36b'/%3E%3C/svg%3E">
-<meta name="claude:search" content="A fan landing page for a UK music duo's debut album: a sign-up form for first name, surname, email, optional phone and city, plus pre-save and merch links and a plain-English privacy policy. Black and blood-red club look with a red-lit mirror ball photo and film grain. Also known as a mailing list sign-up or pre-save page.">
-<link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="claude:search" content="A fan sign-up page for a UK music duo, in the style of their pixel-art link-in-bio game: a red mirror-ball photo, pixel headings, skater sprites and a one-box Laylo-style sign-up where fans pick phone or email. Also known as a mailing list or guest list page.">
+<link rel="preload" href="fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Fonts are hosted here rather than on Google Fonts, so fans' browsers don't contact Google just to show the page. Both fonts are SIL Open Font Licence. */
-@font-face{font-family:Anton;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anton-latin.woff2) format("woff2")}
+/* Fonts are hosted here rather than on Google Fonts, so fans' browsers don't contact Google just to show the page. Both are SIL Open Font Licence. */
+@font-face{font-family:"Press Start 2P";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/press-start-2p-latin.woff2) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/hanken-grotesk-latin.woff2) format("woff2")}
-/* VOICE: late night, warm, a bit unsure, hopeful: the room just before the lights come up
-   PICTURE: the band's own red mirror-ball photo, full height, with a slow light sweep
-   COLOUR and TYPE: black #070203, film red #ff2b14, ember #7a1208, warm white #f7e9e4; Anton + Hanken Grotesk */
-:root{color-scheme:dark;--bg:#070203;--panel:#120506;--ink:#f7e9e4;--mute:#c79a92;--red:#ff2b14;--ember:#7a1208;--line:#3a0d0a}
+/* Modern layout and type for reading; Roller City's pixel font, hard shadows, colours and skaters for the feel. */
+:root{color-scheme:dark;--bg:#0e0406;--deep:#14060a;--wine:#4a0a14;--ink:#f3e6d8;--mute:#c9a79c;--red:#c8102e;--hot:#ff3a3a;--gold:#ffd36b;--pink:#ff9be4;--line:#3a0d12;
+  --px:"Press Start 2P","Courier New",monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.16;mix-blend-mode:screen;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .4 0 0 0 0 .35 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(4) infinite}
-@keyframes grain{0%{background-position:0 0}25%{background-position:-40px 30px}50%{background-position:30px -50px}75%{background-position:-25px -15px}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.05;background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px)}
 a{color:var(--ink)}
-.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
-.photo{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--ember)}
-.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block;filter:contrast(1.05) saturate(1.1)}
-.photo::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 40% 30%,rgba(255,60,30,.35),transparent 70%),linear-gradient(90deg,transparent 70%,var(--bg));mix-blend-mode:screen;animation:sweep 9s ease-in-out infinite alternate}
-.photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent 75%,var(--bg))}
-@keyframes sweep{from{opacity:.55}to{opacity:1}}
-.cap{position:absolute;left:24px;bottom:22px;z-index:2;font-size:13px;color:var(--mute);letter-spacing:.02em}
-.side{padding:clamp(28px,5vw,72px) max(5vw,20px);display:flex;flex-direction:column;gap:28px;justify-content:center}
-.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px}
-.top nav{display:flex;gap:18px;flex-wrap:wrap}.top a{color:var(--mute);text-decoration:none}.top a:hover{color:var(--ink)}
-h1{font:400 clamp(76px,9.5vw,150px)/.86 Anton,Impact,sans-serif;margin:0;text-transform:uppercase;color:var(--red);letter-spacing:.005em}
-.album{margin:0;font-size:clamp(18px,1.8vw,21px);max-width:36ch}
-.album b{display:block;font:400 clamp(26px,2.6vw,34px)/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
-.album span{color:var(--mute)}
-.links{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:2px;background:var(--red);color:#120302;font:700 16px "Hanken Grotesk",sans-serif;text-decoration:none;border:0;cursor:pointer;letter-spacing:.02em}
-.btn:hover{background:#ff4a32}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ember)}
-.btn[aria-disabled=true]{opacity:.5;cursor:default}.btn:disabled{opacity:.6;cursor:wait}
-.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.days{color:var(--mute);font-size:15px}.days b{color:var(--ink);white-space:nowrap}
-.card{background:var(--panel);border:1px solid var(--line);padding:clamp(20px,3vw,32px)}
-h2{font:400 clamp(30px,3vw,40px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 6px;letter-spacing:.01em}
-.lede{margin:0 0 20px;color:var(--mute);max-width:46ch}
-form{display:grid;gap:14px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-label{display:grid;gap:6px;font-size:15px;color:var(--mute)}
 [hidden]{display:none!important}
-.opt{font-weight:400;color:#8f6a64}
-input{font:16px "Hanken Grotesk",sans-serif;min-height:50px;padding:0 14px;border-radius:2px;border:1.5px solid var(--line);background:#0b0304;color:var(--ink)}
-input:hover{border-color:var(--ember)}
-input[aria-invalid=true]{border-color:var(--red)}
-.check{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;color:var(--ink);font-size:15px}
-.check input{min-height:0;width:22px;height:22px;margin:2px 0 0;accent-color:var(--red)}
+.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
+.photo{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--wine);margin:0}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 72%,var(--bg))}
+.side{padding:clamp(24px,5vw,64px) max(5vw,20px);display:flex;flex-direction:column;gap:26px;justify-content:center;max-width:640px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font:10px/1 var(--px);color:var(--gold);text-decoration:none;padding:10px 0;letter-spacing:.5px}
+.back:hover{color:#fff}
+.top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}.top nav a{color:var(--mute);text-decoration:none}.top nav a:hover{color:var(--ink)}
+h1{font:400 clamp(40px,6.4vw,76px)/1 var(--px);margin:0;color:var(--hot);text-shadow:4px 4px 0 var(--wine),8px 8px 0 #000;letter-spacing:-1px}
+.line{margin:16px 0 0;font-size:clamp(18px,1.7vw,20px);color:var(--mute);max-width:34ch}
+.card{background:var(--deep);border:3px solid var(--red);box-shadow:8px 8px 0 #000;position:relative}
+.strip{display:block;width:100%;height:auto;image-rendering:pixelated;border-bottom:3px solid var(--red);background:#1a070c}
+.inner{padding:clamp(18px,3vw,28px)}
+h2{font:400 14px/1.4 var(--px);margin:0 0 8px;color:var(--gold);letter-spacing:.5px}
+.lede{margin:0 0 18px;color:var(--mute)}
+form{display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--red);background:#0b0304}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:12px 8px;font:10px/1.2 var(--px);color:var(--mute);letter-spacing:.5px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+label{display:grid;gap:6px;font-size:15px;color:var(--mute)}
+.opt{color:#8f6a64}
+input{font:18px "Hanken Grotesk",sans-serif;min-height:56px;padding:0 16px;border-radius:0;border:3px solid var(--line);background:#0b0304;color:var(--ink);width:100%}
+input:hover{border-color:var(--wine)}input:focus{border-color:var(--red);outline:none}
+input[aria-invalid=true]{border-color:var(--hot)}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:0 20px;border:3px solid #000;background:var(--red);color:#fff;font:12px/1.2 var(--px);letter-spacing:.5px;cursor:pointer;box-shadow:5px 5px 0 #000;text-decoration:none;transition:transform .06s,box-shadow .06s}
+.btn:hover{background:var(--hot)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.fine{margin:0;font-size:13px;line-height:1.5;color:#a8857c}.fine a{color:#a8857c}
+details{font-size:15px;color:var(--mute)}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+summary::marker{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 .hp{position:absolute;left:-9999px}
-details{color:var(--mute);font-size:14px}summary{cursor:pointer;color:var(--ink);min-height:32px}
-.msg{padding:14px 16px;border:1.5px solid var(--line);background:#0b0304;display:none}
-.msg.on{display:block}.msg.err{border-color:var(--red)}
+.msg{padding:12px 14px;border:3px solid var(--line);background:#0b0304;display:none}.msg.on{display:block}.msg.err{border-color:var(--hot)}
+.done{text-align:center;padding:8px 0 4px}
+.done h2{font-size:18px;color:var(--hot);text-shadow:3px 3px 0 #000;margin-bottom:12px}
+.done p{color:var(--mute);margin:0 0 16px}
+.more{display:flex;gap:12px;flex-wrap:wrap}
+.more .btn{flex:1 1 180px;min-height:50px;font-size:10px;background:var(--deep);border-color:var(--red);box-shadow:4px 4px 0 #000}
+.more .btn:hover{background:var(--red)}
+.more .btn[aria-disabled=true]{opacity:.5;cursor:default;pointer-events:none}
 footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#8f6a64;font-size:14px}footer a{color:#8f6a64}
-.policy{display:none;max-width:780px;margin:0 auto;padding:clamp(28px,5vw,72px) max(5vw,20px) 64px}
-.policy h1{font-size:clamp(56px,8vw,104px)}
-.policy h2{margin-top:36px}
+/* Privacy policy view */
+.policy{display:none;max-width:780px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,20px) 64px}
+.policy h1{font-size:clamp(28px,5vw,48px);margin-bottom:12px}
+.policy h2{font-size:12px;margin-top:34px}
 .policy p,.policy li{color:#e8d3ce}.policy ul{padding-left:20px}
 .policy table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
 .policy th,.policy td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}.policy th{color:var(--mute);font-weight:500}
-.fill{background:#3a0d0a;color:#ffd3c9;padding:1px 6px;border-radius:2px;font-weight:700}
-.back{display:inline-block;margin-bottom:24px;color:var(--mute);text-decoration:none;min-height:44px}
+.fill{background:#3a0d0a;color:#ffd3c9;padding:1px 6px;font-weight:700}
+.policy .back{display:inline-block;margin-bottom:20px}
 body.pol .page{display:none}body.pol .policy{display:block}
 @media(max-width:600px){.policy table,.policy thead,.policy tbody,.policy tr,.policy th,.policy td{display:block}.policy thead{display:none}.policy td{border:0;padding:3px 0}.policy tr{padding:10px 0;border-bottom:1px solid var(--line)}}
 @media(max-width:860px){
   .page{grid-template-columns:minmax(0,1fr)}
-  .photo{position:relative;height:62vh;min-height:360px}
-  .photo::before{background:linear-gradient(180deg,transparent 60%,var(--bg))}
-  .photo::after{background:radial-gradient(60% 40% at 50% 30%,rgba(255,60,30,.35),transparent 70%)}
-  .cap{display:none}
-  .side{margin-top:-120px;position:relative;z-index:2;padding-top:0}
+  .photo{position:relative;height:42vh;min-height:260px}
+  .photo::after{background:linear-gradient(180deg,transparent 45%,var(--bg))}
+  .side{margin:-90px auto 0;position:relative;z-index:2;padding-top:0}
 }
-@media(max-width:460px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){body::after,.photo::after{animation:none}}
+@media(max-width:420px){.two{grid-template-columns:1fr}.seg button{font-size:9px}}
 </style>
 </head>
 <body>
 <div class="page">
-  <figure class="photo" style="margin:0">
-    <img src="hero.jpg" alt="A mirror ball lit deep red under a warehouse ceiling" width="1200" height="1800">
-    <figcaption class="cap">Roller, debut album, coming in the new year</figcaption>
-  </figure>
+  <figure class="photo"><img src="hero.jpg" alt="A mirror ball lit deep red under a warehouse ceiling" width="1200" height="1800"></figure>
 
   <main class="side">
     <div class="top">
-      <a href="/">&larr; Roller City</a>
-      <nav><a id="spNav" href="#">Spotify</a><a id="igNav" href="#">Instagram</a><a id="ytNav" href="#">YouTube</a><a id="ttNav" href="#">TikTok</a><a id="shopNav" href="#">Merch</a></nav>
+      <a class="back" href="/">&lt; ROLLER CITY</a>
+      <nav><a id="spNav" href="#">Spotify</a><a id="igNav" href="#">Instagram</a><a id="ytNav" href="#">YouTube</a><a id="ttNav" href="#">TikTok</a></nav>
     </div>
 
     <div>
-      <h1>Roller</h1>
-      <p class="album"><b id="albumTitle">The debut album</b><span id="albumWhen">MATTII and Jackson Homer. Coming in the new year.</span></p>
+      <h1>ROLLER</h1>
+      <p class="line" id="line">MATTII and Jackson Homer. New album in the new year.</p>
     </div>
 
-    <div class="links">
-      <a class="btn" id="presave" href="#join">Pre-save the album</a>
-      <a class="btn ghost" id="shop" href="#">Merch shop</a>
-      <span class="days" id="days"></span>
-    </div>
-
-    <section class="card" id="join">
-      <h2>Be there first</h2>
-      <p class="lede">Singles, the voice notes behind them, and first shot at tickets and merch. Straight from us.</p>
-      <form id="fanForm" novalidate>
-        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
-        <div class="two">
-          <label for="first">First name<input id="first" name="first_name" required autocomplete="given-name" maxlength="60"></label>
-          <label for="last">Surname<input id="last" name="surname" required autocomplete="family-name" maxlength="60"></label>
+    <section class="card" id="join" aria-labelledby="joinTitle">
+      <canvas class="strip" id="strip" width="240" height="64" aria-hidden="true"></canvas>
+      <div class="inner">
+        <div id="formWrap">
+          <h2 id="joinTitle">GUEST LIST</h2>
+          <p class="lede">First to hear about new music, shows and merch. Straight from us.</p>
+          <form id="fanForm" novalidate>
+            <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+            <div class="seg" role="group" aria-label="How should we reach you?">
+              <button type="button" id="usePhone" aria-pressed="true">PHONE</button>
+              <button type="button" id="useEmail" aria-pressed="false">EMAIL</button>
+            </div>
+            <label for="contact"><span id="contactLabel">Mobile number</span>
+              <input id="contact" name="contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="07700 900123" maxlength="120" required>
+            </label>
+            <details id="nameBox">
+              <summary>Add your name <span class="opt">(optional)</span></summary>
+              <div class="two">
+                <label for="first">First name<input id="first" name="first_name" autocomplete="given-name" maxlength="60"></label>
+                <label for="last">Surname<input id="last" name="surname" autocomplete="family-name" maxlength="60"></label>
+              </div>
+            </details>
+            <div class="msg" id="msg" role="status" aria-live="polite"></div>
+            <button class="btn" type="submit" id="go">JOIN THE LIST</button>
+            <p class="fine" id="fine"></p>
+          </form>
         </div>
-        <label for="email">Email<input id="email" name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120"></label>
-        <div class="two">
-          <label for="city">City<input id="city" name="city" required autocomplete="address-level2" maxlength="60"></label>
-          <label for="bday"><span>Birthday <span class="opt">(optional, DD/MM)</span></span><input id="bday" name="birthday" inputmode="numeric" placeholder="14/03" maxlength="5" autocomplete="off"></label>
+        <div class="done" id="doneBox" hidden tabindex="-1">
+          <h2>YOU'RE IN!</h2>
+          <p id="doneText">Thank you for being here at the start.</p>
+          <div class="more">
+            <a class="btn" id="presave" href="#">PRE-SAVE</a>
+            <a class="btn" href="/">BACK TO THE CITY</a>
+          </div>
         </div>
-        <label class="check" for="consent">
-          <input id="consent" name="consent" type="checkbox" value="yes" required>
-          <span>Yes, Roller can email me about new music, shows and merch. I can unsubscribe any time.</span>
-        </label>
-        <label class="check" for="textConsent">
-          <input id="textConsent" name="text_consent" type="checkbox" value="yes">
-          <span>Text me too. Roller can text me about new music, shows and presales. I can reply STOP to any text to stop. <span class="opt">(optional)</span></span>
-        </label>
-        <label for="phone" id="phoneWrap" hidden><span>Mobile number</span><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="07..."></label>
-        <details>
-          <summary>How we use your details</summary>
-          <p>We use your name, email and city to tell you about our music, shows and merch, and to decide where to play. If you tick the text box, we also use your mobile number to text you, and you can reply STOP at any time. If you give your birthday (day and month only), we may send you a message on the day. Your details are stored in a private Google Sheet that only we can open. We never sell your details. Unsubscribe any time. Read our full <a href="#privacy">privacy policy</a>.</p>
-        </details>
-        <div class="msg" id="msg" role="status" aria-live="polite"></div>
-        <button class="btn" type="submit" id="go">Join the list</button>
-      </form>
+      </div>
     </section>
 
     <footer><span>&copy; <span id="yr"></span> Roller</span><a href="#privacy">Privacy policy</a><span>Made in the UK</span></footer>
@@ -146,58 +147,52 @@ body.pol .page{display:none}body.pol .policy{display:block}
 </div>
 
 <article class="policy" id="privacy" aria-labelledby="pTitle">
-  <a class="back" href="#join">&larr; Back to sign-up</a>
-  <h1 id="pTitle">Privacy</h1>
+  <a class="back" href="#join">&lt; BACK TO SIGN-UP</a>
+  <h1 id="pTitle">PRIVACY</h1>
   <p style="color:var(--mute)">Roller mailing list privacy policy. Last updated 11 December 2026.</p>
-  <p>This policy explains what happens to the details you give us when you join the Roller mailing list on this page (rollerhq.co.uk/fans). We've kept it short and plain. For the rest of Roller City, see our <a href="/privacy.html">site privacy and cookies page</a>. If anything is unclear, email us at <span class="fill pc">contact email</span>.</p>
+  <p>This policy explains what happens to the details you give us when you join the Roller list on this page (rollerhq.co.uk/fans). We've kept it short and plain. For the rest of Roller City, see our <a href="/privacy.html">site privacy and cookies page</a>. If anything is unclear, email us at <span class="fill pc">contact email</span>.</p>
 
-  <h2>Who we are</h2>
+  <h2>WHO WE ARE</h2>
   <p>Roller is a music duo, MATTII and Jackson Homer, based in the UK. For your personal data, the controller is <span class="fill">legal name of the person or company running Roller</span>, <span class="fill">postal address</span>. You can reach us at <span class="fill pc">contact email</span>.</p>
 
-  <h2>What we collect</h2>
+  <h2>WHAT WE COLLECT</h2>
   <ul>
-    <li>Your first name and surname</li>
-    <li>Your email address</li>
-    <li>Your mobile number, only if you tick the box to get texts</li>
-    <li>Your city</li>
-    <li>Your birthday (day and month only, never the year), only if you choose to give it</li>
-    <li>The date and time you signed up, which boxes you ticked and the exact wording you agreed to</li>
+    <li>Your mobile number <b>or</b> your email address, whichever you choose to give us</li>
+    <li>Your first name and surname, only if you choose to add them</li>
+    <li>The date and time you signed up, and the exact wording you agreed to when you pressed Join</li>
     <li>Which link brought you here, if it was tagged (for example "instagram" or a poster QR code), so we know which posts and posters work</li>
   </ul>
-  <p>We also keep a record of which emails you open, which links you click and whether you unsubscribe, through Brevo, the service that sends our emails, and of each text we send you, whether it went through, and whether you replied STOP.</p>
-  <p>We may add simple notes to your entry ourselves, such as "came to a show" or "bought merch", and give you a group or a presale code. From these we work out a simple "superfan" level so we can thank our most involved fans first, for example with early access to tickets. It never affects anything except which of our messages and offers you get.</p>
+  <p>We also keep a record of which emails you open, which links you click and whether you unsubscribe (through Brevo, which sends our emails), and of each text we send you, whether it went through and whether you replied STOP (through Twilio, which sends our texts).</p>
+  <p>We may add simple notes to your entry ourselves, such as "came to a show" or "bought merch", put you in a group (for example everyone near a city where we're playing) and give you a presale code. From these we work out a simple "superfan" level so we can thank our most involved fans first, for example with early access to tickets. It only affects which of our messages and offers you get.</p>
 
-  <h2>Why we use it, and our legal basis</h2>
+  <h2>WHY WE USE IT, AND OUR LEGAL BASIS</h2>
   <table>
     <thead><tr><th>What we do</th><th>Legal basis</th></tr></thead>
     <tbody>
-      <tr><td>Send you emails about our music, releases, shows, presales and merch</td><td>Your consent, given when you tick the email box</td></tr>
-      <tr><td>Send you texts about the same things, only if you ticked the separate text box</td><td>Your consent, given when you tick the text box</td></tr>
-      <tr><td>Send you a message on your birthday, if you gave it</td><td>Your consent, given when you add your birthday</td></tr>
-      <tr><td>Group fans (for example by city or how long they've been on the list), work out a superfan level and give out presale codes, so the right people hear about the right things</td><td>Our legitimate interest in sending fans messages that are relevant to them. You can object at any time</td></tr>
-      <tr><td>Use cities to see where our fans are and plan where to play</td><td>Your consent, given when you tick the box</td></tr>
+      <tr><td>Text you (if you gave your mobile) or email you (if you gave your email) about our music, releases, shows, presales and merch</td><td>Your consent, given when you press Join the list next to the wording that says so</td></tr>
+      <tr><td>Group fans, work out a superfan level and give out presale codes, so the right people hear about the right things</td><td>Our legitimate interest in sending fans messages that are relevant to them. You can object at any time by emailing us</td></tr>
       <tr><td>See which links and posters bring people to the list</td><td>Our legitimate interest in knowing what works, using only the link tag, never anything that tracks you elsewhere</td></tr>
       <tr><td>Keep a record of your consent and unsubscribes</td><td>Our legal obligation to show we have consent</td></tr>
     </tbody>
   </table>
-  <p>You can withdraw consent at any time by using the unsubscribe link in any email, replying STOP to any text (that stops texts straight away), or emailing us. Withdrawing doesn't affect anything we sent before.</p>
+  <p>We only contact you the way you chose: if you gave your mobile, we text; if you gave your email, we email. You can withdraw consent at any time by replying STOP to any text, using the unsubscribe link in any email, or emailing us. Withdrawing doesn't affect anything we sent before.</p>
 
-  <h2>Who else handles your details</h2>
+  <h2>WHO ELSE HANDLES YOUR DETAILS</h2>
   <p>We never sell your details or give them to other artists, labels or advertisers. We use a few services to run the page and the list, and they only handle your details to provide that service to us:</p>
   <ul>
     <li><b>Website host:</b> GitHub Pages, run by GitHub, Inc. (USA). It serves this page and, like any web host, briefly sees your IP address when you visit. It does not receive the form.</li>
     <li><b>Where the list is stored:</b> Google (Google Sheets and Google Apps Script, run by Google LLC, USA). When you press Join, your details go straight to a private Google Sheet in our Google account that only we can open.</li>
-    <li><b>Emails:</b> Brevo (Sendinblue SAS, France). When we send a newsletter, your first name, surname and email go to Brevo, which sends it, records whether it was opened or a link was clicked, and handles unsubscribes.</li>
-    <li><b>Texts:</b> Twilio (Twilio Inc., USA, with UK and EU offices). If you ticked the text box, your first name and mobile number go to Twilio only when we send you a text, and Twilio passes on any STOP reply. Twilio keeps a record of messages for a limited time under its own data processing terms.</li>
-    <li><b>Visit counts:</b> GoatCounter (Netherlands) counts how many people open this page and how many sign up. It uses no cookies and does not store your name, email or IP address in our stats.</li>
-    <li><b>Our private fan dashboard:</b> a private page built on Google Apps Script (Google, as above) that reads the same Google Sheet. Only the two of us can open it, by signing in with our own Google accounts. We use it to see where fans are, build groups of fans and send texts.</li>
+    <li><b>Emails:</b> Brevo (Sendinblue SAS, France). If you gave your email, it goes to Brevo with your name (if you gave it) when we send a newsletter. Brevo sends it, records opens and clicks, and handles unsubscribes.</li>
+    <li><b>Texts:</b> Twilio (Twilio Inc., USA). If you gave your mobile, it goes to Twilio with your first name (if you gave it) only when we send you a text, and Twilio passes on any STOP reply. Twilio keeps a record of messages for a limited time under its own data processing terms.</li>
+    <li><b>Our private fan dashboard:</b> a private page built on Google Apps Script (Google, as above) that reads the same Google Sheet. Only the two of us can open it, by signing in with our own Google accounts. We use it to see how the list is growing, build groups of fans and send our emails and texts.</li>
+    <li><b>Visit counts:</b> GoatCounter (Netherlands) counts how many people open this page and how many sign up. It uses no cookies and does not store your number, email or IP address in our stats.</li>
   </ul>
   <p>Some of these services are based outside the UK, mainly in the USA. When your details go abroad, we rely on the safeguards UK law requires, such as the UK&ndash;US data bridge or the UK's approved contract terms.</p>
 
-  <h2>How long we keep it</h2>
+  <h2>HOW LONG WE KEEP IT</h2>
   <p>We keep your details while you're on the list. If you unsubscribe, we delete them within <span class="fill">30 days</span>, apart from a short record that you unsubscribed so we don't contact you again. If you haven't opened anything from us in <span class="fill">2 years</span>, we'll ask whether you want to stay, and remove you if you don't reply. If you reply STOP to a text, we stop texting you straight away and keep a note of your number so we never text it again by mistake. Our log of texts sent is kept for <span class="fill">2 years</span>.</p>
 
-  <h2>Your rights</h2>
+  <h2>YOUR RIGHTS</h2>
   <p>Under UK data protection law you can ask us to:</p>
   <ul>
     <li>give you a copy of the details we hold about you</li>
@@ -208,30 +203,28 @@ body.pol .page{display:none}body.pol .policy{display:block}
   </ul>
   <p>Email <span class="fill pc">contact email</span> and we'll reply within one month. It's free.</p>
 
-  <h2>Cookies</h2>
+  <h2>COOKIES</h2>
   <p>This sign-up page sets no cookies and has no advertising tracking: the Meta Pixel used elsewhere on Roller City is never loaded here, even if you accepted it in the game. The only counting is GoatCounter, described above, which uses no cookies. If that ever changes, we'll ask your permission first and update this policy.</p>
 
-  <h2>Age</h2>
+  <h2>AGE</h2>
   <p>You need to be 13 or over to join the list.</p>
 
-  <h2>Complaints</h2>
+  <h2>COMPLAINTS</h2>
   <p>If you're unhappy with how we've handled your details, please tell us first. You can also complain to the Information Commissioner's Office (ICO) at <a href="https://ico.org.uk/make-a-complaint/">ico.org.uk/make-a-complaint</a> or on 0303 123 1113.</p>
 
-  <h2>Changes</h2>
-  <p>If we change this policy, we'll update the date at the top. If the change is significant, we'll email you before it takes effect.</p>
-  <p><a class="back" href="#join">&larr; Back to sign-up</a></p>
+  <h2>CHANGES</h2>
+  <p>If we change this policy, we'll update the date at the top. If the change is significant, we'll tell you before it takes effect.</p>
+  <p><a class="back" href="#join">&lt; BACK TO SIGN-UP</a></p>
 </article>
 
 <script>
 {
 /* EDIT HERE when details are confirmed. Empty links hide or soften their buttons. */
 const CONFIG = {
-  // Paste the Google Apps Script web app URL (ends in /exec) here. Until it is set, the form shows a "not open yet" message and stores nothing.
+  // Google Apps Script web app URL (ends in /exec). Empty = the form shows "not open yet" and stores nothing.
   sheetUrl: "https://script.google.com/macros/s/AKfycbxqBl1WgUabjCBXovYcaOCQ-55YW9v3QRG6BPqWDRCQsZ40xWoOwp0P5z63e5Zn8TkkXg/exec",
-  albumTitle: "",        // e.g. "Voice Notes"
-  releaseDate: "",       // YYYY-MM-DD
-  presaveUrl: "",        // smart link from your distributor or label
-  shopUrl: "",           // your Shopify store
+  line: "",              // the one line under ROLLER; empty keeps the default
+  presaveUrl: "",        // smart link from your distributor or label; shown after sign-up
   spotify: "https://open.spotify.com/artist/0td7EyKAEuA0gomYdgRmQj",
   instagram: "https://www.instagram.com/rollerhq/",
   youtube: "https://www.youtube.com/@ROLLER_HQ",
@@ -239,28 +232,24 @@ const CONFIG = {
   contactEmail: "",      // shown in the privacy policy
   analytics: "rollerhq"  // GoatCounter code, same as the main site. No cookies.
 };
+// Keep these word for word the same as setup/fan-signups.gs, so the Sheet records exactly what fans agreed to.
+const WORDING = {
+  phone: "By pressing Join the list, I agree Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.",
+  email: "By pressing Join the list, I agree Roller can email me about new music, shows, presales and merch. I can unsubscribe any time."
+};
 
 const $ = id => document.getElementById(id);
 const okUrl = u => /^https:\/\//.test(u || "");
 $("yr").textContent = new Date().getFullYear();
-if (CONFIG.albumTitle) $("albumTitle").textContent = CONFIG.albumTitle;
+if (CONFIG.line) $("line").textContent = CONFIG.line;
 if (CONFIG.contactEmail) for (const el of document.querySelectorAll(".pc")) { el.textContent = CONFIG.contactEmail; el.classList.remove("fill"); }
 const route = () => { const pol = location.hash === "#privacy"; document.body.classList.toggle("pol", pol); if (pol) window.scrollTo(0, 0); };
 addEventListener("hashchange", route); route();
-if (CONFIG.releaseDate) {
-  const [y, m, d] = CONFIG.releaseDate.split("-").map(Number), rel = new Date(y, m - 1, d);
-  $("albumWhen").textContent = "Out " + rel.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + ".";
-  const t = new Date(); t.setHours(0, 0, 0, 0);
-  const n = Math.round((rel - t) / 864e5);
-  if (n > 0) { $("days").textContent = "Out in "; const b = document.createElement("b"); b.textContent = n + (n === 1 ? " day" : " days"); $("days").append(b); }
-  else $("days").textContent = "Out now.";
-}
-if (okUrl(CONFIG.presaveUrl)) $("presave").href = CONFIG.presaveUrl; else $("presave").textContent = "Pre-save opens soon";
-if (okUrl(CONFIG.shopUrl)) { $("shop").href = CONFIG.shopUrl; $("shopNav").href = CONFIG.shopUrl; }
-else { $("shop").textContent = "Shop opens soon"; $("shop").setAttribute("aria-disabled", "true"); $("shop").removeAttribute("href"); $("shopNav").remove(); }
 for (const [id, key] of [["spNav", "spotify"], ["igNav", "instagram"], ["ytNav", "youtube"], ["ttNav", "tiktok"]]) {
   if (okUrl(CONFIG[key])) $(id).href = CONFIG[key]; else $(id).remove();
 }
+if (okUrl(CONFIG.presaveUrl)) $("presave").href = CONFIG.presaveUrl;
+else { $("presave").textContent = "PRE-SAVE SOON"; $("presave").setAttribute("aria-disabled", "true"); $("presave").removeAttribute("href"); }
 
 /* Cookie-free visit counts (GoatCounter). The Meta Pixel is deliberately not loaded on this page. */
 if (CONFIG.analytics) {
@@ -271,42 +260,148 @@ if (CONFIG.analytics) {
 }
 const track = n => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} };
 
-/* Which tagged link brought them here: ?utm_source=instagram or ?src=poster-hoxton. Letters, numbers, - and _ only. */
+/* Which tagged link brought them here: ?utm_source=instagram or ?src=poster-hoxton. */
 const qs = new URLSearchParams(location.search);
 const source = (qs.get("utm_source") || qs.get("src") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
 
+/* Phone / Email switch */
+let mode = "phone";
+const contact = $("contact");
+const setMode = m => {
+  mode = m;
+  $("usePhone").setAttribute("aria-pressed", m === "phone");
+  $("useEmail").setAttribute("aria-pressed", m === "email");
+  $("contactLabel").textContent = m === "phone" ? "Mobile number" : "Email";
+  contact.type = m === "phone" ? "tel" : "email";
+  contact.inputMode = m === "phone" ? "tel" : "email";
+  contact.autocomplete = m === "phone" ? "tel" : "email";
+  contact.placeholder = m === "phone" ? "07700 900123" : "you@example.com";
+  contact.value = ""; contact.removeAttribute("aria-invalid");
+  $("fine").innerHTML = "";
+  $("fine").append(WORDING[m] + " ");
+  const a = document.createElement("a"); a.href = "#privacy"; a.textContent = "Privacy policy"; $("fine").append(a);
+  msg.className = "msg";
+};
+$("usePhone").addEventListener("click", () => { setMode("phone"); contact.focus(); });
+$("useEmail").addEventListener("click", () => { setMode("email"); contact.focus(); });
+
+/* UK mobiles: 07..., +447..., 00447... Other countries: + and 8 to 15 digits. */
+const normPhone = raw => {
+  let s = String(raw || "").replace(/[\s().-]/g, "");
+  if (s.startsWith("00")) s = "+" + s.slice(2);
+  if (/^07\d{9}$/.test(s)) s = "+44" + s.slice(1);
+  if (/^447\d{9}$/.test(s)) s = "+" + s;
+  return /^\+\d{8,15}$/.test(s) ? s : "";
+};
+
 const form = $("fanForm"), msg = $("msg");
 const say = (t, err) => { msg.textContent = t; msg.className = "msg on" + (err ? " err" : ""); };
-const bad = (id, t) => { $(id).setAttribute("aria-invalid", "true"); $(id).focus(); say(t, true); };
+const bad = (el, t) => { el.setAttribute("aria-invalid", "true"); el.focus(); say(t, true); };
 form.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
-const showPhone = () => { $("phoneWrap").hidden = !$("textConsent").checked; };
-$("textConsent").addEventListener("change", () => { showPhone(); if ($("textConsent").checked) $("phone").focus(); });
+setMode("phone");
+
 form.addEventListener("submit", async e => {
   e.preventDefault();
-  const f = new FormData(form);
-  if (f.get("website")) return;
-  for (const k of ["first_name", "surname", "email", "phone", "city", "birthday"]) f.set(k, String(f.get(k) || "").trim());
-  if (!$("textConsent").checked) f.delete("phone");    // we only keep a number from people who asked for texts
-  if (!f.get("first_name")) return bad("first", "Please add your first name.");
-  if (!f.get("surname")) return bad("last", "Please add your surname.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.get("email"))) return bad("email", "Please check your email address.");
-  if (!f.get("city")) return bad("city", "Please add your city.");
-  if (f.get("birthday") && !/^(0?[1-9]|[12]\d|3[01])\/(0?[1-9]|1[0-2])$/.test(f.get("birthday"))) return bad("bday", "Please write your birthday as day/month, like 14/03. It's optional, so you can leave it blank.");
-  if ($("textConsent").checked && !/^\+?[\d\s()-]{10,20}$/.test(f.get("phone") || "")) return bad("phone", "Please add your mobile number for texts, or untick the text box.");
-  if (!$("consent").checked) return bad("consent", "Please tick the box so we're allowed to contact you.");
+  if (form.website.value) return;
+  const v = contact.value.trim();
+  const body = new URLSearchParams({ website: "", first_name: $("first").value.trim(), surname: $("last").value.trim(), source, page: "rollerhq.co.uk/fans" });
+  if (mode === "phone") {
+    const p = normPhone(v);
+    if (!p) return bad(contact, "That number doesn't look right. Try something like 07700 900123.");
+    body.set("phone", p); body.set("text_consent", "yes");
+  } else {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return bad(contact, "Please check your email address.");
+    body.set("email", v); body.set("consent", "yes");
+  }
   if (!okUrl(CONFIG.sheetUrl)) { say("The list isn't open quite yet. Please check back soon."); return; }
-  f.set("source", source);
-  f.set("page", "rollerhq.co.uk/fans");
   $("go").disabled = true;
   try {
     // Google Apps Script doesn't send CORS headers, so the reply can't be read. A network failure still throws.
-    await fetch(CONFIG.sheetUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(f).toString() });
-    form.reset(); showPhone();
-    track("fans/signup");
-    say("You're on the list. Thank you for being here at the start.");
+    await fetch(CONFIG.sheetUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
+    track("fans/signup-" + mode);
+    const name = $("first").value.trim();
+    $("doneText").textContent = (name ? "Thanks " + name + ". " : "") + (mode === "phone" ? "We'll text you first when there's news." : "We'll email you first when there's news.");
+    $("formWrap").hidden = true; $("doneBox").hidden = false; $("doneBox").focus();
+    cheer = 1;
   } catch (err) { say("That didn't go through. Please check your connection and try again.", true); }
   finally { $("go").disabled = false; }
 });
+
+/* Pixel street strip with the Roller City skaters (sprites drawn by the same code as the game). */
+const PL=[
+{n:"Disco",g:"he",skin:"#e0a97e",hair:"#2b1510",hs:6,top:"#c8102e",bot:"#14060a",acc:"collar",body:"m",mo:1},
+{n:"Bob",g:"he",skin:"#8a5a3c",hair:"#0a0204",hs:0,top:"#6b0f1a",bot:"#2b1510",acc:"stripe",body:"m",beard:1},
+{n:"Starlet",g:"she",skin:"#f0c9a0",hair:"#3b1a12",hs:3,top:"#d9c7b0",bot:"#c8102e",acc:"hoops",body:"f"},
+{n:"Headband",g:"she",skin:"#c98a5e",hair:"#2b1510",hs:5,top:"#a0182a",bot:"#14060a",acc:"hoops",body:"f"},
+{n:"Mullet",g:"they",skin:"#f0c9a0",hair:"#3b1a12",hs:8,top:"#d9c7b0",bot:"#14060a",acc:"stud",body:"n"},
+{n:"Sparkle",g:"they",skin:"#6b3f27",hair:"#0a0204",hs:9,top:"#14060a",bot:"#8f0b1f",acc:"lapel",body:"n"}];
+function drawLook(c,L,x,y,sw){
+ var R=[],i,hs=L.hs,sk=L.skin,hr=L.hair,b=L.body||"n",ac=L.acc||"";
+ x=Math.round(x);y=Math.round(y);
+ c.fillStyle="rgba(0,0,0,.4)";c.fillRect(x+3,y+34,18,3);
+ R.push([6,24,5,5,L.bot],[13,24,5,5,L.bot]);
+ if(b==="f")R.push([4,14,16,9,L.top],[2,22,20,4,L.bot],[3,25,5,4,L.bot],[16,25,5,4,L.bot]);
+ else if(b==="m")R.push([2,14,20,11,L.top],[2,23,20,2,L.bot]);
+ else R.push([3,14,18,11,L.top],[3,22,18,3,L.bot]);
+ if(ac==="stripe")R.push([3,17,18,2,"#d9c7b0"]);
+ if(ac==="suit")R.push([9,14,6,9,"#d9c7b0"],[11,15,2,8,"#c8102e"],[7,14,3,9,"#14060a"],[14,14,3,9,"#14060a"],[2,14,3,3,"#1c0c10"],[19,14,3,3,"#1c0c10"]);
+ if(ac==="scarf")R.push([6,13,12,3,"#d9c7b0"],[15,15,3,6,"#d9c7b0"]);
+ if(ac==="collar")R.push([7,13,4,4,"#d9c7b0"],[13,13,4,4,"#d9c7b0"],[10,14,4,9,sk]);
+ if(ac==="lapel")R.push([8,14,3,9,"#c8102e"],[13,14,3,9,"#c8102e"],[10,14,4,9,"#d9c7b0"]);
+ var aw=b==="f"?2:3,ax=b==="m"?-1:(b==="f"?2:0);
+ R.push([ax,15+(sw>0?1:0),aw,8,L.top],[24-aw-ax,15+(sw<0?1:0),aw,8,L.top],[ax,22+(sw>0?1:0),aw,3,sk],[24-aw-ax,22+(sw<0?1:0),aw,3,sk]);
+ R.push([6,3,12,11,sk],[9,9,2,2,"#0a0204"],[14,9,2,2,"#0a0204"]);
+ if(b==="f")R.push([8,8,3,1,"#0a0204"],[13,8,3,1,"#0a0204"],[10,12,4,2,"#c8102e"]);else R.push([10,12,4,1,"#8f0b1f"]);
+ if(L.mo)R.push([8,11,8,2,hr]);
+ if(L.beard)R.push([6,10,12,5,hr],[10,12,4,1,"#8f0b1f"]);
+ if(hs===0)R.push([5,0,14,4,hr],[4,2,2,7,hr],[18,2,2,7,hr]);
+ else if(hs===1)R.push([2,-3,20,5,hr],[0,-1,24,7,hr],[3,6,3,4,hr],[18,6,3,4,hr]);
+ else if(hs===2)R.push([5,0,14,3,"#c8102e"],[4,3,18,2,"#8f0b1f"],[5,3,2,5,hr],[18,3,2,5,hr]);
+ else if(hs===3)R.push([4,0,16,4,hr],[3,3,4,15,hr],[17,3,4,15,hr]);
+ else if(hs===4)R.push([5,0,14,4,hr],[9,-5,6,5,hr],[4,2,2,7,hr],[18,2,2,7,hr]);
+ else if(hs===5)R.push([4,0,16,3,hr],[3,-2,5,5,hr],[16,-2,5,5,hr],[4,2,16,2,"#c8102e"],[3,4,3,5,hr],[18,4,3,5,hr]);
+ else if(hs===6)R.push([4,-3,16,6,hr],[6,-5,12,3,hr],[4,3,3,6,hr],[17,3,3,6,hr]);
+ else if(hs===7)R.push([4,0,16,4,hr],[3,3,4,11,hr],[17,3,4,11,hr],[4,12,16,2,hr]);
+ else if(hs===8)R.push([5,-1,14,5,hr],[4,3,2,6,hr],[18,3,2,6,hr],[3,9,3,10,hr],[18,9,3,10,hr],[8,-1,3,2,"#ff3a3a"]);
+ else if(hs===9)R.push([6,-3,12,5,"#c8102e"],[5,1,14,3,hr],[4,3,2,4,hr],[18,3,2,4,hr]);
+ else R.push([5,0,14,4,hr],[0,2,5,9,hr],[19,2,5,9,hr],[1,0,3,3,"#c8102e"],[20,0,3,3,"#c8102e"]);
+ if(ac==="shades"||L.shades)R.push([6,8,12,3,"#0a0204"],[11,8,2,1,sk]);
+ if(L.ear)R.push([4,9,2,3,"#d9c7b0"],[3,12,1,6,"#d9c7b0"],[5,11,1,1,"#ff3a3a"]);
+ if(ac==="hoops")R.push([4,10,2,4,"#ffd24a"],[18,10,2,4,"#ffd24a"]);
+ if(ac==="stud")R.push([5,11,1,2,"#ffd24a"],[18,11,1,2,"#d9c7b0"]);
+ if(ac==="cap")R.push([4,1,16,3,L.top],[4,3,19,2,"#8f0b1f"]);
+ for(i=0;i<R.length;i++){c.fillStyle=R[i][4];c.fillRect(x+R[i][0],y+R[i][1],R[i][2],R[i][3])}
+ c.fillStyle="#d9c7b0";c.fillRect(x+sw,y+29,9,3);c.fillRect(x+15-sw,y+29,9,3);
+ c.fillStyle="#8f0b1f";c.fillRect(x+sw,y+32,9,2);c.fillRect(x+15-sw,y+32,9,2);
+}
+
+const cv = $("strip"), c = cv.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cheer = 0, t0 = performance.now();
+const B = [[0,18,34,"#2a0b12"],[30,10,26,"#3a0d17"],[52,22,30,"#2a0b12"],[78,6,22,"#4a0a14"],[96,16,36,"#2a0b12"],[128,12,24,"#3a0d17"],[148,20,32,"#2a0b12"],[176,8,26,"#4a0a14"],[198,16,22,"#3a0d17"],[216,4,24,"#2a0b12"]];
+const riders = PL.map((L, i) => ({ L, x: i * 44 - 20, sp: 10 + (i % 3) * 3 }));
+function frame(now) {
+  const t = (now - t0) / 1000;
+  c.fillStyle = "#1a070c"; c.fillRect(0, 0, 240, 64);
+  for (const [x, top, w, col] of B) {
+    c.fillStyle = col; c.fillRect(x, top, w, 46 - top);
+    for (let wy = top + 4; wy < 40; wy += 6) for (let wx = x + 3; wx < x + w - 3; wx += 6) {
+      const lit = ((wx * 7 + wy * 13) % 5) < 2;
+      c.fillStyle = lit ? (((wx + wy) % 3) ? "#ffd36b" : "#ff9be4") : "#14060a"; c.fillRect(wx, wy, 3, 3);
+    }
+  }
+  c.fillStyle = "#c8102e"; c.fillRect(0, 46, 240, 2);
+  c.fillStyle = "#14060a"; c.fillRect(0, 48, 240, 16);
+  c.fillStyle = "#4a0a14"; for (let x = (-(t * 20) % 16 + 16) % 16 - 16; x < 240; x += 16) c.fillRect(x, 55, 8, 1);
+  riders.forEach((r, i) => {
+    const x = still ? i * 40 + 4 : ((r.x + t * r.sp) % 280) - 24;
+    const hop = cheer && !still ? Math.round(Math.abs(Math.sin(t * 6 + i)) * 4) : 0;
+    const sw = still ? 0 : (Math.floor(t * 4 + i) % 2 ? 2 : 0);
+    c.save(); c.translate(0, 0); drawLook(c, r.L, x, 24 - hop, sw); c.restore();
+  });
+  if (!still) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 }
 </script>
 </body>

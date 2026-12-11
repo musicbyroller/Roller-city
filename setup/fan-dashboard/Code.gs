@@ -32,8 +32,8 @@ const EMAILS_TAB = 'Emails sent';
 const TAB_HEADERS = {
   [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated'],
   [TEXTS_TAB]: ['Sent', 'Sent by', 'Audience', 'Message', 'Recipients', 'Delivered to Twilio', 'Failed', 'Skipped (stopped)', 'Est. cost £'],
-  [TEXT_LOG_TAB]: ['Sent', 'Batch', 'Email', 'Phone', 'Status', 'Twilio id', 'Error'],
-  [CODES_TAB]: ['Email', 'Code', 'For', 'Created', 'Created by'],
+  [TEXT_LOG_TAB]: ['Sent', 'Batch', 'Fan', 'Phone', 'Status', 'Twilio id', 'Error'],
+  [CODES_TAB]: ['Fan', 'Code', 'For', 'Created', 'Created by'],
   [DNC_TAB]: ['Email', 'Phone', 'Added', 'Reason'],
   [DRAFTS_TAB]: ['Id', 'Name', 'Subject', 'Preview text', 'Blocks', 'Updated by', 'Updated'],
   [EMAILS_TAB]: ['Sent', 'Sent by', 'Audience', 'Subject', 'Recipients', 'Brevo campaign id', 'Brevo list id']
@@ -120,32 +120,52 @@ function readTab_(sh) {
 
 const iso_ = v => (v instanceof Date && !isNaN(v)) ? v.toISOString() : (v ? String(v) : '');
 
-function blockedEmails_(ss) {
+/** Emails and phone numbers in the "Do not contact" tab. */
+function blocked_(ss) {
   const sh = ss.getSheetByName(DNC_TAB);
-  if (!sh) return {};
   const out = {};
-  readTab_(sh).forEach(r => { const e = String(r['Email'] || '').trim().toLowerCase(); if (e) out[e] = true; });
+  if (!sh) return out;
+  readTab_(sh).forEach(r => {
+    const e = String(r['Email'] || '').trim().toLowerCase(); if (e) out[e] = true;
+    const ph = normPhone_(r['Phone']); if (ph) out[ph] = true;
+  });
   return out;
 }
 
+/** Any phone format to +44... style, without the UK-mobile check. */
+function normPhone_(raw) {
+  let s = String(raw || '').replace(/[^\d+]/g, '');
+  if (s.indexOf('00') === 0) s = '+' + s.slice(2);
+  if (/^07\d{9}$/.test(s)) s = '+44' + s.slice(1);
+  if (/^447\d{9}$/.test(s)) s = '+' + s;
+  return s;
+}
+
+/** A fan is known by their email, or by their phone if they joined by text only. */
+function fanId_(email, phone) { return email ? email : (phone ? 'tel:' + phone : ''); }
+
 function fans_(ss) {
   const sh = ss.getSheetByName(FANS_TAB);
-  const blocked = blockedEmails_(ss);
+  const blocked = blocked_(ss);
   const codes = {};
   const csh = ss.getSheetByName(CODES_TAB);
   if (csh) readTab_(csh).forEach(r => {
-    const e = String(r['Email']).toLowerCase();
+    const e = String(r['Fan']).toLowerCase();
     (codes[e] = codes[e] || []).push({ code: String(r['Code']), label: String(r['For'] || '') });
   });
-  return readTab_(sh).filter(r => r['Email'] && !blocked[String(r['Email']).toLowerCase()]).map(r => {
-    const email = String(r['Email']).trim().toLowerCase();
+  return readTab_(sh).map(r => {
+    const email = String(r['Email'] || '').trim().toLowerCase();
+    const phone = normPhone_(r['Phone']);
+    const id = fanId_(email, phone);
     return {
+      id: id,
+      _row: r._row,
       email: email,
       first: String(r['First name'] || ''),
       last: String(r['Surname'] || ''),
-      phone: String(r['Phone'] || ''),
+      phone: phone,
       city: String(r['City'] || '').trim(),
-      consent: String(r['Consent'] || '').toLowerCase() === 'yes',
+      consent: !!email && String(r['Consent'] || '').toLowerCase() === 'yes',
       textConsent: String(r['Text consent'] || '').toLowerCase() === 'yes',
       textsStopped: iso_(r['Texts stopped']),
       emailsStopped: iso_(r['Emails stopped']),
@@ -154,9 +174,9 @@ function fans_(ss) {
       signedUp: iso_(r['Signed up']),
       updated: iso_(r['Last updated']),
       tags: String(r['Tags'] || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-      codes: codes[email] || []
+      codes: codes[id] || []
     };
-  });
+  }).filter(f => f.id && !blocked[f.email] && !blocked[f.phone]);
 }
 
 /** Everything the dashboard shows, in one call. */
@@ -229,11 +249,11 @@ function deleteSegment(id) {
   return true;
 }
 
-function setTags(email, tags) {
+function setTags(id, tags) {
   currentUser_();
   const ss = ss_(), sh = ss.getSheetByName(FANS_TAB);
   const col = headerIndex_(sh, 'Tags', true);
-  const row = readTab_(sh).find(r => String(r['Email']).toLowerCase() === String(email).toLowerCase());
+  const row = fans_(ss).find(f => f.id === String(id));
   if (!row) throw new Error('Fan not found.');
   const clean = (tags || []).map(t => String(t).toLowerCase().replace(/[^a-z0-9 _-]/g, '').trim()).filter(Boolean).slice(0, 12);
   sh.getRange(row._row, col).setValue(clean.join(', '));
@@ -241,17 +261,17 @@ function setTags(email, tags) {
 }
 
 /** One unique presale code per fan, e.g. ROLLER-7KQ2MX. Fans who already have a code with this label keep it. */
-function makeCodes(emails, label) {
+function makeCodes(ids, label) {
   const me = currentUser_();
   label = String(label || '').trim().slice(0, 40) || 'Presale';
   const ss = ss_(), sh = tab_(ss, CODES_TAB);
   const known = {};
-  fans_(ss).forEach(f => { known[f.email] = true; });
+  fans_(ss).forEach(f => { known[f.id] = true; });
   const existing = {}, used = {};
-  readTab_(sh).forEach(r => { used[String(r['Code'])] = true; if (String(r['For']) === label) existing[String(r['Email']).toLowerCase()] = true; });
+  readTab_(sh).forEach(r => { used[String(r['Code'])] = true; if (String(r['For']) === label) existing[String(r['Fan']).toLowerCase()] = true; });
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const now = new Date(), rows = [];
-  (emails || []).map(e => String(e).toLowerCase()).filter(e => known[e] && !existing[e]).forEach(e => {
+  (ids || []).map(e => String(e).toLowerCase()).filter(e => known[e] && !existing[e]).forEach(e => {
     let code;
     do { code = 'ROLLER-' + Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join(''); } while (used[code]);
     used[code] = true;
@@ -315,7 +335,7 @@ function personalise_(body, fan, label) {
 }
 
 function eligible_(f) {
-  return f.consent && f.textConsent && !f.textsStopped && !!ukE164_(f.phone);
+  return f.textConsent && !f.textsStopped && !!ukE164_(f.phone);
 }
 
 function ukHour_() { return Number(Utilities.formatDate(new Date(), 'Europe/London', 'H')); }
@@ -332,21 +352,21 @@ function prepareText(req) {
   if (body.length > 600) throw new Error('That message is too long for a text. Keep it under 600 characters.');
   const final = compliantBody_(body);
   const want = {};
-  (req.emails || []).forEach(e => { want[String(e).toLowerCase()] = true; });
-  const fans = fans_(ss_()).filter(f => want[f.email]);
+  (req.ids || []).forEach(e => { want[String(e).toLowerCase()] = true; });
+  const fans = fans_(ss_()).filter(f => want[f.id]);
   const ok = [], skipped = { noTextConsent: 0, stopped: 0, badNumber: 0, noCode: 0 };
   fans.forEach(f => {
-    if (!f.consent || !f.textConsent) { skipped.noTextConsent++; return; }
+    if (!f.textConsent || !f.phone) { skipped.noTextConsent++; return; }
     if (f.textsStopped) { skipped.stopped++; return; }
     if (!ukE164_(f.phone)) { skipped.badNumber++; return; }
     if (personalise_(final, f, req.codeLabel) === null) { skipped.noCode++; return; }
-    ok.push(f.email);
+    ok.push(f.id);
   });
-  const segs = segmentsFor_(personalise_(final, ok.length ? fans.find(f => f.email === ok[0]) : { first: 'Sam', codes: [{ code: 'ROLLER-ABC123', label: req.codeLabel || '' }] }, req.codeLabel) || final);
+  const segs = segmentsFor_(personalise_(final, ok.length ? fans.find(f => f.id === ok[0]) : { first: 'Sam', codes: [{ code: 'ROLLER-ABC123', label: req.codeLabel || '' }] }, req.codeLabel) || final);
   const price = Number(props_().getProperty('PRICE_PER_TEXT_GBP')) || 0.045;
   const token = Utilities.getUuid();
   CacheService.getUserCache().put('text:' + token, JSON.stringify({
-    by: me, emails: ok, body: final, audience: String(req.audience || 'Custom').slice(0, 80), codeLabel: req.codeLabel || ''
+    by: me, ids: ok, body: final, audience: String(req.audience || 'Custom').slice(0, 80), codeLabel: req.codeLabel || ''
   }), 900);
   const h = ukHour_();
   return {
@@ -368,7 +388,7 @@ function sendText(token, typed, allowLate) {
   if (!raw) throw new Error('This send has expired. Press Review again.');
   const job = JSON.parse(raw);
   if (job.by !== me) throw new Error('Only the person who prepared this send can confirm it.');
-  if (String(typed || '').trim().toUpperCase() !== 'SEND ' + job.emails.length) throw new Error('Type SEND ' + job.emails.length + ' exactly to confirm.');
+  if (String(typed || '').trim().toUpperCase() !== 'SEND ' + job.ids.length) throw new Error('Type SEND ' + job.ids.length + ' exactly to confirm.');
   const h = ukHour_();
   if ((h >= 21 || h < 8) && !allowLate) throw new Error('It is late in the UK. Tick "send anyway" if you really mean to text fans now.');
   cache.remove('text:' + token);   // one use only, even if something below fails
@@ -377,14 +397,14 @@ function sendText(token, typed, allowLate) {
   if (!lock.tryLock(30000)) throw new Error('Another send is running. Try again in a minute.');
   try {
     const ss = ss_();
-    const want = {}; job.emails.forEach(e => { want[e] = true; });
-    const fans = fans_(ss).filter(f => want[f.email] && eligible_(f));   // re-checked at send time
+    const want = {}; job.ids.forEach(e => { want[e] = true; });
+    const fans = fans_(ss).filter(f => want[f.id] && eligible_(f));   // re-checked at send time
     const batchId = Utilities.getUuid().slice(0, 8);
     const now = new Date();
     const results = sendMany_(fans.map(f => ({ fan: f, to: ukE164_(f.phone), body: personalise_(job.body, f, job.codeLabel) })).filter(x => x.body));
-    const log = results.map(r => [now, batchId, r.fan.email, cleanCell_(r.to), r.status, r.sid || '', r.error || '']);
+    const log = results.map(r => [now, batchId, r.fan.id, cleanCell_(r.to), r.status, r.sid || '', r.error || '']);
     if (log.length) { const lsh = tab_(ss, TEXT_LOG_TAB); lsh.getRange(lsh.getLastRow() + 1, 1, log.length, 7).setValues(log); }
-    const stoppedNow = results.filter(r => r.status === 'stopped').map(r => r.fan.email);
+    const stoppedNow = results.filter(r => r.status === 'stopped').map(r => r.fan.id);
     if (stoppedNow.length) markStopped_(ss, stoppedNow);
     const ok = results.filter(r => r.status === 'queued').length;
     const failed = results.filter(r => r.status === 'failed').length;
@@ -405,7 +425,7 @@ function sendTestText(body, codeLabel) {
   const nums = testNumbers_();
   if (!nums.length) throw new Error('Add your own mobile numbers to TEST_NUMBERS first.');
   const final = personalise_(compliantBody_(body), { first: 'Test', codes: [{ code: 'ROLLER-TEST01', label: codeLabel || '' }] }, codeLabel) || compliantBody_(body);
-  const res = sendMany_(nums.map(n => ({ fan: { email: 'test' }, to: n, body: '[TEST] ' + final })));
+  const res = sendMany_(nums.map(n => ({ fan: { id: 'test' }, to: n, body: '[TEST] ' + final })));
   return { sent: res.filter(r => r.status === 'queued').length, errors: res.filter(r => r.error).map(r => r.error) };
 }
 
@@ -436,12 +456,12 @@ function sendMany_(items) {
   return out;
 }
 
-function markStopped_(ss, emails) {
+function markStopped_(ss, ids) {
   const sh = ss.getSheetByName(FANS_TAB);
   const col = headerIndex_(sh, 'Texts stopped', true);
-  const set = {}; emails.forEach(e => { set[e] = true; });
+  const set = {}; ids.forEach(e => { set[e] = true; });
   const now = new Date();
-  readTab_(sh).forEach(r => { if (set[String(r['Email']).toLowerCase()] && !r['Texts stopped']) sh.getRange(r._row, col).setValue(now); });
+  fans_(ss).forEach(f => { if (set[f.id] && !f.textsStopped) sh.getRange(f._row, col).setValue(now); });
 }
 
 /* GSM-7 vs Unicode segment count, so the cost estimate is honest. */
@@ -553,9 +573,9 @@ function prepareEmail(req) {
   if (!subject) throw new Error('Add a subject line first.');
   const html = brevoHtml_(req.html);
   if (html.length > 900000) throw new Error('This email is too big. Use fewer or smaller images.');
-  const want = {}; (req.emails || []).forEach(e => { want[String(e).toLowerCase()] = true; });
-  const chosen = fans_(ss).filter(f => want[f.email]);
-  const ok = chosen.filter(f => f.consent && !f.emailsStopped);
+  const want = {}; (req.ids || []).forEach(e => { want[String(e).toLowerCase()] = true; });
+  const chosen = fans_(ss).filter(f => want[f.id]);
+  const ok = chosen.filter(f => f.email && f.consent && !f.emailsStopped);
   const st = emailStatus_(ss);
   const token = Utilities.getUuid();
   CacheService.getUserCache().put('mail:' + token, JSON.stringify({
@@ -588,7 +608,7 @@ function sendEmail(token, typed) {
   if (!lock.tryLock(30000)) throw new Error('Another send is running. Try again in a minute.');
   try {
     const want = {}; job.emails.forEach(e => { want[e] = true; });
-    const fans = fans_(ss).filter(f => want[f.email] && f.consent && !f.emailsStopped);   // re-checked at send time
+    const fans = fans_(ss).filter(f => want[f.email] && f.email && f.consent && !f.emailsStopped);   // re-checked at send time
     if (!fans.length) throw new Error('Nobody left to send to.');
     const stamp = Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd HH:mm');
     const folderId = brevoFolder_();
