@@ -27,7 +27,21 @@ nav.side button:hover{background:var(--panel2);color:var(--ink)}
 nav.side button[aria-current=page]{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}
 nav.side button:focus-visible{outline:2px solid var(--red)}
 nav .sub{padding-left:30px;font-size:14px}
-.who{margin-top:auto;font-size:13px;color:var(--dim);padding:10px;border-top:1px solid var(--line);word-break:break-all}
+nav.side .setupnav{margin-top:auto}
+.badge{margin-left:auto;background:var(--red);color:#170302;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}
+.subnav{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.subnav button{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-weight:700;font-size:14px}
+.subnav button[aria-current=page]{background:var(--red);border-color:var(--red);color:#170302}
+.subnav button:focus-visible{outline:2px solid var(--red)}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.action{all:unset;cursor:pointer;box-sizing:border-box;padding:16px;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+.action:hover,.action:focus-visible{border-color:var(--red)}
+.action b{display:block;font-size:16px;margin-bottom:4px}
+.action span{font-size:13px;color:var(--mute)}
+.action .ic{font-size:22px;display:block;margin-bottom:8px}
+.starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:980px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.who{font-size:13px;color:var(--dim);padding:10px;border-top:1px solid var(--line);word-break:break-all}
 main{padding:24px clamp(16px,3vw,36px) 60px;min-width:0}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
 .head p{margin:6px 0 0;color:var(--mute)}
@@ -135,14 +149,11 @@ textarea{width:100%;min-height:130px;resize:vertical}
 <div class="app">
   <nav class="side" aria-label="Sections">
     <div class="brand">ROLLER<small>Fan HQ</small></div>
-    <button data-go="home">Dashboard</button>
-    <button data-go="fans">All fans</button>
+    <button data-go="home">Home</button>
+    <button data-go="fans">Fans</button>
     <button data-go="audiences">Audiences</button>
-    <button data-go="build" class="sub">+ Build audience</button>
-    <button data-go="email">Email fans</button>
-    <button data-go="text">Text fans</button>
-    <button data-go="history" class="sub">Sent</button>
-    <button data-go="setup">Setup</button>
+    <button data-go="email">Send</button>
+    <button data-go="setup" class="setupnav">Setup <span class="badge" id="setupBadge" hidden></span></button>
     <div class="who" id="who"></div>
   </nav>
   <main id="main"><div class="load">Loading your fans…</div></main>
@@ -292,18 +303,27 @@ async function load() {
   $("who").textContent = (LIVE ? "Signed in as " : "") + D.me;
   go(location.hash.slice(1) || "home");
 }
+/* Pages that live under one menu item, shown as pill tabs at the top */
+const NAV_OF = { build: "audiences", text: "email", history: "email" };
+const SUBNAV = { audiences: [["audiences", "Saved audiences"], ["build", "+ Build new"]], email: [["email", "Email"], ["text", "Text"], ["history", "Sent"]] };
+function subnav() { const g = SUBNAV[NAV_OF[S.page] || S.page]; return g ? `<div class="subnav" role="tablist">${g.map(([k, l]) => `<button role="tab" data-sub="${k}"${k === S.page ? ' aria-current="page"' : ""}>${l}</button>`).join("")}</div>` : ""; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-sub],[data-act]"); if (!b) return; const k = b.dataset.sub || b.dataset.act;
+  if (k === "build" || k === "findplace") { S.draft = { id: "", name: "", filters: [], pinned: false }; S.tab = k === "findplace" ? "map" : "filters"; return go("build"); }
+  go(k); });
 function go(p) {
   if (!VIEWS[p]) p = "home";
   S.page = p;
   if (history.replaceState) history.replaceState(null, "", "#" + p);
-  document.querySelectorAll("nav.side button").forEach(b => { if (b.dataset.go === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  const navKey = NAV_OF[p] || p;
+  const left = D ? setupLeft() : 0, bd = $("setupBadge"); if (bd) { bd.hidden = !left; bd.textContent = left; bd.title = left + " setup steps left"; }
+  document.querySelectorAll("nav.side button").forEach(b => { if (b.dataset.go === navKey) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   closeDrawer();
   VIEWS[p]();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("nav.side button").forEach(b => b.addEventListener("click", () => { if (b.dataset.go === "build") S.draft = { id: "", name: "", filters: [], pinned: false }; go(b.dataset.go); }));
 
-const banner = () => (LIVE ? "" : '<div class="banner demo"><b>Preview with made-up fans.</b> None of these people are real. Once it\'s set up in Google, this page shows your real sign-ups and only the two of you can open it.</div>');
+const banner = () => (LIVE ? "" : '<div class="banner demo"><b>Preview with made-up fans.</b> None of these people are real. Once it\'s set up in Google, this page shows your real sign-ups and only the two of you can open it.</div>') + subnav();
 
 /* ============ Dashboard ============ */
 const VIEWS = {};
@@ -328,7 +348,13 @@ VIEWS.home = () => {
   if (supers) recs.push(["Thank your superfans", fmt(supers) + " superfans. Give them presale codes first.", "build:super"]);
   $("main").innerHTML = banner() + `
   <div class="head"><div><h1>Hi, Roller</h1><p>Here's how your fanbase is growing.</p></div>
-    <div class="row"><a class="btn" href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open the Sheet</a><button class="btn primary" data-go2="build">+ Build audience</button></div></div>
+    <div class="row"><a class="btn" href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open the Sheet</a></div></div>
+  <div class="actions">
+    <button class="action" data-act="findplace"><span class="ic" aria-hidden="true">🌍</span><b>Find fans in a place</b><span>Click a country or town on the map</span></button>
+    <button class="action" data-act="build"><span class="ic" aria-hidden="true">🎯</span><b>Build an audience</b><span>Superfans, birthdays, gig crowds…</span></button>
+    <button class="action" data-act="email"><span class="ic" aria-hidden="true">✉️</span><b>Email fans</b><span>${fmt(emailable)} on the email list</span></button>
+    <button class="action" data-act="text"><span class="ic" aria-hidden="true">💬</span><b>Text fans</b><span>${fmt(textable)} can be texted</span></button>
+  </div>
   <div class="grid kpis">
     <div class="card kpi hi"><div class="l">Contactable fans</div><div class="v">${fmt(all.length)}</div><div class="s">${fmt(emailable)} by email · ${fmt(textable)} by text</div></div>
     <div class="card kpi"><div class="l">Can be texted</div><div class="v">${fmt(textable)}</div><div class="s">${pct(textable, all.length)}% of fans</div></div>
@@ -360,7 +386,7 @@ function audTable(list) {
   const total = fans().length;
   return `<table><thead><tr><th>Name</th><th class="num">Fans</th><th class="num">Can text</th><th></th></tr></thead><tbody>${list.map(s => {
     const m = applyFilters(fans(), s.filters);
-    return `<tr class="click" data-seg="${esc(s.id)}"><td>${s.pinned ? "📌 " : ""}${esc(s.name)}<div class="small dim">${esc(s.filters.map(describe).join(" · ") || "Everyone")}</div></td><td class="num">${fmt(m.length)} <span class="dim">(${pct(m.length, total)}%)</span></td><td class="num">${fmt(m.filter(canText).length)}</td><td class="num"><button class="btn small" data-textseg="${esc(s.id)}">Text</button></td></tr>`;
+    return `<tr class="click" data-seg="${esc(s.id)}"><td>${s.pinned ? "📌 " : ""}${esc(s.name)}<div class="small dim">${esc(s.filters.map(describe).join(" · ") || "Everyone")}</div></td><td class="num">${fmt(m.length)} <span class="dim">(${pct(m.length, total)}%)</span></td><td class="num">${fmt(m.filter(canText).length)}</td><td class="num" style="white-space:nowrap"><button class="btn small" data-mailseg="${esc(s.id)}">Email</button> <button class="btn small" data-textseg="${esc(s.id)}">Text</button></td></tr>`;
   }).join("")}</tbody></table>`;
 }
 
@@ -523,16 +549,23 @@ function downloadCsv(list, name) {
 
 /* ============ Audiences ============ */
 VIEWS.audiences = () => {
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Fans</div><h1>Audiences</h1><p>Saved groups of fans. Counts update by themselves as new fans sign up.</p></div><button class="btn primary" data-go2="build">+ Build new</button></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>Audiences</h1><p>Saved groups of fans. Counts update by themselves as new fans sign up. Click one to see who's in it.</p></div></div>
   <div class="card">${D.segments.length ? audTable(D.segments.slice().sort((a, b) => b.pinned - a.pinned || a.name.localeCompare(b.name))) : '<p class="empty">No audiences yet. Build one from cities, sources, fan level or birthdays.</p>'}</div>`;
   wire();
 };
 
+const STARTERS = () => { const top = topCities()[0] ? topCities()[0][0] : "London"; return [
+  ["Superfans", () => [FILTERS.score.make()]],
+  ["Everyone who can be texted", () => [FILTERS.canText.make()]],
+  ["Near " + top, () => [{ type: "near", city: top, miles: 30 }]],
+  ["Birthdays in " + MONTHS[new Date().getMonth()], () => [FILTERS.birthday.make()]],
+  ["Joined in the last 30 days", () => [FILTERS.joined.make()]],
+  ["Has a presale code", () => [FILTERS.code.make()]]]; };
 VIEWS.build = () => {
   const d = S.draft;
   const groups = {};
   Object.entries(FILTERS).forEach(([k, v]) => (groups[v.group] = groups[v.group] || []).push([k, v]));
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Fans / Audiences</div><h1>${d.id ? esc(d.name) : "New audience"}</h1></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>${esc(d.name || "New audience")}</h1></div>
    <div class="row"><button class="btn" id="bcodes">Presale codes</button><button class="btn" id="bcsv">Download CSV</button><button class="btn" id="bmail">Email this audience</button><button class="btn primary" id="btext">Text this audience</button></div></div>
   <div class="tabs" role="tablist">${[["filters", "Filters"], ["map", "Map"], ["list", "Fans"]].map(([k, l]) => `<button role="tab" aria-selected="${S.tab === k}" data-tab="${k}">${l}</button>`).join("")}</div>
   <div class="builder">
@@ -556,7 +589,8 @@ function drawCentre() {
   el.innerHTML = `<div class="chain"><div class="node root">All contactable fans · ${fmt(fans().length)}</div>
   ${d.filters.map((c, i) => `<div class="link"></div><span class="and">${i ? "AND" : "WHERE"}</span><div class="link"></div>
     <div class="node" data-i="${i}"><div class="top"><span>${esc(FILTERS[c.type].label)}</span><span class="small muted">${esc(describe(c))} · ${fmt(applyFilters(fans(), d.filters.slice(0, i + 1)).length)} left</span><button class="x" data-rm="${i}" aria-label="Remove filter">×</button></div>${editor(c, i, cities, srcs)}</div>`).join("")}
-  <div class="link"></div><p class="dim small" style="text-align:center">${d.filters.length ? "Add another filter on the left to narrow it down." : "Start building by picking a filter on the left. The panel on the right counts your audience as you go."}</p></div>`;
+  <div class="link"></div>${d.filters.length ? '<p class="dim small" style="text-align:center">Add another filter on the left to narrow it down.</p>' : `<div class="card"><b>Quick start</b><p class="small muted" style="margin:4px 0 0">Tap one, or pick any filter on the left. You can also use the Map tab to click a place.</p><div class="starters">${STARTERS().map((st, i) => `<button class="btn" data-start="${i}" style="justify-content:flex-start">${esc(st[0])}</button>`).join("")}</div></div>`}</div>`;
+  el.querySelectorAll("[data-start]").forEach(b => b.onclick = () => { const st = STARTERS()[+b.dataset.start]; d.filters = st[1](); if (!d.name) d.name = st[0]; VIEWS.build(); });
   el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { d.filters.splice(+b.dataset.rm, 1); VIEWS.build(); });
   el.querySelectorAll("[data-i]").forEach(node => {
     const c = d.filters[+node.dataset.i];
@@ -624,7 +658,7 @@ function audienceFor(key) {
 VIEWS.text = () => {
   const st = D.texting, ready = st.enabled && st.hasCreds && st.hasSender;
   const labels = [...new Set(fans().flatMap(f => (f.codes || []).map(c => c.label)))];
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Text fans</h1><p>Texts only ever go to fans who joined with their mobile and haven't replied STOP.</p></div></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>Text fans</h1><p>Texts only ever go to fans who joined with their mobile and haven't replied STOP.</p></div></div>
   ${ready ? "" : '<div class="banner"><b>Texting is switched off.</b> You can write and preview texts, but nothing can be sent until your Twilio number is added in Setup.</div>'}
   <div class="grid two-col">
     <div class="card grid">
@@ -764,7 +798,7 @@ function mailAudience(key) {
 
 VIEWS.email = () => {
   const m = S.mail, st = D.emailing, ready = st.enabled && st.hasKey && st.hasSender;
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Email fans</h1><p>Build a newsletter, preview it, and send it to an audience. Only fans who joined with their email and haven't unsubscribed get it.</p></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>Email fans</h1><p>Build a newsletter, preview it, and send it to an audience. Only fans who joined with their email and haven't unsubscribed get it.</p></div>
     <div class="row"><select id="dpick" aria-label="Open a saved newsletter"><option value="">Open a saved newsletter…</option>${D.drafts.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("")}</select>
     <select id="tpick" aria-label="Start from a template"><option value="">Start from a template…</option>${Object.entries(TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join("")}</select></div></div>
   ${ready ? "" : '<div class="banner"><b>Sending is switched off.</b> You can build, save and preview newsletters. Sending starts once Brevo is added in Setup.</div>'}
@@ -850,16 +884,17 @@ async function reviewEmail() {
 }
 
 VIEWS.history = () => {
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Sent</h1><p>Every send and who pressed the button. Text results per fan are in the "Text log" tab; email opens and clicks are in Brevo.</p></div><div class="row"><button class="btn" data-go2="email">New email</button><button class="btn primary" data-go2="text">New text</button></div></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>Sent</h1><p>Every send and who pressed the button. Text results per fan are in the "Text log" tab; email opens and clicks are in Brevo.</p></div><div class="row"><button class="btn" data-go2="email">New email</button><button class="btn primary" data-go2="text">New text</button></div></div>
   <div class="card" style="overflow:auto;margin-bottom:14px"><h2 style="margin-bottom:8px">Emails</h2>${D.emails.length ? `<table><thead><tr><th>Sent</th><th>Subject</th><th>Audience</th><th class="num">To</th><th>By</th></tr></thead><tbody>${D.emails.map(t => `<tr><td class="small">${esc(new Date(t.sent).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${esc(t.subject)}</td><td>${esc(t.audience)}</td><td class="num">${fmt(t.recipients)}</td><td class="small dim">${esc(t.by)}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No newsletters sent yet.</p>'}</div>
   <div class="card" style="overflow:auto"><h2 style="margin-bottom:8px">Texts</h2>${D.texts.length ? `<table><thead><tr><th>Sent</th><th>Audience</th><th>Message</th><th class="num">To</th><th class="num">Went</th><th class="num">Failed</th><th class="num">Cost</th><th>By</th></tr></thead><tbody>${D.texts.map(t => `<tr><td class="small">${esc(new Date(t.sent).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${esc(t.audience)}</td><td class="small" style="max-width:320px">${esc(t.message)}</td><td class="num">${fmt(t.recipients)}</td><td class="num">${fmt(t.ok)}</td><td class="num">${fmt(t.failed + t.stopped)}</td><td class="num">${gbp(t.cost)}</td><td class="small dim">${esc(t.by)}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No texts sent yet.</p>'}</div>`;
   wire();
 };
 
+const setupLeft = () => [D.texting.hasCreds, D.texting.hasSender, D.texting.testNumbers > 0, D.texting.enabled, D.emailing.hasKey, D.emailing.hasSender, D.emailing.testEmails > 0, D.emailing.enabled].filter(x => !x).length;
 VIEWS.setup = () => {
   const st = D.texting;
   const item = (ok, t, help) => `<li class="${ok ? "" : "no"}">${esc(t)}${help ? `<div class="small dim">${esc(help)}</div>` : ""}</li>`;
-  $("main").innerHTML = banner() + `<div class="head"><div><h1>Setup</h1><p>Full steps are in SETUP.md in the website repo.</p></div></div>
+  $("main").innerHTML = banner() + `<div class="head"><div><h1>Setup</h1><p>${setupLeft() ? setupLeft() + " step" + (setupLeft() === 1 ? "" : "s") + " left. Each one is a line in the script's settings; the full walk-through is SETUP.md in the website repo." : "All set up. Texting and newsletters are on."}</p></div></div>
   <div class="grid two-col"><div class="card"><h2 style="margin-bottom:10px">Texting with Twilio</h2><ul class="checks">
     ${item(st.hasCreds, "Twilio account details added", "Script properties: TWILIO_ACCOUNT_SID, plus TWILIO_API_KEY and TWILIO_API_SECRET")}
     ${item(st.hasSender, "Sending number added", "TWILIO_FROM (your UK mobile number, +447...) or TWILIO_MESSAGING_SERVICE_SID")}
@@ -880,8 +915,9 @@ VIEWS.setup = () => {
 function wire() {
   document.querySelectorAll("[data-go2]").forEach(b => b.onclick = () => { if (b.dataset.go2 === "build") S.draft = { id: "", name: "", filters: [], pinned: false }; go(b.dataset.go2); });
   document.querySelectorAll("tr[data-fan]").forEach(r => r.onclick = () => openFan(r.dataset.fan));
-  document.querySelectorAll("tr[data-seg]").forEach(r => r.onclick = e => { if (e.target.closest("[data-textseg]")) return; const s = D.segments.find(x => x.id === r.dataset.seg); S.draft = JSON.parse(JSON.stringify(s)); S.tab = "filters"; go("build"); });
+  document.querySelectorAll("tr[data-seg]").forEach(r => r.onclick = e => { if (e.target.closest("[data-textseg],[data-mailseg]")) return; const s = D.segments.find(x => x.id === r.dataset.seg); S.draft = JSON.parse(JSON.stringify(s)); S.tab = "filters"; go("build"); });
   document.querySelectorAll("[data-textseg]").forEach(b => b.onclick = e => { e.stopPropagation(); S.textAudience = b.dataset.textseg; go("text"); });
+  document.querySelectorAll("[data-mailseg]").forEach(b => b.onclick = e => { e.stopPropagation(); S.mail.audience = b.dataset.mailseg; go("email"); });
   document.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => {
     const r = b.dataset.rec;
     if (r === "setup") return go("setup");
