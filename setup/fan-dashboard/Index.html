@@ -114,6 +114,15 @@ textarea{width:100%;min-height:130px;resize:vertical}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:12px;white-space:nowrap}
 .chartwrap{position:relative}
+.mail{grid-template-columns:minmax(0,1fr) 640px;align-items:start}
+.blk{border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--panel2);display:grid;gap:6px}
+.blk .bar2{display:flex;gap:6px;align-items:center}
+.blk input[type=text],.blk textarea{width:100%}
+.blk textarea{min-height:90px}
+.prev{background:#2a2a2e;border-radius:6px;padding:12px;position:sticky;top:12px}
+.prev iframe{display:block;margin:0 auto;border:0;background:#0b0304;width:100%;height:760px;transition:width .2s}
+.field{display:grid;gap:4px}.field input,.field select{width:100%}
+@media(max-width:1300px){.mail{grid-template-columns:1fr}}
 .empty{color:var(--dim);padding:20px;text-align:center}
 .load{display:grid;place-items:center;min-height:60vh;color:var(--mute)}
 @media(max-width:1200px){.builder{grid-template-columns:240px minmax(0,1fr)}.builder .foot{grid-column:1/-1}}
@@ -129,8 +138,9 @@ textarea{width:100%;min-height:130px;resize:vertical}
     <button data-go="fans">All fans</button>
     <button data-go="audiences">Audiences</button>
     <button data-go="build" class="sub">+ Build audience</button>
+    <button data-go="email">Email fans</button>
     <button data-go="text">Text fans</button>
-    <button data-go="history" class="sub">Texts sent</button>
+    <button data-go="history" class="sub">Sent</button>
     <button data-go="setup">Setup</button>
     <div class="who" id="who"></div>
   </nav>
@@ -283,6 +293,7 @@ VIEWS.home = () => {
   const mx = Math.max(1, ...cities.map(c => c[1])), ms = Math.max(1, ...srcs.map(c => c[1]));
   const bMonth = all.filter(f => match(f, { type: "birthday", months: [new Date().getMonth() + 1] })).length;
   const recs = [];
+  if (!D.emailing.enabled) recs.push(["Set up newsletters", "Add Brevo in Setup (free up to 300 emails a day).", "setup"]);
   if (!D.texting.enabled) recs.push(["Switch on texting", "Add your Twilio number in Setup. Until then nothing can be sent.", "setup"]);
   if (cities[0]) recs.push(["Plan a show in " + cities[0][0], fmt(cities[0][1]) + " fans live there. Build an audience to announce it.", "build:city:" + cities[0][0]]);
   if (bMonth) recs.push(["Birthdays this month", fmt(bMonth) + " fans have a birthday in " + MONTHS[new Date().getMonth()] + ".", "build:birthday"]);
@@ -424,7 +435,7 @@ function openFan(email) {
    <tr><td class="muted">Source</td><td>${esc(f.source || "none")}</td></tr>
    <tr><td class="muted">Signed up</td><td>${esc(dateGB(f.signedUp))}</td></tr>
    <tr><td class="muted">Birthday</td><td>${esc(f.birthday || "not given")}</td></tr>
-   <tr><td class="muted">Email</td><td>${f.consent ? '<span class="pill ok">Consented</span>' : '<span class="pill">No</span>'}</td></tr>
+   <tr><td class="muted">Email</td><td>${f.emailsStopped ? '<span class="pill warn">Unsubscribed ' + esc(dateGB(f.emailsStopped)) + '</span>' : f.consent ? '<span class="pill ok">Consented</span>' : '<span class="pill">No</span>'}</td></tr>
    <tr><td class="muted">Texts</td><td>${canText(f) ? '<span class="pill blue">Opted in</span>' : f.textsStopped ? '<span class="pill warn">Replied STOP ' + esc(dateGB(f.textsStopped)) + '</span>' : '<span class="pill">Not opted in</span>'}</td></tr>
    <tr><td class="muted">Presale codes</td><td>${(f.codes || []).map(c => `<span class="pill">${esc(c.code)} · ${esc(c.label)}</span>`).join(" ") || "none"}</td></tr>
   </tbody></table>
@@ -464,7 +475,7 @@ VIEWS.build = () => {
   const groups = {};
   Object.entries(FILTERS).forEach(([k, v]) => (groups[v.group] = groups[v.group] || []).push([k, v]));
   $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Fans / Audiences</div><h1>${d.id ? esc(d.name) : "New audience"}</h1></div>
-   <div class="row"><button class="btn" id="bcodes">Presale codes</button><button class="btn" id="bcsv">Download CSV</button><button class="btn primary" id="btext">Text this audience</button></div></div>
+   <div class="row"><button class="btn" id="bcodes">Presale codes</button><button class="btn" id="bcsv">Download CSV</button><button class="btn" id="bmail">Email this audience</button><button class="btn primary" id="btext">Text this audience</button></div></div>
   <div class="tabs" role="tablist">${[["filters", "Filters"], ["map", "Map"], ["list", "Fans"]].map(([k, l]) => `<button role="tab" aria-selected="${S.tab === k}" data-tab="${k}">${l}</button>`).join("")}</div>
   <div class="builder">
     <div class="card palette"><b>Add filter</b>${Object.entries(groups).map(([g, items]) => `<h3>${esc(g.toUpperCase())}</h3><div class="opts">${items.map(([k, v]) => `<button data-add="${k}">${esc(v.label)}</button>`).join("")}</div>`).join("")}</div>
@@ -476,6 +487,7 @@ VIEWS.build = () => {
   $("bcsv").onclick = () => downloadCsv(applyFilters(fans(), d.filters), "roller-audience");
   $("btext").onclick = () => { S.textAudience = "__draft"; go("text"); };
   $("bcodes").onclick = codesModal;
+  $("bmail").onclick = () => { S.mail.audience = "__draft"; go("email"); };
   drawCentre(); drawFoot();
 };
 function drawCentre() {
@@ -635,9 +647,154 @@ async function review() {
   };
 }
 
+/* ============ Newsletter builder ============ */
+const HERO = "https://rollerhq.co.uk/fans/hero.jpg";
+const TEMPLATES = {
+  blank: { name: "Blank", subject: "", preheader: "", blocks: [{ t: "heading", text: "" }, { t: "text", text: "" }] },
+  single: { name: "New single", subject: "Our new single is out", preheader: "Listen now, and hear the voice note it started as", blocks: [
+    { t: "image", src: HERO, alt: "Roller", href: "" },
+    { t: "heading", text: "It's out" },
+    { t: "text", text: "Hi {first_name},\n\nOur new single is out today. It started as a voice note neither of us was sure about, and we'd love you to hear where it ended up." },
+    { t: "button", label: "Listen now", href: "" },
+    { t: "text", text: "Thank you for being here this early.\n\nMATTII and Jackson" }] },
+  show: { name: "Show announcement", subject: "We're playing your city", preheader: "Tickets on sale Friday", blocks: [
+    { t: "heading", text: "Roller live" },
+    { t: "text", text: "Hi {first_name},\n\n**Date, venue, city.** Tickets go on sale **Friday at 10am**, and you're hearing it first." },
+    { t: "button", label: "Get tickets", href: "" },
+    { t: "divider" },
+    { t: "text", text: "Come as you are. Dress how you want." }] },
+  presale: { name: "Presale", subject: "Your presale is open", preheader: "48 hours before everyone else", blocks: [
+    { t: "heading", text: "Presale open" },
+    { t: "text", text: "Hi {first_name},\n\nBecause you've been with us from the start, you get first go. The presale runs for 48 hours." },
+    { t: "button", label: "Open the presale", href: "" }] }
+};
+const BLOCKS = { heading: "Heading", text: "Text", image: "Image", button: "Button", divider: "Divider" };
+const blank = () => JSON.parse(JSON.stringify(TEMPLATES.single));
+if (!S.mail) S.mail = Object.assign({ id: "", audience: "__allmail", width: 600 }, blank());
+
+/* Email-safe HTML: tables and inline styles, dark and red like the site. Text the band types is escaped. */
+function inlineText(t) {
+  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#ff4a32">$1</a>');
+}
+function renderEmail(m) {
+  const safeUrl = u => /^https:\/\//.test(u || "") ? esc(u) : "";
+  const rows = m.blocks.map(b => {
+    if (b.t === "heading") return b.text ? `<tr><td style="padding:24px 32px 4px;font:400 34px/1.1 Anton,Impact,'Arial Narrow Bold',Arial,sans-serif;text-transform:uppercase;color:#f4e6e2">${esc(b.text)}</td></tr>` : "";
+    if (b.t === "text") return b.text ? `<tr><td style="padding:10px 32px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#e8d3ce">${String(b.text).split(/\n\s*\n/).map(p => `<p style="margin:0 0 14px">${inlineText(p).replace(/\n/g, "<br>")}</p>`).join("")}</td></tr>` : "";
+    if (b.t === "image") { const src = safeUrl(b.src); if (!src) return ""; const img = `<img src="${src}" alt="${esc(b.alt || "")}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0">`; return `<tr><td style="padding:0">${safeUrl(b.href) ? `<a href="${safeUrl(b.href)}">${img}</a>` : img}</td></tr>`; }
+    if (b.t === "button") { const h = safeUrl(b.href) || "#"; return `<tr><td style="padding:14px 32px 20px"><a href="${h}" style="display:inline-block;background:#ff4a32;color:#170302;font:700 16px Arial,Helvetica,sans-serif;text-decoration:none;padding:14px 26px;border-radius:2px">${esc(b.label || "Find out more")}</a></td></tr>`; }
+    if (b.t === "divider") return `<tr><td style="padding:12px 32px"><div style="border-top:1px solid #3a1412;height:1px;line-height:1px">&nbsp;</div></td></tr>`;
+    return "";
+  }).join("");
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${esc(m.subject)}</title></head>
+<body style="margin:0;padding:0;background:#0b0304">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(m.preheader || "")}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0304"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#160607;border:1px solid #3a1412">
+<tr><td style="padding:22px 32px 8px;font:400 26px Anton,Impact,'Arial Narrow Bold',Arial,sans-serif;letter-spacing:2px;color:#ff4a32">ROLLER</td></tr>
+${rows}
+<tr><td style="padding:24px 32px 28px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#b99a94;border-top:1px solid #3a1412">You're getting this because you joined Roller's list at rollerhq.co.uk/fans. <a href="{{ unsubscribe }}" style="color:#f4e6e2">Unsubscribe</a> any time. <a href="https://rollerhq.co.uk/fans/#privacy" style="color:#b99a94">Privacy</a><br>Roller, UK</td></tr>
+</table></td></tr></table></body></html>`;
+}
+function mailAudience(key) {
+  if (key === "__allmail") return { name: "Everyone on the email list", list: fans() };
+  if (key === "__draft") return { name: S.draft.name || "Audience you were building", list: applyFilters(fans(), S.draft.filters) };
+  const s = D.segments.find(x => x.id === key);
+  return s ? { name: s.name, list: applyFilters(fans(), s.filters) } : { name: "Everyone on the email list", list: fans() };
+}
+const canEmail = f => f.consent && !f.emailsStopped;
+
+VIEWS.email = () => {
+  const m = S.mail, st = D.emailing, ready = st.enabled && st.hasKey && st.hasSender;
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Email fans</h1><p>Build a newsletter, preview it, and send it to an audience. Only fans who ticked the email box and haven't unsubscribed get it.</p></div>
+    <div class="row"><select id="dpick" aria-label="Open a saved newsletter"><option value="">Open a saved newsletter…</option>${D.drafts.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("")}</select>
+    <select id="tpick" aria-label="Start from a template"><option value="">Start from a template…</option>${Object.entries(TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join("")}</select></div></div>
+  ${ready ? "" : '<div class="banner"><b>Sending is switched off.</b> You can build, save and preview newsletters. Sending starts once Brevo is added in Setup.</div>'}
+  <div class="grid mail">
+    <div class="grid">
+      <div class="card grid">
+        <div class="field"><label class="small muted" for="mname">Name (only you see this)</label><input type="text" id="mname" value="${esc(m.name)}"></div>
+        <div class="field"><label class="small muted" for="msubj">Subject line</label><input type="text" id="msubj" maxlength="150" value="${esc(m.subject)}"></div>
+        <div class="field"><label class="small muted" for="mpre">Preview text (shows after the subject in inboxes)</label><input type="text" id="mpre" maxlength="150" value="${esc(m.preheader)}"></div>
+        <div class="field"><label class="small muted" for="maud">Who gets it</label><select id="maud">${S.mail.audience === "__draft" ? `<option value="__draft">${esc(S.draft.name || "Audience you were building")}</option>` : ""}<option value="__allmail">Everyone on the email list</option>${D.segments.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select><span class="small" id="maudinfo"></span></div>
+      </div>
+      <div class="card grid"><div class="row"><b>Content</b><span class="spacer"></span><span class="small dim">Use {first_name} for their name, **bold** for bold. Links start with https://</span></div>
+        <div class="grid" id="blocks" style="gap:8px"></div>
+        <div class="row">${Object.entries(BLOCKS).map(([k, l]) => `<button class="btn small" data-addb="${k}">+ ${l}</button>`).join("")}</div>
+      </div>
+      <div class="card row"><button class="btn" id="msave">Save</button>${m.id ? '<button class="btn" id="mdel">Delete</button>' : ""}<button class="btn" id="mtest" ${st.hasKey && st.hasSender && st.testEmails ? "" : "disabled"}>Send a test to us</button><span class="spacer"></span><button class="btn primary" id="mreview">Review send…</button>
+        <p class="small dim" style="margin:0;width:100%">Free Brevo plan: ${fmt(st.dailyLimit)} emails a day. ${fmt(st.sentToday)} sent today. Nothing is sent when you press Review.</p></div>
+    </div>
+    <div class="prev"><div class="row" style="margin-bottom:8px"><b style="color:#fff">Preview</b><span class="spacer"></span><button class="btn small" data-w="600">Desktop</button><button class="btn small" data-w="375">Phone</button></div><iframe id="mframe" title="Email preview" sandbox=""></iframe></div>
+  </div>`;
+  if ([...$("maud").options].some(o => o.value === m.audience)) $("maud").value = m.audience;
+  const preview = () => {
+    const a = mailAudience($("maud").value), ok = a.list.filter(canEmail), first = ok[0] || { first: "Sam" };
+    $("maudinfo").innerHTML = `<b>${fmt(ok.length)}</b> <span class="dim">will get it (of ${fmt(a.list.length)} in this audience${a.list.length - ok.length ? "; " + fmt(a.list.length - ok.length) + " have unsubscribed" : ""})</span>`;
+    $("mframe").srcdoc = renderEmail(m).replace(/\{first_name\}/g, esc((first.first || "").split(" ")[0] || "there")).replace(/\{\{ unsubscribe \}\}/g, "#");
+    $("mframe").style.width = m.width + "px"; $("mframe").style.maxWidth = "100%";
+  };
+  const drawBlocks = () => {
+    $("blocks").innerHTML = m.blocks.map((b, i) => `<div class="blk" data-b="${i}"><div class="bar2"><b class="small">${esc(BLOCKS[b.t])}</b><span class="spacer"></span>
+      <button class="btn small" data-mv="-1" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button class="btn small" data-mv="1" aria-label="Move down" ${i < m.blocks.length - 1 ? "" : "disabled"}>↓</button><button class="btn small" data-rmb aria-label="Remove block">Remove</button></div>
+      ${b.t === "heading" ? `<input type="text" data-f="text" value="${esc(b.text)}" aria-label="Heading">` : ""}
+      ${b.t === "text" ? `<textarea data-f="text" aria-label="Text">${esc(b.text)}</textarea>` : ""}
+      ${b.t === "image" ? `<input type="text" data-f="src" value="${esc(b.src)}" placeholder="Image link, https://..." aria-label="Image link"><input type="text" data-f="alt" value="${esc(b.alt)}" placeholder="Describe the image (for screen readers and blocked images)" aria-label="Image description"><input type="text" data-f="href" value="${esc(b.href)}" placeholder="Link when tapped (optional), https://..." aria-label="Image link target">` : ""}
+      ${b.t === "button" ? `<input type="text" data-f="label" value="${esc(b.label)}" placeholder="Button words" aria-label="Button words"><input type="text" data-f="href" value="${esc(b.href)}" placeholder="Link, https://..." aria-label="Button link">${/^https:\/\//.test(b.href || "") ? "" : '<span class="small" style="color:var(--warn)">Add a link starting https:// or the button goes nowhere</span>'}` : ""}
+    </div>`).join("") || '<p class="empty">Add a block below.</p>';
+    $("blocks").querySelectorAll("[data-b]").forEach(el => {
+      const i = +el.dataset.b, b = m.blocks[i];
+      el.querySelectorAll("[data-f]").forEach(inp => inp.oninput = () => { b[inp.dataset.f] = inp.value; preview(); });
+      el.querySelectorAll("[data-mv]").forEach(btn => btn.onclick = () => { const j = i + Number(btn.dataset.mv); [m.blocks[i], m.blocks[j]] = [m.blocks[j], m.blocks[i]]; drawBlocks(); preview(); });
+      el.querySelector("[data-rmb]").onclick = () => { m.blocks.splice(i, 1); drawBlocks(); preview(); };
+    });
+  };
+  [["mname", "name"], ["msubj", "subject"], ["mpre", "preheader"]].forEach(([id, k]) => $(id).oninput = e => { m[k] = e.target.value; preview(); });
+  $("maud").onchange = e => { m.audience = e.target.value; preview(); };
+  document.querySelectorAll("[data-addb]").forEach(b => b.onclick = () => { const t = b.dataset.addb; m.blocks.push(t === "image" ? { t, src: HERO, alt: "", href: "" } : t === "button" ? { t, label: "", href: "" } : t === "divider" ? { t } : { t, text: "" }); drawBlocks(); preview(); });
+  document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { m.width = +b.dataset.w; preview(); });
+  $("tpick").onchange = e => { const t = TEMPLATES[e.target.value]; if (!t) return; Object.assign(m, JSON.parse(JSON.stringify(t)), { id: "" }); VIEWS.email(); };
+  $("dpick").onchange = e => { const d = D.drafts.find(x => x.id === e.target.value); if (!d) return; Object.assign(m, { id: d.id, name: d.name, subject: d.subject, preheader: d.preheader, blocks: JSON.parse(JSON.stringify(d.blocks)) }); VIEWS.email(); };
+  $("msave").onclick = async () => { try { m.id = await api("saveDraft", { id: m.id, name: m.name, subject: m.subject, preheader: m.preheader, blocks: m.blocks }); D = await api("getData"); toast("Saved"); VIEWS.email(); } catch (e) { fail(e); } };
+  if ($("mdel")) $("mdel").onclick = async () => { if (!confirmInline($("mdel"), "Delete this newsletter?")) return; try { await api("deleteDraft", m.id); D = await api("getData"); Object.assign(m, blank(), { id: "" }); VIEWS.email(); toast("Deleted"); } catch (e) { fail(e); } };
+  $("mtest").onclick = async () => { try { const r = await api("sendTestEmail", { subject: m.subject, preheader: m.preheader, html: renderEmail(m) }); toast("Test sent to " + r.sent + " inbox(es)"); } catch (e) { fail(e); } };
+  $("mreview").onclick = reviewEmail;
+  drawBlocks(); preview();
+};
+async function reviewEmail() {
+  const m = S.mail;
+  if (!m.subject.trim()) { $("msubj").focus(); toast("Add a subject line first"); return; }
+  const broken = m.blocks.filter(b => b.t === "button" && !/^https:\/\//.test(b.href || "")).length;
+  const a = mailAudience($("maud").value);
+  let prep;
+  try { prep = await api("prepareEmail", { emails: a.list.filter(canEmail).map(f => f.email), subject: m.subject, preheader: m.preheader, html: renderEmail(m), audience: a.name }); } catch (e) { fail(e); return; }
+  const st = prep.status, ready = st.enabled && st.hasKey && st.hasSender;
+  const md = $("modal");
+  md.innerHTML = `<div class="card grid"><h2>Check before sending</h2>
+    <table><tbody>
+      <tr><td class="muted">Subject</td><td><b>${esc(m.subject)}</b><div class="small dim">${esc(m.preheader)}</div></td></tr>
+      <tr><td class="muted">Audience</td><td>${esc(a.name)}</td></tr>
+      <tr><td class="muted">Will receive it</td><td><b>${fmt(prep.count)} fans</b>${prep.stopped ? ` <span class="dim small">(${fmt(prep.stopped)} unsubscribed, left out)</span>` : ""}</td></tr>
+      <tr><td class="muted">Today's limit</td><td>${fmt(st.sentToday)} sent of ${fmt(st.dailyLimit)}${prep.overLimit ? ' <span class="pill warn">This would go over</span>' : ""}</td></tr>
+      <tr><td class="muted">Cost</td><td>Free on Brevo's free plan</td></tr>
+    </tbody></table>
+    <ul class="checks"><li>Unsubscribe link included</li><li>Says why they're getting it, with a privacy link</li><li class="${broken ? "no" : ""}">${broken ? broken + " button(s) have no link yet" : "All buttons have links"}</li><li class="${st.testEmails ? "" : "no"}">${st.testEmails ? "Send yourselves a test first if you haven't" : "No test inboxes set up yet"}</li></ul>
+    ${ready && !prep.overLimit ? `<label class="small muted" for="mconf">To send, type <b style="color:var(--ink)">${esc(prep.confirmPhrase)}</b></label><input type="text" id="mconf" autocomplete="off"><span class="small dim">This is the only step that sends. It can't be undone.</span>` : `<p class="banner" style="margin:0">${prep.overLimit ? "This is more than today's limit allows. Pick a smaller audience or send tomorrow." : "Sending is switched off, so this is a dry run. Add Brevo in Setup to send for real."}</p>`}
+    <div class="row"><button class="btn" id="mno">Cancel</button><span class="spacer"></span><button class="btn primary" id="mgo" disabled>Send to ${fmt(prep.count)} fans</button></div></div>`;
+  md.hidden = false; $("mno").onclick = () => { md.hidden = true; }; $("mno").focus();
+  if (!ready || prep.overLimit || !prep.count) return;
+  $("mconf").oninput = () => { $("mgo").disabled = $("mconf").value.trim().toUpperCase() !== prep.confirmPhrase; };
+  $("mgo").onclick = async () => {
+    $("mgo").disabled = true; $("mgo").textContent = "Sending… this can take a minute";
+    try { const r = await api("sendEmail", prep.token, $("mconf").value); md.hidden = true; D = await api("getData"); toast("Sent to " + fmt(r.sent) + " fans. Opens and clicks show up in Brevo."); go("history"); }
+    catch (e) { fail(e); $("mgo").textContent = "Send"; }
+  };
+}
+
 VIEWS.history = () => {
-  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Texts sent</h1><p>Every send, who pressed the button and what it cost. Per-fan results are in the "Text log" tab.</p></div><button class="btn primary" data-go2="text">New text</button></div>
-  <div class="card" style="overflow:auto">${D.texts.length ? `<table><thead><tr><th>Sent</th><th>Audience</th><th>Message</th><th class="num">To</th><th class="num">Went</th><th class="num">Failed</th><th class="num">Cost</th><th>By</th></tr></thead><tbody>${D.texts.map(t => `<tr><td class="small">${esc(new Date(t.sent).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${esc(t.audience)}</td><td class="small" style="max-width:320px">${esc(t.message)}</td><td class="num">${fmt(t.recipients)}</td><td class="num">${fmt(t.ok)}</td><td class="num">${fmt(t.failed + t.stopped)}</td><td class="num">${gbp(t.cost)}</td><td class="small dim">${esc(t.by)}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No texts sent yet.</p>'}</div>`;
+  $("main").innerHTML = banner() + `<div class="head"><div><div class="crumb">Message</div><h1>Sent</h1><p>Every send and who pressed the button. Text results per fan are in the "Text log" tab; email opens and clicks are in Brevo.</p></div><div class="row"><button class="btn" data-go2="email">New email</button><button class="btn primary" data-go2="text">New text</button></div></div>
+  <div class="card" style="overflow:auto;margin-bottom:14px"><h2 style="margin-bottom:8px">Emails</h2>${D.emails.length ? `<table><thead><tr><th>Sent</th><th>Subject</th><th>Audience</th><th class="num">To</th><th>By</th></tr></thead><tbody>${D.emails.map(t => `<tr><td class="small">${esc(new Date(t.sent).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${esc(t.subject)}</td><td>${esc(t.audience)}</td><td class="num">${fmt(t.recipients)}</td><td class="small dim">${esc(t.by)}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No newsletters sent yet.</p>'}</div>
+  <div class="card" style="overflow:auto"><h2 style="margin-bottom:8px">Texts</h2>${D.texts.length ? `<table><thead><tr><th>Sent</th><th>Audience</th><th>Message</th><th class="num">To</th><th class="num">Went</th><th class="num">Failed</th><th class="num">Cost</th><th>By</th></tr></thead><tbody>${D.texts.map(t => `<tr><td class="small">${esc(new Date(t.sent).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}</td><td>${esc(t.audience)}</td><td class="small" style="max-width:320px">${esc(t.message)}</td><td class="num">${fmt(t.recipients)}</td><td class="num">${fmt(t.ok)}</td><td class="num">${fmt(t.failed + t.stopped)}</td><td class="num">${gbp(t.cost)}</td><td class="small dim">${esc(t.by)}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">No texts sent yet.</p>'}</div>`;
   wire();
 };
 
@@ -650,6 +807,12 @@ VIEWS.setup = () => {
     ${item(st.hasSender, "Sending number added", "TWILIO_FROM (your UK mobile number, +447...) or TWILIO_MESSAGING_SERVICE_SID")}
     ${item(st.testNumbers > 0, st.testNumbers + " test number(s) for your own phones", "TEST_NUMBERS, comma separated")}
     ${item(st.enabled, st.enabled ? "Texting switched on" : "Texting switched off", "TEXTING_ENABLED = yes, once the above work and a test text arrived")}
+  </ul></div>
+  <div class="card"><h2 style="margin-bottom:10px">Newsletters with Brevo</h2><ul class="checks">
+    ${item(D.emailing.hasKey, "Brevo API key added", "BREVO_API_KEY")}
+    ${item(D.emailing.hasSender, "Sender address added", "EMAIL_FROM (an address on a domain you've verified in Brevo)")}
+    ${item(D.emailing.testEmails > 0, D.emailing.testEmails + " test inbox(es)", "TEST_EMAILS, comma separated")}
+    ${item(D.emailing.enabled, D.emailing.enabled ? "Sending switched on" : "Sending switched off", "EMAIL_ENABLED = yes, once a test arrived")}
   </ul></div>
   <div class="card"><h2 style="margin-bottom:10px">Fan list</h2><p class="muted">All data stays in your Google Sheet. This page reads it each time you open it.</p><a class="btn" href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open the Sheet</a>
    <p class="small dim" style="margin-top:14px">Price per text used for estimates: ${gbp(D.pricePerText)} (PRICE_PER_TEXT_GBP).</p></div></div>`;
@@ -694,11 +857,16 @@ const Demo = (() => {
   }
   const segs = [{ id: "d1", name: "London superfans", filters: [{ type: "near", city: "London", miles: 20 }, { type: "score", level: "Fan" }], pinned: true, createdBy: "demo", updated: "" },
                 { id: "d2", name: "Disco night crowd", filters: [{ type: "source", values: ["disco-night"] }], pinned: true, createdBy: "demo", updated: "" }];
-  const texts = [];
+  const texts = [], drafts = [];
   const status = { enabled: false, hasCreds: false, hasSender: false, testNumbers: 0, allowInternational: false };
   const later = v => new Promise(r => setTimeout(() => r(v), 120));
   return {
-    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#" }),
+    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
+    saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },
+    deleteDraft: id => { const i = drafts.findIndex(x => x.id === id); if (i > -1) drafts.splice(i, 1); return later(true); },
+    prepareEmail: req => { const ok = fansList.filter(f => req.emails.includes(f.email) && canEmail(f)); return later({ token: "demo", count: ok.length, stopped: 0, status: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0 }, overLimit: ok.length > 300, confirmPhrase: "SEND " + ok.length }); },
+    sendEmail: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
+    sendTestEmail: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
     saveSegment: s => { const id = s.id || "d" + (segs.length + 1) + Date.now() % 1000; const i = segs.findIndex(x => x.id === id); const row = { id, name: s.name, filters: JSON.parse(JSON.stringify(s.filters)), pinned: !!s.pinned, createdBy: "demo" }; if (i > -1) segs[i] = row; else segs.push(row); return later(id); },
     deleteSegment: id => { const i = segs.findIndex(x => x.id === id); if (i > -1) segs.splice(i, 1); return later(true); },
     setTags: (email, tags) => { const f = fansList.find(x => x.email === email); f.tags = tags.slice(); return later(f.tags); },

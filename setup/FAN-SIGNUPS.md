@@ -33,4 +33,4 @@ Open https://rollerhq.co.uk/fans/ on your phone, sign up with your own email, an
 - If you change the script later, use **Deploy > Manage deployments > Edit (pencil) > Version: New version**, so the URL stays the same.
 - Tagged links: add `?src=` to links so you can see what works, e.g. `rollerhq.co.uk/fans/?src=instagram` or `?src=hoxton-poster`. It lands in the **Source** column.
 - Deleting someone (unsubscribe or a data request): delete their row. Keep a note of the email in a separate "Do not contact" tab so they aren't re-added by mistake.
-- The privacy policy at `/fans/#privacy` names Google as where the list and the dashboard live, and Twilio for texts. If you move the list somewhere else (Laylo, Mailchimp) or change tools, update that policy in the same change.
+- The privacy policy at `/fans/#privacy` names Google as where the list and the dashboard live, Brevo for emails and Twilio for texts. If you move the list somewhere else (Laylo, Mailchimp) or change tools, update that policy in the same change.

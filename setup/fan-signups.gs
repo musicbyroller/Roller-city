@@ -17,7 +17,7 @@
 const SHEET_NAME = 'Fans';
 const HEADERS = ['Signed up', 'First name', 'Surname', 'Email', 'Phone', 'City',
   'Consent', 'Consent wording', 'Source', 'Page', 'Last updated',
-  'Text consent', 'Text consent wording', 'Birthday', 'Texts stopped', 'Tags'];
+  'Text consent', 'Text consent wording', 'Birthday', 'Texts stopped', 'Tags', 'Emails stopped'];
 // Keep these word for word the same as the tick boxes on the page, so you can show what people agreed to.
 const CONSENT_WORDING = "Yes, Roller can email me about new music, shows and merch. I can unsubscribe any time.";
 const TEXT_CONSENT_WORDING = "Text me too. Roller can text me about new music, shows and presales. I can reply STOP to any text to stop.";
@@ -34,6 +34,7 @@ function setup() {
   sh.getRange('K:K').setNumberFormat('dd/mm/yyyy hh:mm');
   sh.getRange('O:O').setNumberFormat('dd/mm/yyyy hh:mm');
   sh.getRange('N:N').setNumberFormat('@');   // birthday stays as typed text, e.g. 14/03
+  sh.getRange('Q:Q').setNumberFormat('dd/mm/yyyy hh:mm');
 }
 
 function doGet() {
@@ -86,7 +87,7 @@ function doPost(e) {
     } else {
       sh.appendRow([now, row.first, row.last, email, row.phone, row.city, 'yes',
         CONSENT_WORDING, row.source, row.page, now,
-        textYes ? 'yes' : 'no', textYes ? TEXT_CONSENT_WORDING : '', bday, '', '']);
+        textYes ? 'yes' : 'no', textYes ? TEXT_CONSENT_WORDING : '', bday, '', '', '']);
     }
   } finally {
     lock.releaseLock();

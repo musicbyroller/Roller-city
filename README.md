@@ -17,7 +17,7 @@ Live: https://musicbyroller.github.io/Roller-city/
 - `street.mp3` is the city ambience.
 - `fans/` is the fan sign-up page at https://rollerhq.co.uk/fans/ (form, own privacy policy, hero photo, self-hosted fonts). Sign-ups go to a Google Sheet: see `setup/FAN-SIGNUPS.md`. Paste the Apps Script web app URL into `sheetUrl` in `fans/index.html` to switch it on.
 - `setup/` holds the Google Apps Script for sign-ups and its setup steps. Nothing secret.
-- `setup/fan-dashboard/` is Roller Fan HQ, the private fan dashboard (audiences, map, presale codes, texting via Twilio). It runs in Google Apps Script, not on this site: see `setup/fan-dashboard/SETUP.md`.
+- `setup/fan-dashboard/` is Roller Fan HQ, the private fan dashboard (audiences, map, presale codes, newsletters via Brevo, texting via Twilio). It runs in Google Apps Script, not on this site: see `setup/fan-dashboard/SETUP.md`.
 - `_config.yml` keeps `setup/` off the public website. The files stay here on GitHub.
 
 ## Updating links

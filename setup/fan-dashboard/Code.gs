@@ -13,6 +13,10 @@
  * script properties are filled in. Even then, nothing is sent without the
  * two-step confirm in the dashboard, and only to fans who ticked the text box.
  *
+ * Newsletters (Brevo) are OFF until EMAIL_ENABLED is set to yes and the
+ * Brevo script properties are filled in. Same two-step confirm, and only to
+ * fans who ticked the email box and haven't unsubscribed.
+ *
  * Nothing secret lives in this file. Keys go in Project Settings > Script properties.
  */
 
@@ -22,13 +26,17 @@ const TEXTS_TAB = 'Texts sent';
 const TEXT_LOG_TAB = 'Text log';
 const CODES_TAB = 'Presale codes';
 const DNC_TAB = 'Do not contact';
+const DRAFTS_TAB = 'Email drafts';
+const EMAILS_TAB = 'Emails sent';
 
 const TAB_HEADERS = {
   [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated'],
   [TEXTS_TAB]: ['Sent', 'Sent by', 'Audience', 'Message', 'Recipients', 'Delivered to Twilio', 'Failed', 'Skipped (stopped)', 'Est. cost £'],
   [TEXT_LOG_TAB]: ['Sent', 'Batch', 'Email', 'Phone', 'Status', 'Twilio id', 'Error'],
   [CODES_TAB]: ['Email', 'Code', 'For', 'Created', 'Created by'],
-  [DNC_TAB]: ['Email', 'Phone', 'Added', 'Reason']
+  [DNC_TAB]: ['Email', 'Phone', 'Added', 'Reason'],
+  [DRAFTS_TAB]: ['Id', 'Name', 'Subject', 'Preview text', 'Blocks', 'Updated by', 'Updated'],
+  [EMAILS_TAB]: ['Sent', 'Sent by', 'Audience', 'Subject', 'Recipients', 'Brevo campaign id', 'Brevo list id']
 };
 
 /* ---------- Access ---------- */
@@ -72,6 +80,7 @@ function setup() {
   const fans = ss.getSheetByName(FANS_TAB);
   if (!fans) throw new Error('No "Fans" tab. Run setup() in the sign-up script first.');
   headerIndex_(fans, 'Tags', true);
+  headerIndex_(fans, 'Emails stopped', true);
 }
 
 function tab_(ss, name) {
@@ -139,6 +148,7 @@ function fans_(ss) {
       consent: String(r['Consent'] || '').toLowerCase() === 'yes',
       textConsent: String(r['Text consent'] || '').toLowerCase() === 'yes',
       textsStopped: iso_(r['Texts stopped']),
+      emailsStopped: iso_(r['Emails stopped']),
       birthday: String(r['Birthday'] || ''),
       source: String(r['Source'] || '').trim().toLowerCase(),
       signedUp: iso_(r['Signed up']),
@@ -165,8 +175,20 @@ function getData() {
     ok: Number(r['Delivered to Twilio']) || 0, failed: Number(r['Failed']) || 0,
     stopped: Number(r['Skipped (stopped)']) || 0, cost: Number(r['Est. cost £']) || 0
   }));
+  try { syncEmailUnsubs_(ss, false); } catch (e) { /* Brevo not set up or unreachable: show the Sheet as it is */ }
+  const drafts = readTab_(tab_(ss, DRAFTS_TAB)).map(r => ({
+    id: String(r['Id']), name: String(r['Name']), subject: String(r['Subject']), preheader: String(r['Preview text']),
+    blocks: safeJson_(r['Blocks'], []), updatedBy: String(r['Updated by']), updated: iso_(r['Updated'])
+  }));
+  const emails = readTab_(tab_(ss, EMAILS_TAB)).slice(-50).reverse().map(r => ({
+    sent: iso_(r['Sent']), by: String(r['Sent by']), audience: String(r['Audience']), subject: String(r['Subject']),
+    recipients: Number(r['Recipients']) || 0, campaign: String(r['Brevo campaign id'])
+  }));
   return {
     me: me,
+    drafts: drafts,
+    emails: emails,
+    emailing: emailStatus_(ss),
     fans: fans_(ss),
     segments: segs,
     texts: texts,
@@ -431,3 +453,201 @@ function segmentsFor_(text) {
 }
 
 function escapeHtml_(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* ---------- Newsletters (Brevo) ---------- */
+
+const BREVO = 'https://api.brevo.com/v3';
+
+function emailStatus_(ss) {
+  const p = props_();
+  const limit = Number(p.getProperty('EMAIL_DAILY_LIMIT')) || 300;
+  return {
+    enabled: String(p.getProperty('EMAIL_ENABLED') || '').toLowerCase() === 'yes',
+    hasKey: !!p.getProperty('BREVO_API_KEY'),
+    hasSender: !!p.getProperty('EMAIL_FROM'),
+    fromName: p.getProperty('EMAIL_FROM_NAME') || 'Roller',
+    testEmails: testEmails_().length,
+    dailyLimit: limit,
+    sentToday: ss ? sentToday_(ss) : 0
+  };
+}
+
+function testEmails_() {
+  return String(props_().getProperty('TEST_EMAILS') || '').split(/[\s,;]+/).filter(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+}
+
+function sentToday_(ss) {
+  const today = Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd');
+  return readTab_(tab_(ss, EMAILS_TAB)).filter(r => r['Sent'] instanceof Date &&
+    Utilities.formatDate(r['Sent'], 'Europe/London', 'yyyy-MM-dd') === today).reduce((a, r) => a + (Number(r['Recipients']) || 0), 0);
+}
+
+function brevo_(method, path, body) {
+  const key = props_().getProperty('BREVO_API_KEY');
+  if (!key) throw new Error('BREVO_API_KEY is missing in Script properties.');
+  const opt = { method: method, headers: { 'api-key': key, accept: 'application/json' }, muteHttpExceptions: true };
+  if (body !== undefined) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(body); }
+  const r = UrlFetchApp.fetch(BREVO + path, opt);
+  const code = r.getResponseCode(), json = safeJson_(r.getContentText(), {});
+  if (code >= 300) throw new Error('Brevo said: ' + (json.message || ('HTTP ' + code)));
+  return json;
+}
+
+/** Copies Brevo unsubscribes (and hard bounces) into the "Emails stopped" column. Runs at most every 10 minutes unless forced. */
+function syncEmailUnsubs_(ss, force) {
+  if (!props_().getProperty('BREVO_API_KEY')) return 0;
+  const cache = CacheService.getScriptCache();
+  if (!force && cache.get('brevoSync')) return 0;
+  cache.put('brevoSync', '1', 600);
+  const stopped = [];
+  for (let offset = 0; offset < 20000; offset += 1000) {
+    const page = brevo_('get', '/contacts?limit=1000&offset=' + offset);
+    (page.contacts || []).forEach(c => { if (c.emailBlacklisted && c.email) stopped.push(String(c.email).toLowerCase()); });
+    if (!page.contacts || page.contacts.length < 1000) break;
+  }
+  if (!stopped.length) return 0;
+  const sh = ss.getSheetByName(FANS_TAB);
+  const col = headerIndex_(sh, 'Emails stopped', true);
+  const set = {}; stopped.forEach(e => { set[e] = true; });
+  const now = new Date();
+  let n = 0;
+  readTab_(sh).forEach(r => { if (set[String(r['Email']).toLowerCase()] && !r['Emails stopped']) { sh.getRange(r._row, col).setValue(now); n++; } });
+  return n;
+}
+
+function saveDraft(d) {
+  const me = currentUser_();
+  const sh = tab_(ss_(), DRAFTS_TAB);
+  const name = String(d && d.name || d && d.subject || 'Untitled').trim().slice(0, 80);
+  const blocks = JSON.stringify(Array.isArray(d.blocks) ? d.blocks : []);
+  if (blocks.length > 45000) throw new Error('This newsletter is too long to save. Split it into two.');
+  const row = [cleanCell_(name), cleanCell_(String(d.subject || '').slice(0, 150)), cleanCell_(String(d.preheader || '').slice(0, 150)), blocks, me, new Date()];
+  const found = d.id && readTab_(sh).find(r => String(r['Id']) === String(d.id));
+  if (found) { sh.getRange(found._row, 2, 1, 6).setValues([row]); return String(d.id); }
+  const id = Utilities.getUuid().slice(0, 8);
+  sh.appendRow([id].concat(row));
+  return id;
+}
+
+function deleteDraft(id) {
+  currentUser_();
+  const sh = tab_(ss_(), DRAFTS_TAB);
+  const row = readTab_(sh).find(r => String(r['Id']) === String(id));
+  if (row) sh.deleteRow(row._row);
+  return true;
+}
+
+/** Turns {first_name} into Brevo's tag and makes sure there's an unsubscribe link. */
+function brevoHtml_(html) {
+  let h = String(html || '').replace(/\{first_name\}/g, '{{ contact.FIRSTNAME | default : "there" }}');
+  if (h.indexOf('{{ unsubscribe }}') === -1) throw new Error('The email has no unsubscribe link.');
+  return h;
+}
+
+/** Step 1 of 2: who will really get it. Nothing is sent here. */
+function prepareEmail(req) {
+  const me = currentUser_();
+  const ss = ss_();
+  try { syncEmailUnsubs_(ss, true); } catch (e) { /* carry on: Brevo also refuses unsubscribed contacts itself */ }
+  const subject = String(req && req.subject || '').trim();
+  if (!subject) throw new Error('Add a subject line first.');
+  const html = brevoHtml_(req.html);
+  if (html.length > 900000) throw new Error('This email is too big. Use fewer or smaller images.');
+  const want = {}; (req.emails || []).forEach(e => { want[String(e).toLowerCase()] = true; });
+  const chosen = fans_(ss).filter(f => want[f.email]);
+  const ok = chosen.filter(f => f.consent && !f.emailsStopped);
+  const st = emailStatus_(ss);
+  const token = Utilities.getUuid();
+  CacheService.getUserCache().put('mail:' + token, JSON.stringify({
+    by: me, emails: ok.map(f => f.email), subject: subject.slice(0, 150), preheader: String(req.preheader || '').slice(0, 150),
+    html: html, audience: String(req.audience || 'Custom').slice(0, 80)
+  }), 900);
+  return {
+    token: token, count: ok.length, stopped: chosen.length - ok.length, status: st,
+    overLimit: st.sentToday + ok.length > st.dailyLimit, confirmPhrase: 'SEND ' + ok.length
+  };
+}
+
+/** Step 2 of 2: makes a Brevo list of exactly these fans, a campaign, and sends it. */
+function sendEmail(token, typed) {
+  const me = currentUser_();
+  const ss = ss_();
+  const st = emailStatus_(ss);
+  if (!st.enabled) throw new Error('Newsletters are switched off. Set EMAIL_ENABLED to yes in Script properties when you are ready.');
+  if (!st.hasKey || !st.hasSender) throw new Error('Brevo details are missing in Script properties.');
+  const cache = CacheService.getUserCache();
+  const raw = cache.get('mail:' + token);
+  if (!raw) throw new Error('This send has expired. Press Review again.');
+  const job = JSON.parse(raw);
+  if (job.by !== me) throw new Error('Only the person who prepared this send can confirm it.');
+  if (String(typed || '').trim().toUpperCase() !== 'SEND ' + job.emails.length) throw new Error('Type SEND ' + job.emails.length + ' exactly to confirm.');
+  if (st.sentToday + job.emails.length > st.dailyLimit) throw new Error('That would go over your daily limit of ' + st.dailyLimit + ' emails (' + st.sentToday + ' sent today). Send to a smaller audience or wait until tomorrow.');
+  cache.remove('mail:' + token);
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('Another send is running. Try again in a minute.');
+  try {
+    const want = {}; job.emails.forEach(e => { want[e] = true; });
+    const fans = fans_(ss).filter(f => want[f.email] && f.consent && !f.emailsStopped);   // re-checked at send time
+    if (!fans.length) throw new Error('Nobody left to send to.');
+    const stamp = Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd HH:mm');
+    const folderId = brevoFolder_();
+    const list = brevo_('post', '/contacts/lists', { name: 'Fan HQ ' + stamp + ' ' + job.audience, folderId: folderId });
+    const imp = brevo_('post', '/contacts/import', {
+      listIds: [list.id], updateExistingContacts: true, emptyContactsAttributes: false,
+      jsonBody: fans.map(f => ({ email: f.email, attributes: { FIRSTNAME: (f.first || '').split(' ')[0], LASTNAME: f.last || '' } }))
+    });
+    for (let i = 0; i < 40; i++) {
+      const pr = brevo_('get', '/processes/' + imp.processId);
+      if (pr.status === 'completed') break;
+      if (i === 39) throw new Error('Brevo is still importing the list. Nothing was sent. Try again in a few minutes.');
+      Utilities.sleep(3000);
+    }
+    const camp = brevo_('post', '/emailCampaigns', campaignBody_(job, 'Fan HQ ' + stamp + ' ' + job.subject, { listIds: [list.id] }));
+    brevo_('post', '/emailCampaigns/' + camp.id + '/sendNow');
+    tab_(ss, EMAILS_TAB).appendRow([new Date(), me, cleanCell_(job.audience), cleanCell_(job.subject), fans.length, camp.id, list.id]);
+    return { sent: fans.length, campaign: camp.id };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Sends the newsletter to TEST_EMAILS only (your own inboxes). */
+function sendTestEmail(req) {
+  currentUser_();
+  const st = emailStatus_(null);
+  if (!st.hasKey || !st.hasSender) throw new Error('Brevo is not set up yet. See SETUP.md, step 6.');
+  const to = testEmails_();
+  if (!to.length) throw new Error('Add your own email addresses to TEST_EMAILS first.');
+  const job = { subject: '[TEST] ' + String(req.subject || 'Newsletter'), preheader: req.preheader || '', html: brevoHtml_(req.html) };
+  const camp = brevo_('post', '/emailCampaigns', campaignBody_(job, 'Fan HQ test ' + new Date().toISOString(), undefined));
+  try { brevo_('post', '/emailCampaigns/' + camp.id + '/sendTest', { emailTo: to }); }
+  finally { try { brevo_('delete', '/emailCampaigns/' + camp.id); } catch (e) {} }
+  return { sent: to.length };
+}
+
+function campaignBody_(job, name, recipients) {
+  const p = props_();
+  const body = {
+    name: name.slice(0, 200),
+    subject: job.subject,
+    sender: { name: p.getProperty('EMAIL_FROM_NAME') || 'Roller', email: p.getProperty('EMAIL_FROM') },
+    htmlContent: job.html,
+    utmCampaign: String(job.subject).replace(/[^A-Za-z0-9 ]/g, '').slice(0, 60) || 'newsletter'
+  };
+  if (job.preheader) body.previewText = job.preheader;
+  if (p.getProperty('EMAIL_REPLY_TO')) body.replyTo = p.getProperty('EMAIL_REPLY_TO');
+  if (recipients) body.recipients = recipients;
+  return body;
+}
+
+function brevoFolder_() {
+  const p = props_();
+  const known = p.getProperty('BREVO_FOLDER_ID');
+  if (known) return Number(known);
+  const res = brevo_('get', '/contacts/folders?limit=50&offset=0');
+  const f = (res.folders || []).find(x => x.name === 'Fan HQ');
+  const id = f ? f.id : brevo_('post', '/contacts/folders', { name: 'Fan HQ' }).id;
+  try { p.setProperty('BREVO_FOLDER_ID', String(id)); } catch (e) {}
+  return id;
+}

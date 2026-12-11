@@ -6,8 +6,9 @@ What's in it:
 - **Dashboard:** contactable fans, textable fans, new in 30 days, superfans, a growth line, a map, top cities, where fans came from (`?src=` tags), pinned audiences and suggested next steps.
 - **All fans:** search, sort, a fan card with fan score, tags and presale codes, and CSV download.
 - **Audiences:** build one from filters (city, near a city, source tag, sign-up date, can be texted, fan level, tag, birthday month, has a code), see it on a map or as a list, save and pin it.
+- **Email fans:** a newsletter builder (heading, text, image, button, divider blocks, plus templates for a new single, a show and a presale), a desktop/phone preview, saved drafts, a test send to yourselves, then a typed confirm. Sending is off until step 6.
 - **Text fans:** write a text, preview it, see the cost, then confirm by typing `SEND <number>`. Texting stays off until you switch it on (step 5).
-- **Texts sent:** every send, who pressed the button and the cost.
+- **Sent:** every email and text send, who pressed the button and the cost.
 
 Takes about 15 minutes. Do steps 1 to 4 signed in to the **Roller Google account** (the one that owns the Sheet).
 
@@ -15,7 +16,7 @@ Takes about 15 minutes. Do steps 1 to 4 signed in to the **Roller Google account
 The /fans form now has a separate text box and an optional birthday, so the sign-up script needs the new version first:
 1. Open the Sheet, then **Extensions > Apps Script**.
 2. Replace everything in `Code.gs` with the new `setup/fan-signups.gs` and press **Save**.
-3. Pick **setup** in the function menu and press **Run**. This adds the new columns (Text consent, Birthday, Texts stopped, Tags) to the Fans tab. Existing rows aren't touched.
+3. Pick **setup** in the function menu and press **Run**. This adds the new columns (Text consent, Birthday, Texts stopped, Tags, Emails stopped) to the Fans tab. Existing rows aren't touched.
 4. **Deploy > Manage deployments > pencil icon > Version: New version > Deploy.** The URL stays the same.
 
 ## 1. Make the dashboard project
@@ -35,7 +36,7 @@ The /fans form now has a separate text box and an optional birthday, so the sign
 If you'll each use your own Google account, also share the Sheet with both of you as **Editor** (Share button in the Sheet). Nobody else.
 
 ## 3. Run setup once
-Back in the editor, pick **setup** and press **Run**. Approve the permissions (Advanced > Go to Roller Fan HQ > Allow). It adds tabs to the Sheet: Audiences, Texts sent, Text log, Presale codes and Do not contact.
+Back in the editor, pick **setup** and press **Run**. Approve the permissions (Advanced > Go to Roller Fan HQ > Allow). It adds tabs to the Sheet: Audiences, Texts sent, Text log, Presale codes, Do not contact, Email drafts and Emails sent.
 
 ## 4. Publish it privately
 1. **Deploy > New deployment**, cog > **Web app**.
@@ -65,7 +66,34 @@ Texting is off until every box in the dashboard's **Setup** page is ticked.
 6. In the dashboard, write a text and press **Send a test to our phones**.
 7. When the test arrives, add `TEXTING_ENABLED` = `yes`.
 
-## The rules the texting follows (UK PECR and GDPR)
+## 6. Newsletters with Brevo (when you're ready)
+Newsletters go out through **Brevo**, not Gmail. Sending from Gmail through Apps Script is capped at 100 recipients a day on a normal Google account, has no proper unsubscribe handling and puts the Roller Gmail account at risk of being flagged as spam.
+
+**Costs (Brevo's UK pricing page, checked 11 Dec 2026):** the free plan sends up to 300 emails a day with a small "Sent with Brevo" footer. Starter is £6 a month for 5,000 emails a month with no daily cap (removing the Brevo logo is £7.20 a month on top). Stay on free until the list passes about 300.
+
+1. Sign up at brevo.com with the Roller email.
+2. **Senders, domains & dedicated IPs > Domains:** add `rollerhq.co.uk` and add the DNS records Brevo shows (where you bought the domain). Gmail and Yahoo reject bulk mail "from" a gmail.com address sent by another service, so you need your own domain.
+3. **Senders:** add a sender such as `hello@rollerhq.co.uk`, name "Roller". For replies to reach you, set up forwarding for that address, or set `EMAIL_REPLY_TO` to the Roller Gmail.
+4. **SMTP & API > API keys:** make a key called Fan HQ.
+5. In the **dashboard** project's Script properties add:
+   - `BREVO_API_KEY`
+   - `EMAIL_FROM` = the sender address from step 3
+   - `EMAIL_FROM_NAME` = `Roller` (optional)
+   - `EMAIL_REPLY_TO` (optional)
+   - `TEST_EMAILS` = your own inboxes, comma separated
+   - `EMAIL_DAILY_LIMIT` = `300` on the free plan. Raise it if you upgrade.
+6. Build a newsletter, press **Send a test to us**, and check it on your phones.
+7. When it looks right, add `EMAIL_ENABLED` = `yes`.
+
+How a send works: Fan HQ makes a Brevo list with exactly the fans in the audience who can be emailed, creates a campaign and sends it. You'll see each one under Campaigns in Brevo, with opens and clicks. Unsubscribes happen on Brevo's page, and Fan HQ copies them into the "Emails stopped" column so those fans are left out of everything after that.
+
+## The rules sending follows (UK PECR and GDPR)
+Emails:
+- Only fans who ticked the email box and haven't unsubscribed. This is checked again at the moment of sending.
+- Every email has an unsubscribe link, says why they're getting it and links to the privacy policy. Fan HQ won't send without the link.
+- Same typed `SEND <number>` confirm as texts, and the daily limit is enforced.
+
+Texts:
 - Only fans who ticked the separate **text box** on /fans, with a number, who haven't replied STOP. The server checks this again at the moment of sending, whatever the audience says.
 - Every text says it's from Roller and ends with "Reply STOP to opt out" (added if you leave it out).
 - Nothing sends until one of you reviews it and types `SEND <number of fans>`. The confirm only works once, for 15 minutes, for the person who pressed Review.
@@ -77,4 +105,4 @@ Texting is off until every box in the dashboard's **Setup** page is ticked.
 Add their email to the **Do not contact** tab, delete their row in **Fans**, and delete their rows in **Presale codes**. If they'd opted in to texts, they've usually already replied STOP, which Twilio remembers.
 
 ## Privacy policy
-The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live) and Twilio (texts). If you add or change a tool, update the policy in the same change.
+The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live), Brevo (emails) and Twilio (texts). If you add or change a tool, update the policy in the same change.
