@@ -15,9 +15,9 @@
  * event still has space, so nobody can read the list through it.
  *
  * Free ticket pages (e.g. rollerhq.co.uk/albumshoot) post with event=<id>. Each
- * request goes on the "Guest list" tab, and the person is also added to (or
- * matched with) the Fans tab, tagged with the event id. They only get
- * marketing consent if they ticked "keep me on the Roller list".
+ * request goes on that event's own tab (EVENTS[id].tab). Only people who tick
+ * "join the Roller list" are also added to (or matched with) the Fans tab,
+ * with their consent, tagged with the event id.
  * Capacity: Script properties > CAP_<EVENT ID> (e.g. CAP_ALBUM_SHOOT = 120),
  * counted in tickets (a plus-one is 2). Default: the cap in EVENTS. Full = waiting list.
  */
@@ -33,9 +33,8 @@ const CONSENT_WORDING = "By pressing Join the list, I agree Roller can email me 
 const TEXT_CONSENT_WORDING = "By pressing Join the list, I agree Roller can text me about new music, shows, presales and merch. Reply STOP to any text to stop. Standard network rates may apply.";
 // Free ticket events. Add one here, and a page posting event=<id>, to run another.
 const EVENTS = {
-  'album-shoot': { name: 'Roller album shoot, Hideout Bar, Hackney Wick, Tue 19 Jan 2027', cap: 120 }
+  'album-shoot': { name: 'Roller album shoot, Hideout Bar, Hackney Wick, Tue 19 Jan 2027', cap: 120, tab: 'Album shoot 19 Jan' }
 };
-const GUEST_SHEET = 'Guest list';
 const GUEST_HEADERS = ['Requested', 'Event', 'First name', 'Surname', 'Email', 'Phone', 'Plus one', 'Plus one email', 'Tickets',
   'Status', 'Filming OK', 'Joined list', 'Came from', 'City', 'Country'];
 const FILMING_WORDING = "I know the event is being filmed for Roller's album content and I may appear in photos and video that Roller shares.";
@@ -56,14 +55,14 @@ function setup() {
   sh.getRange('O:O').setNumberFormat('dd/mm/yyyy hh:mm');
   sh.getRange('N:N').setNumberFormat('@');   // birthday stays as typed text, e.g. 14/03
   sh.getRange('Q:Q').setNumberFormat('dd/mm/yyyy hh:mm');
-  guestSheet_();
+  Object.keys(EVENTS).forEach(guestSheet_);
 }
 
-function guestSheet_() {
+function guestSheet_(id) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let g = ss.getSheetByName(GUEST_SHEET);
+  let g = ss.getSheetByName(EVENTS[id].tab);
   if (!g) {
-    g = ss.insertSheet(GUEST_SHEET);
+    g = ss.insertSheet(EVENTS[id].tab);
     g.getRange(1, 1, 1, GUEST_HEADERS.length).setValues([GUEST_HEADERS]).setFontWeight('bold');
     g.setFrozenRows(1);
     g.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
@@ -74,7 +73,7 @@ function guestSheet_() {
 function doGet(e) {
   const id = String((e && e.parameter && e.parameter.event) || '');
   if (EVENTS[id]) {
-    const g = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(GUEST_SHEET);
+    const g = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(EVENTS[id].tab);
     const left = cap_(id) - (g ? used_(g, id) : 0);
     return json_({ event: id, open: left > 0 });
   }
@@ -178,7 +177,7 @@ function ticket_(p) {
   lock.waitLock(20000);
   try {
     const now = new Date();
-    const g = guestSheet_();
+    const g = guestSheet_(id);
     const gl = g.getLastRow();
     const gv = gl > 1 ? g.getRange(2, 1, gl - 1, GUEST_HEADERS.length).getValues() : [];
     const mine = gv.find(r => r[1] === id && ((email && String(r[4]).toLowerCase() === email) || (phone && norm_(r[5]) === phone)));
@@ -191,7 +190,8 @@ function ticket_(p) {
         'yes: ' + FILMING_WORDING, optIn ? 'yes' : 'no', clean(p.source, 40), city, country]);
     }
 
-    // Also keep them in the Fans tab (one row per person), tagged with the event.
+    // Only people who ticked "join the Roller list" go into the Fans tab (one row per person), tagged with the event.
+    if (!optIn) return json_({ status: status });
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
     const last2 = sh.getLastRow();
     const vals = last2 > 1 ? sh.getRange(2, 1, last2 - 1, HEADERS.length).getValues() : [];
