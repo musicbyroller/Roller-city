@@ -51,6 +51,8 @@ input[aria-invalid=true]{border-color:var(--hot)}
 .btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#cc{position:fixed;left:10px;right:10px;bottom:10px;z-index:20;max-width:560px;margin:0 auto;background:var(--deep);border:3px solid var(--red);box-shadow:6px 6px 0 #000;padding:12px 14px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;line-height:1.45}
+#cc p{margin:0;flex:1 1 240px}#cc a{color:var(--gold)}#cc .row{display:flex;gap:10px}#cc .btn{min-height:40px;padding:0 14px;font-size:10px;box-shadow:3px 3px 0 #000}#cc #ccN{background:var(--deep);border-color:var(--red)}
 .fine{margin:0;font-size:13px;line-height:1.5;color:#a8857c}.fine a{color:#a8857c}
 .hp{position:absolute;left:-9999px}
 .msg{padding:12px 14px;border:3px solid var(--line);background:#0b0304;display:none}.msg.on{display:block}.msg.err{border-color:var(--hot)}
@@ -123,6 +125,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
 
     <footer><span>&copy; <span id="yr"></span> Roller</span><a href="#privacy">Privacy policy</a><span>Made in the UK</span></footer>
   </main>
+  <div id="cc" role="dialog" aria-label="Cookie choice"><p>We use Meta advertising cookies (a Meta Pixel) to measure our ads and count sign-ups from them. Okay with that? <a href="#privacy">Privacy policy</a></p><div class="row"><button class="btn" type="button" id="ccN">NO THANKS</button><button class="btn" type="button" id="ccY">ACCEPT</button></div></div>
 </div>
 
 <article class="policy" id="privacy" aria-labelledby="pTitle">
@@ -151,6 +154,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
       <tr><td>Text you (if you gave your mobile) or email you (if you gave your email) about our music, releases, shows, presales and merch</td><td>Your consent, given when you press Join the list next to the wording that says so</td></tr>
       <tr><td>Work out your rough town and country from your connection, to see where fans are and plan where to play</td><td>Our legitimate interest in planning shows near our fans. It's approximate, we keep only the town and country, and you can ask us to delete it</td></tr>
       <tr><td>See which links and posters bring people to the list</td><td>Our legitimate interest in knowing what works, using only the link tag, never anything that tracks you elsewhere</td></tr>
+      <tr><td>Measure our Facebook and Instagram ads, including counting sign-ups that came from them (Meta Pixel)</td><td>Your consent, given only if you press Accept on the cookie bar. If you press No thanks, the Meta Pixel never loads</td></tr>
       <tr><td>Keep a record of your consent and unsubscribes</td><td>Our legal obligation to show we have consent</td></tr>
     </tbody>
   </table>
@@ -163,9 +167,10 @@ body.pol .page{display:none}body.pol .policy{display:block}
     <li><b>Where the list is stored:</b> Google (Google Sheets and Google Apps Script, run by Google LLC, USA). When you press Join, your details go straight to a private Google Sheet in our Google account that only we can open.</li>
     <li><b>Text and email tools:</b> <span class="fill">name of the tool(s) that send our texts and emails, and their country</span>. They receive your number or email, and your first name if you gave it, only when we send you a message.</li>
     <li><b>Rough location:</b> GeoJS (run from Australia, hosted with Hetzner and Cloudflare; it says it keeps no access logs), and if that doesn't answer, FreeIPAPI (Düsseldorf, Germany). When you start filling in the form, your browser asks one of them which town and country your internet connection is in. They see your IP address to answer; only the town and country come back to us.</li>
+    <li><b>Advertising (only if you accept cookies):</b> Meta (Meta Platforms Ireland Ltd, with Meta Platforms, Inc. in the USA). If you press Accept, the Meta Pixel tells Meta that you visited this page and, if you join, that someone signed up. Meta sees your IP address, browser details and any Meta cookies, and may link this to a Facebook or Instagram account. We never send Meta your name, number or email. Meta uses this to measure and show our ads under its own privacy policy, where it acts as a joint controller with us for collecting it.</li>
     <li><b>Visit counts:</b> GoatCounter (Netherlands) counts how many people open this page and how many sign up. It uses no cookies and does not store your number, email or IP address in our stats.</li>
   </ul>
-  <p>Some of these services are based outside the UK, mainly in the USA, and GeoJS in Australia. When your details go abroad, we rely on the safeguards UK law requires, such as the UK&ndash;US data bridge or the UK's approved contract terms.</p>
+  <p>Some of these services are based outside the UK, mainly in the USA (including Meta, if you accept cookies), and GeoJS in Australia. When your details go abroad, we rely on the safeguards UK law requires, such as the UK&ndash;US data bridge or the UK's approved contract terms.</p>
 
   <h2>HOW LONG WE KEEP IT</h2>
   <p>We keep your details while you're on the list. If you unsubscribe, we delete them within <span class="fill">30 days</span>, apart from a short record that you unsubscribed so we don't contact you again. If you haven't opened anything from us in <span class="fill">2 years</span>, we'll ask whether you want to stay, and remove you if you don't reply.</p>
@@ -182,7 +187,7 @@ body.pol .page{display:none}body.pol .policy{display:block}
   <p>Email <span class="fill pc">contact email</span> and we'll reply within one month. It's free.</p>
 
   <h2>COOKIES</h2>
-  <p>This sign-up page sets no cookies and has no advertising tracking: the Meta Pixel used elsewhere on Roller City is never loaded here, even if you accepted it in the game. The only counting is GoatCounter, described above, which uses no cookies. If that ever changes, we'll ask your permission first and update this policy.</p>
+  <p>The first time you visit Roller City, a bar asks if you're okay with Meta advertising cookies (the Meta Pixel). Your choice applies to the game and this page. If you press Accept, the Meta Pixel loads and sets Meta's cookies (such as _fbp), which last up to 90 days, so we can measure our ads and see how many sign-ups they bring. If you press No thanks, the Meta Pixel never loads and no cookies are set. To change your mind, clear this site's data in your browser and choose again. GoatCounter, described above, uses no cookies. We also save your cookie choice in your browser.</p>
 
   <h2>AGE</h2>
   <p>You need to be 13 or over to join the list.</p>
@@ -227,7 +232,7 @@ for (const [id, key] of [["spNav", "spotify"], ["igNav", "instagram"], ["ytNav",
 if (okUrl(CONFIG.presaveUrl)) $("presave").href = CONFIG.presaveUrl;
 else { $("presave").textContent = "PRE-SAVE SOON"; $("presave").setAttribute("aria-disabled", "true"); $("presave").removeAttribute("href"); }
 
-/* Cookie-free visit counts (GoatCounter). The Meta Pixel is deliberately not loaded on this page. */
+/* Cookie-free visit counts (GoatCounter). */
 if (CONFIG.analytics) {
   const sc = document.createElement("script");
   sc.async = true; sc.src = "https://gc.zgo.at/count.js";
@@ -235,6 +240,28 @@ if (CONFIG.analytics) {
   document.head.appendChild(sc);
 }
 const track = n => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} };
+
+/* Meta Pixel, same pixel and same cookie choice ("rc_cookies") as the game. It only loads after the visitor presses Accept (UK cookie rules).
+   autoConfig is off so the pixel doesn't watch buttons or read the form by itself; we send one "Lead" event on sign-up and never the name, number or email. */
+const META_PIXEL = "1174166131775869";
+let pixelOn = false;
+function loadMetaPixel() {
+  if (pixelOn) return; pixelOn = true;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq("set", "autoConfig", false, META_PIXEL);
+  fbq("init", META_PIXEL);
+  fbq("track", "PageView");
+}
+(function () {
+  const cc = $("cc"); let v = null;
+  try { v = localStorage.getItem("rc_cookies"); } catch (e) {}
+  if (v === "yes") { loadMetaPixel(); return; }
+  if (v === "no") return;
+  cc.style.display = "flex";
+  const set = x => { track("consent/" + x); try { localStorage.setItem("rc_cookies", x); } catch (e) {} cc.style.display = "none"; if (x === "yes") loadMetaPixel(); };
+  $("ccY").addEventListener("click", () => set("yes"));
+  $("ccN").addEventListener("click", () => set("no"));
+})();
 
 /* Which tagged link brought them here: ?utm_source=instagram or ?src=poster-hoxton. */
 const qs = new URLSearchParams(location.search);
@@ -330,6 +357,9 @@ form.addEventListener("submit", async e => {
     const name = $("first").value.trim();
     $("doneText").textContent = (name ? "Thanks " + name + ". " : "") + (mode === "phone" ? "We'll text you first when there's news." : "We'll email you first when there's news.");
     $("formWrap").hidden = true; $("doneBox").hidden = false; $("doneBox").focus();
+    // Clear the form before telling Meta, so nothing typed is on the page when the pixel fires.
+    $("first").value = ""; contact.value = "";
+    if (pixelOn && window.fbq) { try { fbq("track", "Lead", { content_name: "Roller list" }); } catch (e) {} }
     cheer = 1;
   } catch (err) { say("That didn't go through. Please check your connection and try again.", true); }
   finally { $("go").disabled = false; }
