@@ -2560,6 +2560,19 @@ function loadPub(c){
  var hs=c.createBufferSource();hs.buffer=AUD.brown;hs.loop=true;var hf=c.createBiquadFilter();hf.type="bandpass";hf.frequency.value=900;hf.Q.value=0.8;var hg=c.createGain();hg.gain.value=0.12;hs.connect(hf);hf.connect(hg);hg.connect(fg);hs.start();AUD.fireHiss=hg;
  AUD.pubNext=0;AUD.laughAt=c.currentTime+8;AUD.clinkAt=c.currentTime+5;AUD.fireWob=0;
 }
+function pubPour(c,vol){
+ /* pint being poured: tap splash that rises in pitch as the glass fills, a fizzy hiss, then a couple of settling bubbles */
+ var t=c.currentTime,d=1.2,pg=c.createGain();pg.gain.value=vol;pg.connect(AUD.pubG);
+ var s1=c.createBufferSource();s1.buffer=AUD.white;s1.loop=true;var bp=c.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.6;bp.frequency.setValueAtTime(700,t);bp.frequency.exponentialRampToValueAtTime(2600,t+d*0.85);
+ var g1=c.createGain();g1.gain.setValueAtTime(0,t);g1.gain.linearRampToValueAtTime(0.5,t+0.06);g1.gain.setValueAtTime(0.5,t+d*0.8);g1.gain.exponentialRampToValueAtTime(0.001,t+d+0.1);
+ var wob=c.createOscillator(),wg=c.createGain();wob.frequency.value=17;wg.gain.value=0.18;wob.connect(wg);wg.connect(g1.gain);
+ s1.connect(bp);bp.connect(g1);g1.connect(pg);s1.start(t,Math.random()*1.5,d+0.2);wob.start(t);wob.stop(t+d+0.2);
+ var s2=c.createBufferSource();s2.buffer=AUD.white;s2.loop=true;var hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=5200;var g2=c.createGain();
+ g2.gain.setValueAtTime(0,t+0.2);g2.gain.linearRampToValueAtTime(0.14,t+0.5);g2.gain.exponentialRampToValueAtTime(0.001,t+d+0.9);
+ s2.connect(hp);hp.connect(g2);g2.connect(pg);s2.start(t+0.2,Math.random()*1.5,d+0.9);
+ for(var i=0;i<5;i++){var bt=t+0.35+Math.random()*(d-0.2),o=c.createOscillator(),bg=c.createGain(),f=500+Math.random()*900;
+  o.type="sine";o.frequency.setValueAtTime(f,bt);o.frequency.exponentialRampToValueAtTime(f*1.8,bt+0.05);bg.gain.setValueAtTime(0,bt);bg.gain.linearRampToValueAtTime(0.1,bt+0.01);bg.gain.exponentialRampToValueAtTime(0.001,bt+0.07);o.connect(bg);bg.connect(pg);o.start(bt);o.stop(bt+0.09)}
+}
 function pubTick(c,fireLevel){
  var t=c.currentTime,i,v;
  for(i=0;i<AUD.voices.length;i++){v=AUD.voices[i];if(t<v.next)continue;
@@ -2743,7 +2756,9 @@ function audioTick(){
  if(AUD.streetG)AUD.streetG.gain.setTargetAtTime(scene!=="street"?0:(blocking?0.06:0.16),c.currentTime,0.3);
  if(AUD.pubG){var tp=c.currentTime,inPub=scene==="pub",pfx=player.x+12,pfy=player.y+30,fd=Math.sqrt(Math.pow((pfx-20)*0.6,2)+Math.pow(pfy-250,2)),fl=inPub?Math.max(0.12,1-fd/230):0;if(roomId)fl*=0.4;
   AUD.pubG.gain.setTargetAtTime(inPub?(roomId?0.3:(blocking?0.45:0.8)):0,tp,0.4);AUD.fireG.gain.setTargetAtTime(inPub?fl*0.7:0,tp,0.3);
-  if(inPub&&started&&c.state==="running")pubTick(c,fl)}
+  if(inPub&&started&&c.state==="running"){pubTick(c,fl);
+   var pi=Math.floor(performance.now()/508*0.4);
+   if(pi%3===0&&pi!==AUD.lastPour){AUD.lastPour=pi;if(!RM){var td=Math.sqrt(Math.pow(pfx-352,2)+Math.pow(pfy-170,2));pubPour(c,Math.max(0.25,1.6-td/220))}}}}
  if(AUD.arcG){var ta=c.currentTime,ar=scene==="arcade";AUD.arcG.gain.setTargetAtTime(ar?(roomId?0.25:(blocking?0.5:0.95)):0,ta,0.35);
   if(AUD.arcSongG)AUD.arcSongG.gain.setTargetAtTime(ar&&!roomId?(blocking?0.12:0.3):0,ta,0.35)}
  if(AUD.cinG)AUD.cinG.gain.setTargetAtTime(scene==="cinema"?(blocking?0.5:0.9):0,c.currentTime,0.35);
