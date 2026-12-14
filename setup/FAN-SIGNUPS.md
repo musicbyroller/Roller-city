@@ -30,8 +30,8 @@ Open https://rollerhq.co.uk/fans/ on your phone, sign up with your own email, an
 ## Good to know
 - Fans sign up with a mobile number OR an email (their choice), and can add their name. Each row records which one they gave and the exact wording they agreed to.
 - If you replace the script with a newer version from this repo, run **setup** once more (it only rewrites the heading row) and then publish a new version as below.
+- The private fan dashboard (Roller Fan HQ) reads this same Sheet: see `setup/fan-dashboard/SETUP.md`.
 - If you change the script later, use **Deploy > Manage deployments > Edit (pencil) > Version: New version**, so the URL stays the same.
 - Tagged links: add `?src=` to links so you can see what works, e.g. `rollerhq.co.uk/fans/?src=instagram` or `?src=hoxton-poster`. It lands in the **Source** column.
-- To export for the fan dashboard: **File > Download > CSV**.
 - Deleting someone (unsubscribe or a data request): delete their row. Keep a note of the email in a separate "Do not contact" tab so they aren't re-added by mistake.
-- The privacy policy at `/fans/#privacy` names Google as where the list is stored. If you move the list somewhere else (Laylo, Mailchimp), update that policy in the same change.
+- The privacy policy at `/fans/#privacy` names Google as where the list and the dashboard live, Brevo for emails and Twilio for texts. If you move the list somewhere else (Laylo, Mailchimp) or change tools, update that policy in the same change.
