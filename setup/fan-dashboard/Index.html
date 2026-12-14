@@ -789,13 +789,14 @@ function drawFoot() {
     if (!d.name.trim()) { $("aname").focus(); toast("Give the audience a name first"); return; }
     try { d.id = await api("saveSegment", { id: d.id, name: d.name, filters: d.filters, pinned: d.pinned }); D = await api("getData"); toast("Saved " + d.name); VIEWS.build(); } catch (e) { fail(e); }
   };
-  if ($("adel")) $("adel").onclick = () => binSeg(d.id);
+  if ($("adel")) $("adel").onclick = () => binSeg(d.id, $("adel"));
 }
 /* Two-tap confirm without a browser dialog */
 /* ============ Audience bin: binned audiences can be restored or deleted for good. Fans are never touched. ============ */
-async function binSeg(id) {
+async function binSeg(id, btn) {
   const s = D.segments.find(x => x.id === id); if (!s) return;
-  try { await api("binSegment", id); D = await api("getData"); go("audiences"); undoToast("Moved \u201c" + s.name + "\u201d to the bin", async () => { await api("restoreSegment", id); D = await api("getData"); go("audiences"); toast("Restored"); }); } catch (e) { fail(e); }
+  if (btn) { btn.disabled = true; btn.textContent = "Binning…"; }
+  try { await api("binSegment", id); D = await api("getData"); go("audiences"); undoToast("Moved \u201c" + s.name + "\u201d to the bin", async () => { await api("restoreSegment", id); D = await api("getData"); go("audiences"); toast("Restored"); }); } catch (e) { fail(e); if (btn) { btn.disabled = false; btn.textContent = "🗑 Bin"; } }
 }
 function undoToast(text, undo) {
   const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status");
@@ -813,9 +814,9 @@ function binCard() {
   <div class="row" style="margin-top:10px"><span class="spacer"></span><button class="btn small" id="emptybin">Empty bin</button></div></details>`;
 }
 function wireBin() {
-  document.querySelectorAll("[data-binseg]").forEach(b => b.onclick = e => { e.stopPropagation(); binSeg(b.dataset.binseg); });
+  document.querySelectorAll("[data-binseg]").forEach(b => b.onclick = e => { e.stopPropagation(); binSeg(b.dataset.binseg, b); });
   const bc = $("bincard"); if (bc) bc.ontoggle = () => { S.binOpen = bc.open; };
-  document.querySelectorAll("[data-restore]").forEach(b => b.onclick = async () => { b.disabled = true; try { await api("restoreSegment", b.dataset.restore); D = await api("getData"); go("audiences"); toast("Restored"); } catch (e) { fail(e); b.disabled = false; } });
+  document.querySelectorAll("[data-restore]").forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = "Restoring…"; try { await api("restoreSegment", b.dataset.restore); D = await api("getData"); go("audiences"); toast("Restored"); } catch (e) { fail(e); b.disabled = false; } });
   document.querySelectorAll("[data-forever]").forEach(b => b.onclick = async () => { if (!confirmInline(b, "Delete for good?")) return; b.disabled = true; try { await api("deleteSegment", b.dataset.forever); D = await api("getData"); go("audiences"); toast("Deleted for good"); } catch (e) { fail(e); b.disabled = false; } });
   if ($("emptybin")) $("emptybin").onclick = async () => { const btn = $("emptybin"); const n = D.binnedSegments.length; if (!confirmInline(btn, "Delete all " + n + " for good?")) return; btn.disabled = true; try { for (const s of D.binnedSegments) await api("deleteSegment", s.id); D = await api("getData"); go("audiences"); toast("Bin emptied"); } catch (e) { fail(e); btn.disabled = false; } };
 }
