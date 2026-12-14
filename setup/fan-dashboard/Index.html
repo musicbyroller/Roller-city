@@ -450,6 +450,7 @@ VIEWS.home = () => {
   </div>`;
   wire();
   if ($("streamupd")) $("streamupd").onclick = streamModal;
+  if ($("streamsync")) $("streamsync").onclick = async () => { const b = $("streamsync"); b.disabled = true; b.textContent = "Refreshing…"; try { const r = await api("syncStreamingNow"); D = await api("getData"); go("home"); toast(r.errors.length ? r.errors.join(" · ") : "Updated " + r.added + " numbers"); } catch (e) { fail(e); b.disabled = false; b.textContent = "Refresh now"; } };
   growthChart($("growth"), all);
   drawMap("map", all, "unmapped");
 };
@@ -843,7 +844,7 @@ function confirmInline(btn, text) { if (btn.dataset.armed) return true; const wa
 const DSPS = [
   ["Spotify", "artists.spotify.com", ["Monthly listeners", "Followers", "Streams (last 28 days)"]],
   ["Apple Music", "artists.apple.com", ["Listeners (last 28 days)", "Plays (last 28 days)", "Shazams (all time)"]],
-  ["YouTube", "studio.youtube.com", ["Subscribers", "Views (last 28 days)"]],
+  ["YouTube", "studio.youtube.com", ["Subscribers", "Views (all time)", "Views (last 28 days)"]],
   ["Amazon Music", "artists.amazonmusic.com", ["Listeners (last 28 days)", "Streams (last 28 days)"]],
   ["Deezer", "creators.deezer.com", ["Fans", "Streams (last 28 days)"]],
   ["TIDAL", "artists.tidal.com", ["Streams (last 28 days)"]],
@@ -858,17 +859,20 @@ function streamStats() {
 }
 const shortNum = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : fmt(n);
 function streamingCard() {
-  const st = streamStats(), rows = D.streaming || [];
+  const st = streamStats(), rows = D.streaming || [], au = D.streamingAuto || {};
   const last = rows.reduce((a, r) => !a || new Date(r.date) > new Date(a) ? r.date : a, "");
   const tiles = DSPS.map(([name, , metrics]) => {
-    const ms = metrics.map(m => { const h = st[name + "|" + m]; if (!h) return ""; const cur = h[h.length - 1], prev = h[h.length - 2];
+    const ms = metrics.map(m => { const h = st[name + "|" + m]; if (!h) return ""; const cur = h[h.length - 1], cutoff = new Date(cur.date) - 25 * day;
+      const prev = h.length < 2 ? null : (h.slice(0, -1).filter(r => new Date(r.date) <= cutoff).pop() || h[0]);
+      const auto = cur.by === "auto";
       const diff = prev ? cur.value - prev.value : null;
       const ch = diff === null ? "first entry" : (diff === 0 ? "no change" : (diff > 0 ? "▲ " : "▼ ") + fmt(Math.abs(diff))) + (prev ? " since " + dateGB(prev.date).replace(/ \d{4}$/, "") : "");
-      return `<div class="m" title="${esc(m)}: ${fmt(cur.value)} on ${esc(dateGB(cur.date))}"><div class="small muted">${esc(m)}</div><div class="v2"><span class="n">${shortNum(cur.value)}</span><span class="d">${esc(ch)}</span></div></div>`; }).join("");
+      return `<div class="m" title="${esc(m)}: ${fmt(cur.value)} on ${esc(dateGB(cur.date))}"><div class="small muted">${esc(m)}${auto ? ' <span class="pill" title="Pulled automatically every morning">auto</span>' : ""}</div><div class="v2"><span class="n">${shortNum(cur.value)}</span><span class="d">${esc(ch)}</span></div></div>`; }).join("");
     return ms ? `<div class="stream"><h3>${esc(name)}</h3>${ms}</div>` : ""; }).join("");
-  return `<div class="card" style="margin-top:14px"><div class="row"><h2>Streaming</h2><span class="spacer"></span>${last ? `<span class="small dim">Last updated ${esc(dateGB(last))}</span>` : ""}<button class="btn small primary" id="streamupd">${rows.length ? "Update numbers" : "Add your numbers"}</button></div>
+  return `<div class="card" style="margin-top:14px"><div class="row"><h2>Streaming</h2><span class="spacer"></span>${last ? `<span class="small dim">Last updated ${esc(dateGB(last))}</span>` : ""}${au.youtube || au.deezer ? '<button class="btn small" id="streamsync">Refresh now</button>' : ""}<button class="btn small primary" id="streamupd">${rows.length ? "Update numbers" : "Add your numbers"}</button></div>
   ${tiles ? `<div class="streams">${tiles}</div>` : '<p class="empty">Your numbers from Spotify, Apple Music, YouTube and the rest go here, so you have them in one place. Tap "Add your numbers" and copy them in from each artist dashboard.</p>'}
-  <p class="small dim" style="margin:10px 0 0">Totals you copy in from each platform's artist dashboard. Streaming sites don't say which fans listen, so these never link to anyone on your list. Every update is kept in the "Streaming" tab of the Sheet.</p></div>`;
+  ${au.error ? `<p class="small" style="color:var(--warn);margin:10px 0 0">Daily pull problem: ${esc(au.error)}</p>` : ""}
+  <p class="small dim" style="margin:10px 0 0">${au.youtube || au.deezer ? `${[au.youtube && "YouTube", au.deezer && "Deezer"].filter(Boolean).join(" and ")} update by themselves every morning (marked auto). The rest are` : "These are"} totals you copy in from each platform's artist dashboard. Streaming sites don't say which fans listen, so these never link to anyone on your list. Every update is kept in the "Streaming" tab of the Sheet.</p></div>`;
 }
 function parseNum(v) { const s = String(v || "").trim().toLowerCase().replace(/[,\s£]/g, ""); if (!s) return null; const m = /^(\d+(?:\.\d+)?)([km]?)$/.exec(s); if (!m) return NaN; return Math.round(parseFloat(m[1]) * (m[2] === "k" ? 1e3 : m[2] === "m" ? 1e6 : 1)); }
 function streamModal() {
@@ -1363,6 +1367,7 @@ const Demo = (() => {
   const ago = d => new Date(Date.now() - d * day).toISOString();
   const streaming = [["Spotify", "Monthly listeners", 1840, 2310], ["Spotify", "Followers", 412, 455], ["Spotify", "Streams (last 28 days)", 5120, 6730], ["Apple Music", "Plays (last 28 days)", 610, 702], ["YouTube", "Subscribers", 233, 251], ["YouTube", "Views (last 28 days)", 3900, 3650]].flatMap(([p, m, a, b]) => [{ date: ago(28), platform: p, metric: m, value: a, by: "demo" }, { date: ago(2), platform: p, metric: m, value: b, by: "demo" }]);
   return {
+    syncStreamingNow: () => later({ added: 0, errors: ["Preview only"] }),
     saveStreaming: list => { const now = new Date().toISOString(); list.forEach(e => streaming.push({ date: now, platform: e.platform, metric: e.metric, value: e.value, by: "demo" })); return later(list.length); },
     getData: () => later({ streaming: streaming.slice(), me: "preview (made-up fans)", fans: fansList, segments: segs.filter(s => !s.binned), binnedSegments: segs.filter(s => s.binned), texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], tickets: ticketRows.map(t => { const f = fansList.find(x => (x.email && x.email === t.email) || (x.phone && x.phone === t.phone)); return Object.assign({}, t, { counts: !/cancel|refund|void/.test(t.status), fan: f ? f.id : "" }); }).sort((a, b) => String(b.bought).localeCompare(String(a.bought))), merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
     saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },

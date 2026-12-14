@@ -100,6 +100,12 @@ function setup() {
     ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'shopifyDailySync').forEach(t => ScriptApp.deleteTrigger(t));
     ScriptApp.newTrigger('shopifyDailySync').timeBased().everyDays(1).atHour(6).create();
   }
+  // Daily streaming pull (YouTube + Deezer), only once a channel or artist id is set (see SETUP.md)
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'streamingDailySync').forEach(t => ScriptApp.deleteTrigger(t));
+  if (p.getProperty('YOUTUBE_CHANNEL') || p.getProperty('DEEZER_ARTIST_ID')) {
+    ScriptApp.newTrigger('streamingDailySync').timeBased().everyDays(1).atHour(7).create();
+    syncStreaming_();
+  }
 }
 
 function tab_(ss, name) {
@@ -245,6 +251,7 @@ function getData() {
     merch: merchStatus_(ss),
     pricePerText: Number(p.getProperty('PRICE_PER_TEXT_GBP')) || 0.045,
     streaming: streamingRows_(ss),
+    streamingAuto: streamingAuto_(),
     sheetUrl: ss.getUrl()
   };
 }
@@ -331,6 +338,54 @@ function streamingRows_(ss) {
   return readTab_(tab_(ss, STREAM_TAB)).map(r => ({
     date: iso_(r['Date']), platform: String(r['Platform']), metric: String(r['Metric']), value: Number(r['Value']) || 0, by: String(r['Added by'])
   })).filter(r => r.platform && r.metric && r.date);
+}
+
+/* Automatic daily pull. Free sources only: YouTube (Apps Script's built-in YouTube service, signed in as the band account)
+   and Deezer's public artist page. Spotify stopped giving out follower numbers in Feb 2026, and Apple, Amazon and TIDAL have no public numbers. */
+function streamingAuto_() {
+  const p = props_();
+  return { youtube: !!p.getProperty('YOUTUBE_CHANNEL'), deezer: !!p.getProperty('DEEZER_ARTIST_ID'),
+    last: String(p.getProperty('STREAMING_LAST_SYNC') || ''), error: String(p.getProperty('STREAMING_LAST_ERROR') || '') };
+}
+
+function streamingDailySync() {
+  try { syncStreaming_(); } catch (e) { /* saved in STREAMING_LAST_ERROR and shown on Home */ }
+}
+
+function syncStreamingNow() {
+  currentUser_();
+  return syncStreaming_();
+}
+
+function syncStreaming_() {
+  const p = props_(), rows = [], errs = [], now = new Date(), who = 'auto';
+  const yt = String(p.getProperty('YOUTUBE_CHANNEL') || '').trim();
+  if (yt) {
+    try {
+      if (typeof YouTube === 'undefined') throw new Error('Turn on the YouTube Data API service in the Apps Script editor (Services, +).');
+      const opt = /^UC[\w-]{20,}$/.test(yt) ? { id: yt } : { forHandle: yt.charAt(0) === '@' ? yt : '@' + yt };
+      const res = YouTube.Channels.list('statistics', opt);
+      const st = res && res.items && res.items[0] && res.items[0].statistics;
+      if (!st) throw new Error('YouTube channel "' + yt + '" not found.');
+      if (!st.hiddenSubscriberCount) rows.push([now, 'YouTube', 'Subscribers', Number(st.subscriberCount) || 0, who]);
+      rows.push([now, 'YouTube', 'Views (all time)', Number(st.viewCount) || 0, who]);
+    } catch (e) { errs.push('YouTube: ' + e.message); }
+  }
+  const dz = String(p.getProperty('DEEZER_ARTIST_ID') || '').trim();
+  if (dz) {
+    try {
+      if (!/^\d+$/.test(dz)) throw new Error('DEEZER_ARTIST_ID should be the number from the Deezer artist link.');
+      const r = UrlFetchApp.fetch('https://api.deezer.com/artist/' + dz, { muteHttpExceptions: true });
+      const j = JSON.parse(r.getContentText() || '{}');
+      if (j.error || typeof j.nb_fan !== 'number') throw new Error('Deezer artist ' + dz + ' not found.');
+      rows.push([now, 'Deezer', 'Fans', j.nb_fan, who]);
+    } catch (e) { errs.push('Deezer: ' + e.message); }
+  }
+  if (rows.length) { const sh = tab_(ss_(), STREAM_TAB); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows); }
+  p.setProperty('STREAMING_LAST_SYNC', now.toISOString());
+  p.setProperty('STREAMING_LAST_ERROR', errs.join(' · '));
+  if (errs.length && !rows.length) throw new Error(errs.join(' · '));
+  return { added: rows.length, errors: errs };
 }
 
 function saveStreaming(entries) {
