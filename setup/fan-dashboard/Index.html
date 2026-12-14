@@ -242,7 +242,20 @@ function compliant(body) {
 
 /* ============ Fan score: simple, explainable ============ */
 const MERCH_BIG_SPEND = 50;
-const SCORE_TAGS = { "saw-live": 20, "gig": 20, "merch": 20, "vinyl": 15, "presaved": 10, "vip": 10, "disco": 10, "crew": 10 };
+const SCORE_TAGS = { "saw-live": 20, "gig": 20, "merch": 20, "vinyl": 15, "streams": 15, "presaved": 10, "interacts": 10, "vip": 10, "disco": 10, "crew": 10 };
+/* ROLLER's own definition (14 Dec 2026): a superfan buys merch, buys tickets, interacts with the band and streams the songs.
+   Each of those is a "pillar". Superfan = 3 or more of the 4 (streaming can't be seen per fan, so all 4 would leave nobody). */
+const PILLARS = [["merch", "Buys merch"], ["tickets", "Buys tickets"], ["interacts", "Interacts with you"], ["streams", "Streams the songs"]];
+const SUPERFAN_PILLARS = 3;
+const INTERACT_TAGS = /^(interacts|replied|dm|commented|crew|vip|disco|album-shoot|saw-live|gig)$/;
+function pillars(f) {
+  const t = f.tags || [], has = new Set();
+  if ((f.merch && f.merch.orders) || t.includes("merch") || t.includes("vinyl")) has.add("merch");
+  if ((f.live && f.live.shows) || t.includes("saw-live") || t.includes("gig")) has.add("tickets");
+  if (t.some(x => INTERACT_TAGS.test(x)) || (f.updated && f.signedUp && new Date(f.updated) - new Date(f.signedUp) > day) || IRL_SOURCES.test(f.source || "")) has.add("interacts");
+  if (t.includes("streams") || t.includes("presaved")) has.add("streams");
+  return has;
+}
 const IRL_SOURCES = /gig|disco|flyer|vinyl|poster|qr|hoxton|club|show/;
 function score(f) {
   const parts = [];
@@ -266,7 +279,8 @@ function score(f) {
   }
   for (const t of f.tags || []) { if (t === "merch" && mo && mo.orders) continue; if ((t === "saw-live" || t === "gig") && lv && lv.shows) continue; parts.push(["Tag: " + t, SCORE_TAGS[t] || 5]); }
   const total = Math.min(100, parts.reduce((a, p) => a + p[1], 0));
-  return { total, parts, level: total >= 50 ? "Superfan" : total >= 25 ? "Fan" : "New" };
+  const has = pillars(f);
+  return { total, parts, has, level: has.size >= SUPERFAN_PILLARS ? "Superfan" : (has.size >= 1 || total >= 25) ? "Fan" : "New" };
 }
 const canText = f => f.textConsent && !f.textsStopped && !!f.phone;
 const canEmail = f => f.consent && !f.emailsStopped && !!f.email;
@@ -401,7 +415,7 @@ VIEWS.home = () => {
     <div class="card kpi hi"><div class="l">Contactable fans</div><div class="v">${fmt(all.length)}</div><div class="s">${fmt(emailable)} by email · ${fmt(textable)} by text</div></div>
     <div class="card kpi click" data-act="merchbuyers" role="button" tabindex="0"><div class="l">Merch buyers</div><div class="v">${fmt(buyers.length)}</div><div class="s">${buyers.length ? gbp(buyers.reduce((a, f) => a + f.merch.spend, 0)) + " spent · " + pct(buyers.length, all.length) + "% of fans" : D.merch && D.merch.orders ? "No orders match a fan yet" : "Connect Shopify in Setup"}</div></div>
     <div class="card kpi"><div class="l">New in 30 days</div><div class="v">${fmt(new30)}</div><div class="s">${change === null ? "Nothing to compare yet" : (change >= 0 ? "Up " : "Down ") + Math.abs(change) + "% on the 30 days before"}</div></div>
-    <div class="card kpi"><div class="l">Superfans</div><div class="v">${fmt(supers)}</div><div class="s">Fan score 50 or more</div></div>
+    <div class="card kpi"><div class="l">Superfans</div><div class="v">${fmt(supers)}</div><div class="s">3 of 4: merch, tickets, interacts, streams</div></div>
   </div>
   <div class="grid two-col" style="margin-top:14px">
     <div class="grid">
@@ -567,10 +581,13 @@ function openFan(id) {
    <tr><td class="muted">Merch</td><td>${f.merch ? `${f.merch.orders} ${f.merch.orders === 1 ? "order" : "orders"} · ${gbp(f.merch.spend)} · last ${esc(dateGB(f.merch.last))}${f.merch.items.length ? '<div class="small dim">' + esc(f.merch.items.slice(0, 5).map(s => s.replace(/;\s*/g, ", ")).join(" · ")) + "</div>" : ""}` : '<span class="dim">no orders found</span>'}</td></tr>
    <tr><td class="muted">Presale codes</td><td>${(f.codes || []).map(c => `<span class="pill">${esc(c.code)} · ${esc(c.label)}</span>`).join(" ") || "none"}</td></tr>
   </tbody></table>
-  <h3 style="margin:18px 0 8px">Fan score: ${s.total} (${s.level})</h3>
+  <h3 style="margin:18px 0 8px">${esc(s.level)}: ${s.has.size} of 4</h3>
+  <ul class="checks">${PILLARS.map(([k, l]) => `<li class="${s.has.has(k) ? "" : "no"}">${l}</li>`).join("")}</ul>
+  <p class="small dim" style="margin:0 0 8px">Superfan = ${SUPERFAN_PILLARS} or more of these. Streaming can't be seen per fan, so tag fans "streams" (or "presaved") when you know they do, and "interacts" when they reply, DM or comment.</p>
+  <h3 style="margin:18px 0 8px">Fan score: ${s.total}</h3>
   <ul class="checks">${s.parts.map(p => `<li>${esc(p[0])} <span class="dim">+${p[1]}</span></li>`).join("") || '<li class="no">Nothing yet</li>'}</ul>
   <h3 style="margin:18px 0 8px">Tags</h3>
-  <p class="small dim" style="margin:0 0 8px">Tap to add or remove. Tags like saw-live and merch raise the fan score.</p>
+  <p class="small dim" style="margin:0 0 8px">Tap to add or remove. Tags like streams, interacts, saw-live and merch count towards superfan.</p>
   <div class="chips" id="tagchips">${allTags().map(t => `<button class="chip" aria-pressed="${(f.tags || []).includes(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
   <div class="row" style="margin-top:8px"><input type="text" id="newtag" placeholder="New tag, e.g. hoxton-shoot" aria-label="New tag"><button class="btn small" id="addtag">Add</button></div>
   <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email or phone to the "Do not contact" tab in the Sheet, delete their row in Fans and any rows of theirs in Merch orders and Ticket sales.</p>`;
@@ -744,7 +761,7 @@ function editor(c, i, cities, srcs) {
     case "country": return chips("values", [...new Set(fans().map(countryOf))].sort());
     case "joined": return `<div class="row">In the last <select data-set="days" aria-label="Days">${[7, 14, 30, 60, 90, 180, 365].map(n => `<option value="${n}"${+c.days === n ? " selected" : ""}>${n} days</option>`).join("")}</select></div>`;
     case "canText": return `<select data-set="value" aria-label="Can be texted"><option value="true"${c.value ? " selected" : ""}>Opted in to texts</option><option value="false"${!c.value ? " selected" : ""}>Not opted in to texts</option></select>`;
-    case "score": return `<select data-set="level" aria-label="Fan level">${["Superfan", "Fan", "New"].map(l => `<option value="${l}"${c.level === l ? " selected" : ""}>${l === "Fan" ? "Fan or Superfan (25+)" : l === "Superfan" ? "Superfan (50+)" : "New (under 25)"}</option>`).join("")}</select>`;
+    case "score": return `<select data-set="level" aria-label="Fan level">${["Superfan", "Fan", "New"].map(l => `<option value="${l}"${c.level === l ? " selected" : ""}>${l === "Fan" ? "Fan or Superfan" : l === "Superfan" ? "Superfan (3 of 4)" : "New"}</option>`).join("")}</select>`;
     case "tag": return chips("values", allTags());
     case "birthday": return `<div class="chips">${MONTHS.map((m, j) => `<button class="chip" data-k="months" data-v="${j + 1}" aria-pressed="${c.months.includes(j + 1)}">${m}</button>`).join("")}</div>`;
     case "live": return `${c.event ? `<p class="small muted" style="margin:0 0 6px">Show: ${esc(c.event)}</p>` : ""}<select data-set="how" aria-label="Tickets">${(c.event ? [["any", "Has a ticket"], ["none", "Hasn't got a ticket yet"]] : [["any", "Bought for any show"], ["repeat", "Bought for 2 or more shows"], ["attended", "Checked in at a show"], ["none", "Never bought a ticket"]]).map(([v, l]) => `<option value="${v}"${c.how === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;

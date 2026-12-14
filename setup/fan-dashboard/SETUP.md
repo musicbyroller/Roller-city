@@ -90,6 +90,8 @@ Newsletters go out through **Brevo**, not Gmail. Sending from Gmail through Apps
 How a send works: Fan HQ makes a Brevo list with exactly the fans in the audience who can be emailed, creates a campaign and sends it. You'll see each one under Campaigns in Brevo, with opens and clicks. Unsubscribes happen on Brevo's page, and Fan HQ copies them into the "Emails stopped" column so those fans are left out of everything after that.
 
 ## 7. Merch buyers from Shopify (when the shop is on Shopify)
+**What makes a superfan (your definition, 14 Dec 2026):** someone who buys merch, buys tickets, interacts with the band and streams the songs. Fan HQ checks each of those four. A fan is a **Superfan** with 3 or more of them, a **Fan** with at least 1. Merch and tickets come from your Shopify and Bandsintown data. "Interacts" comes from tags like interacts, replied, dm, commented, crew, vip, album-shoot or saw-live, or a fan who signed up again or found you in real life. Streaming can't be seen per fan on Spotify, so tag fans "streams" (or "presaved") when you know they do. The points score still ranks fans within each level.
+
 Fans who buy merch score superfan points: first order +25, each repeat order +10 (up to +20), and £50 or more in total +10. Cancelled and refunded orders don't count. Orders land in a **Merch orders** tab and are matched to fans by email or mobile. Buyers who never joined the list are only counted, never added as fans or contacted.
 
 **Quick way, no setup:** in Shopify go to **Orders > Export**, choose "All orders" and "CSV for Excel", then in Fan HQ open **Setup > Merch from Shopify > Import orders CSV**. Re-importing is safe: orders update by order number.
