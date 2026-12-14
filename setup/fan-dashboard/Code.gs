@@ -32,7 +32,7 @@ const MERCH_TAB = 'Merch orders';
 const TICKETS_TAB = 'Ticket sales';
 
 const TAB_HEADERS = {
-  [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated'],
+  [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated', 'Binned'],
   [TEXTS_TAB]: ['Sent', 'Sent by', 'Audience', 'Message', 'Recipients', 'Delivered to Twilio', 'Failed', 'Skipped (stopped)', 'Est. cost £'],
   [TEXT_LOG_TAB]: ['Sent', 'Batch', 'Fan', 'Phone', 'Status', 'Twilio id', 'Error'],
   [CODES_TAB]: ['Fan', 'Code', 'For', 'Created', 'Created by'],
@@ -207,11 +207,12 @@ function getData() {
   const ss = ss_();
   const p = props_();
   const fansList = fans_(ss);
-  const segs = readTab_(tab_(ss, SEGMENTS_TAB)).map(r => ({
+  const allSegs = readTab_(tab_(ss, SEGMENTS_TAB)).map(r => ({
     id: String(r['Id']), name: String(r['Name']),
     filters: safeJson_(r['Filters'], []), pinned: r['Pinned'] === true || String(r['Pinned']).toLowerCase() === 'true',
-    createdBy: String(r['Created by']), updated: iso_(r['Updated'])
+    createdBy: String(r['Created by']), updated: iso_(r['Updated']), binned: r['Binned'] ? iso_(r['Binned']) : ''
   }));
+  const segs = allSegs.filter(s => !s.binned), binnedSegs = allSegs.filter(s => s.binned);
   const texts = readTab_(tab_(ss, TEXTS_TAB)).slice(-50).reverse().map(r => ({
     sent: iso_(r['Sent']), by: String(r['Sent by']), audience: String(r['Audience']),
     message: String(r['Message']), recipients: Number(r['Recipients']) || 0,
@@ -236,6 +237,7 @@ function getData() {
     orders: ordersFor_(ss, fansList),
     tickets: ticketsFor_(ss, fansList),
     segments: segs,
+    binnedSegments: binnedSegs,
     texts: texts,
     texting: textingStatus_(),
     merch: merchStatus_(ss),
@@ -267,6 +269,20 @@ function saveSegment(seg) {
   return id;
 }
 
+/** Bin an audience: it leaves the Audiences list but can be restored. Fans are never touched. */
+function binSegment(id) { return setBinned_(id, new Date()); }
+function restoreSegment(id) { return setBinned_(id, ''); }
+function setBinned_(id, value) {
+  currentUser_();
+  const sh = tab_(ss_(), SEGMENTS_TAB);
+  const col = headerIndex_(sh, 'Binned', true);
+  const row = readTab_(sh).find(r => String(r['Id']) === String(id));
+  if (!row) throw new Error('That audience no longer exists.');
+  sh.getRange(row._row, col).setValue(value);
+  return true;
+}
+
+/** Delete an audience for good (only the saved filters, never the fans in it). */
 function deleteSegment(id) {
   currentUser_();
   const sh = tab_(ss_(), SEGMENTS_TAB);

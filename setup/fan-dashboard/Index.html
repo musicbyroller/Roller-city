@@ -442,7 +442,7 @@ function audTable(list) {
   const total = fans().length;
   return `<table><thead><tr><th>Name</th><th class="num">Fans</th><th class="num">Can text</th><th></th></tr></thead><tbody>${list.map(s => {
     const m = applyFilters(fans(), s.filters);
-    return `<tr class="click" data-seg="${esc(s.id)}"><td>${s.pinned ? "📌 " : ""}${esc(s.name)}<div class="small dim">${esc(s.filters.map(describe).join(" · ") || "Everyone")}</div></td><td class="num">${fmt(m.length)} <span class="dim">(${pct(m.length, total)}%)</span></td><td class="num">${fmt(m.filter(canText).length)}</td><td class="num" style="white-space:nowrap"><button class="btn small" data-mailseg="${esc(s.id)}">Email</button> <button class="btn small" data-textseg="${esc(s.id)}">Text</button></td></tr>`;
+    return `<tr class="click" data-seg="${esc(s.id)}"><td>${s.pinned ? "📌 " : ""}${esc(s.name)}<div class="small dim">${esc(s.filters.map(describe).join(" · ") || "Everyone")}</div></td><td class="num">${fmt(m.length)} <span class="dim">(${pct(m.length, total)}%)</span></td><td class="num">${fmt(m.filter(canText).length)}</td><td class="num" style="white-space:nowrap"><button class="btn small" data-mailseg="${esc(s.id)}">Email</button> <button class="btn small" data-binseg="${esc(s.id)}" aria-label="Move ${esc(s.name)} to the bin" title="Move to bin">🗑 Bin</button> <button class="btn small" data-textseg="${esc(s.id)}">Text</button></td></tr>`;
   }).join("")}</tbody></table>`;
 }
 
@@ -611,8 +611,9 @@ function downloadCsv(list, name) {
 /* ============ Audiences ============ */
 VIEWS.audiences = () => {
   $("main").innerHTML = banner() + `<div class="head"><div><h1>Audiences</h1><p>Saved groups of fans. Counts update by themselves as new fans sign up. Click one to see who's in it.</p></div></div>
-  <div class="card">${D.segments.length ? audTable(D.segments.slice().sort((a, b) => b.pinned - a.pinned || a.name.localeCompare(b.name))) : '<p class="empty">No audiences yet. Build one from cities, sources, fan level or birthdays.</p>'}</div>`;
-  wire();
+  <div class="card">${D.segments.length ? audTable(D.segments.slice().sort((a, b) => b.pinned - a.pinned || a.name.localeCompare(b.name))) : '<p class="empty">No audiences yet. Build one from cities, sources, fan level or birthdays.</p>'}</div>
+  ${binCard()}`;
+  wire(); wireBin();
 };
 
 const STARTERS = () => { const top = topCities()[0] ? topCities()[0][0] : "London"; return [
@@ -781,17 +782,44 @@ function drawFoot() {
    <label class="small muted" for="aname" style="display:block;margin-top:8px">Audience name</label>
    <input type="text" id="aname" value="${esc(d.name)}" placeholder="e.g. Manchester superfans" style="width:100%;margin:4px 0 8px">
    <label class="small row" style="gap:6px;margin-bottom:10px"><input type="checkbox" id="apin" ${d.pinned ? "checked" : ""}> Pin to dashboard</label>
-   <div class="row"><button class="btn primary" id="asave">Save audience</button>${d.id ? '<button class="btn" id="adel">Delete</button>' : ""}</div>`;
+   <div class="row"><button class="btn primary" id="asave">Save audience</button>${d.id ? '<button class="btn" id="adel">🗑 Move to bin</button>' : ""}</div>`;
   $("aname").oninput = e => { d.name = e.target.value; };
   $("apin").onchange = e => { d.pinned = e.target.checked; };
   $("asave").onclick = async () => {
     if (!d.name.trim()) { $("aname").focus(); toast("Give the audience a name first"); return; }
     try { d.id = await api("saveSegment", { id: d.id, name: d.name, filters: d.filters, pinned: d.pinned }); D = await api("getData"); toast("Saved " + d.name); VIEWS.build(); } catch (e) { fail(e); }
   };
-  if ($("adel")) $("adel").onclick = async () => { if (!confirmInline($("adel"), "Delete " + d.name + "?")) return; try { await api("deleteSegment", d.id); D = await api("getData"); go("audiences"); toast("Deleted"); } catch (e) { fail(e); } };
+  if ($("adel")) $("adel").onclick = () => binSeg(d.id);
 }
 /* Two-tap confirm without a browser dialog */
-function confirmInline(btn, text) { if (btn.dataset.armed) return true; btn.dataset.armed = "1"; btn.textContent = text + " Tap again"; setTimeout(() => { delete btn.dataset.armed; btn.textContent = "Delete"; }, 4000); return false; }
+/* ============ Audience bin: binned audiences can be restored or deleted for good. Fans are never touched. ============ */
+async function binSeg(id) {
+  const s = D.segments.find(x => x.id === id); if (!s) return;
+  try { await api("binSegment", id); D = await api("getData"); go("audiences"); undoToast("Moved \u201c" + s.name + "\u201d to the bin", async () => { await api("restoreSegment", id); D = await api("getData"); go("audiences"); toast("Restored"); }); } catch (e) { fail(e); }
+}
+function undoToast(text, undo) {
+  const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status");
+  d.innerHTML = '<span></span> <button class="btn small" style="margin-left:10px">Undo</button>'; d.querySelector("span").textContent = text;
+  d.querySelector("button").onclick = async () => { d.remove(); try { await undo(); } catch (e) { fail(e); } };
+  document.body.append(d); setTimeout(() => d.remove(), 8000);
+}
+function binCard() {
+  const b = (D.binnedSegments || []).slice().sort((x, y) => String(y.binned).localeCompare(String(x.binned)));
+  if (!b.length) return "";
+  return `<details class="card" id="bincard" style="margin-top:16px"${S.binOpen ? " open" : ""}><summary><b>🗑 Bin</b> <span class="dim">(${fmt(b.length)})</span></summary>
+  <p class="small dim">Binned audiences don't show anywhere else. Restore one to bring it back, or delete it for good. Deleting an audience never deletes the fans in it.</p>
+  <table><tbody>${b.map(s => `<tr><td>${esc(s.name)}<div class="small dim">${esc(s.filters.map(describe).join(" · ") || "Everyone")} · binned ${esc(dateGB(s.binned))}</div></td>
+  <td class="num" style="white-space:nowrap"><button class="btn small" data-restore="${esc(s.id)}">Restore</button> <button class="btn small" data-forever="${esc(s.id)}">Delete for good</button></td></tr>`).join("")}</tbody></table>
+  <div class="row" style="margin-top:10px"><span class="spacer"></span><button class="btn small" id="emptybin">Empty bin</button></div></details>`;
+}
+function wireBin() {
+  document.querySelectorAll("[data-binseg]").forEach(b => b.onclick = e => { e.stopPropagation(); binSeg(b.dataset.binseg); });
+  const bc = $("bincard"); if (bc) bc.ontoggle = () => { S.binOpen = bc.open; };
+  document.querySelectorAll("[data-restore]").forEach(b => b.onclick = async () => { b.disabled = true; try { await api("restoreSegment", b.dataset.restore); D = await api("getData"); go("audiences"); toast("Restored"); } catch (e) { fail(e); b.disabled = false; } });
+  document.querySelectorAll("[data-forever]").forEach(b => b.onclick = async () => { if (!confirmInline(b, "Delete for good?")) return; b.disabled = true; try { await api("deleteSegment", b.dataset.forever); D = await api("getData"); go("audiences"); toast("Deleted for good"); } catch (e) { fail(e); b.disabled = false; } });
+  if ($("emptybin")) $("emptybin").onclick = async () => { const btn = $("emptybin"); const n = D.binnedSegments.length; if (!confirmInline(btn, "Delete all " + n + " for good?")) return; btn.disabled = true; try { for (const s of D.binnedSegments) await api("deleteSegment", s.id); D = await api("getData"); go("audiences"); toast("Bin emptied"); } catch (e) { fail(e); btn.disabled = false; } };
+}
+function confirmInline(btn, text) { if (btn.dataset.armed) return true; const was = btn.textContent; btn.dataset.armed = "1"; btn.textContent = text + " Tap again"; setTimeout(() => { delete btn.dataset.armed; btn.textContent = was; }, 4000); return false; }
 
 function codesModal() {
   const list = applyFilters(fans(), S.draft.filters);
@@ -1205,7 +1233,7 @@ VIEWS.setup = () => {
 function wire() {
   document.querySelectorAll("[data-go2]").forEach(b => b.onclick = () => { if (b.dataset.go2 === "build") S.draft = { id: "", name: "", filters: [], pinned: false }; go(b.dataset.go2); });
   document.querySelectorAll("tr[data-fan]").forEach(r => r.onclick = () => openFan(r.dataset.fan));
-  document.querySelectorAll("tr[data-seg]").forEach(r => r.onclick = e => { if (e.target.closest("[data-textseg],[data-mailseg]")) return; const s = D.segments.find(x => x.id === r.dataset.seg); S.draft = JSON.parse(JSON.stringify(s)); S.tab = "filters"; go("build"); });
+  document.querySelectorAll("tr[data-seg]").forEach(r => r.onclick = e => { if (e.target.closest("[data-textseg],[data-mailseg],[data-binseg]")) return; const s = D.segments.find(x => x.id === r.dataset.seg); S.draft = JSON.parse(JSON.stringify(s)); S.tab = "filters"; go("build"); });
   document.querySelectorAll("[data-textseg]").forEach(b => b.onclick = e => { e.stopPropagation(); S.textAudience = b.dataset.textseg; go("text"); });
   document.querySelectorAll("[data-mailseg]").forEach(b => b.onclick = e => { e.stopPropagation(); S.mail.audience = b.dataset.mailseg; go("email"); });
   document.querySelectorAll("[data-rec]").forEach(b => b.onclick = () => {
@@ -1266,7 +1294,7 @@ const Demo = (() => {
   const status = { enabled: false, hasCreds: false, hasSender: false, testNumbers: 0, allowInternational: false };
   const later = v => new Promise(r => setTimeout(() => r(v), 120));
   return {
-    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs, texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], tickets: ticketRows.map(t => { const f = fansList.find(x => (x.email && x.email === t.email) || (x.phone && x.phone === t.phone)); return Object.assign({}, t, { counts: !/cancel|refund|void/.test(t.status), fan: f ? f.id : "" }); }).sort((a, b) => String(b.bought).localeCompare(String(a.bought))), merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
+    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs.filter(s => !s.binned), binnedSegments: segs.filter(s => s.binned), texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], tickets: ticketRows.map(t => { const f = fansList.find(x => (x.email && x.email === t.email) || (x.phone && x.phone === t.phone)); return Object.assign({}, t, { counts: !/cancel|refund|void/.test(t.status), fan: f ? f.id : "" }); }).sort((a, b) => String(b.bought).localeCompare(String(a.bought))), merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
     saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },
     deleteDraft: id => { const i = drafts.findIndex(x => x.id === id); if (i > -1) drafts.splice(i, 1); return later(true); },
     prepareEmail: req => { const ok = fansList.filter(f => req.ids.includes(f.id) && canEmail(f)); return later({ token: "demo", count: ok.length, stopped: 0, status: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0 }, overLimit: ok.length > 300, confirmPhrase: "SEND " + ok.length }); },
@@ -1274,6 +1302,8 @@ const Demo = (() => {
     sendTestEmail: () => Promise.reject(new Error("This is a preview. Nothing can be sent.")),
     saveSegment: s => { const id = s.id || "d" + (segs.length + 1) + Date.now() % 1000; const i = segs.findIndex(x => x.id === id); const row = { id, name: s.name, filters: JSON.parse(JSON.stringify(s.filters)), pinned: !!s.pinned, createdBy: "demo" }; if (i > -1) segs[i] = row; else segs.push(row); return later(id); },
     deleteSegment: id => { const i = segs.findIndex(x => x.id === id); if (i > -1) segs.splice(i, 1); return later(true); },
+    binSegment: id => { const s = segs.find(x => x.id === id); if (s) s.binned = new Date().toISOString(); return later(true); },
+    restoreSegment: id => { const s = segs.find(x => x.id === id); if (s) s.binned = ""; return later(true); },
     setTags: (id, tags) => { const f = fansList.find(x => x.id === id); f.tags = tags.slice(); return later(f.tags); },
     makeCodes: (ids, label) => { let n = 0; ids.forEach(e => { const f = fansList.find(x => x.id === e); if (f && !f.codes.some(c => c.label === label)) { f.codes.push({ code: "ROLLER-" + Math.random().toString(36).slice(2, 8).toUpperCase(), label: label || "Presale" }); n++; } }); return later({ made: n, label: label || "Presale" }); },
     prepareText: req => { const final = compliant(req.body); const ok = fansList.filter(f => req.ids.includes(f.id) && canText(f)); const h = Number(new Date().toLocaleString("en-GB", { timeZone: "Europe/London", hour: "numeric", hour12: false })); return later({ token: "demo", count: ok.length, skipped: { noTextConsent: 0, stopped: 0, badNumber: 0, noCode: 0 }, body: final, segments: segments(final).seg, estCost: Math.round(ok.length * segments(final).seg * 0.045 * 100) / 100, lateNight: h >= 21 || h < 8, status, confirmPhrase: "SEND " + ok.length }); },
