@@ -58,7 +58,7 @@ function currentUser_() {
 }
 
 function ss_() {
-  const id = props_().getProperty('SHEET_ID');
+  const id = props_().getProperty('SHEET_ID') || (typeof DEFAULT_SHEET_ID !== 'undefined' ? DEFAULT_SHEET_ID : '');
   if (!id) throw new Error('SHEET_ID script property is missing. See SETUP.md.');
   return SpreadsheetApp.openById(id);
 }
@@ -79,6 +79,14 @@ function doGet() {
 
 /** Run once from the editor: makes the extra tabs the dashboard uses. */
 function setup() {
+  // First run: whoever runs setup (the account that owns this project) is allowed in. Add the other band member's
+  // Google email to ALLOWED_EMAILS in Project Settings > Script properties, separated by commas.
+  const p = props_();
+  if (!p.getProperty('ALLOWED_EMAILS')) {
+    const me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
+    if (me) p.setProperty('ALLOWED_EMAILS', me);
+  }
+  if (!p.getProperty('SHEET_ID') && typeof DEFAULT_SHEET_ID !== 'undefined') p.setProperty('SHEET_ID', DEFAULT_SHEET_ID);
   const ss = ss_();
   Object.keys(TAB_HEADERS).forEach(name => tab_(ss, name));
   const fans = ss.getSheetByName(FANS_TAB);
