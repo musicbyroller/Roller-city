@@ -5,6 +5,7 @@ Fan HQ is your private fan dashboard. It reads the **Roller fan list** Google Sh
 What's in it:
 The menu has seven items:
 - **Home:** four big buttons (find fans in a place, build an audience, email fans, text fans), then contactable fans, new in 30 days, superfans, a growth line, a world map you can scroll to zoom (click a country or town to open those fans), countries, top cities, where fans came from (`?src=` tags), pinned audiences and suggested next steps.
+- **Streaming (on Home):** your totals from Spotify, Apple Music, YouTube, Amazon Music, Deezer, TIDAL, SoundCloud and your distributor. Tap **Update numbers** and copy them in from each artist dashboard (no platform lets an outside page read them for free). Every update is kept in a **Streaming** tab, so you can see the change since last time. These are band totals only and never link to a fan.
 - **Fans:** search, sort, a fan card with fan score, tags and presale codes, and CSV download.
 - **Audiences:** your saved audiences (open, email or text each in one click) and **+ Build new**: one-tap starters (superfans, can be texted, near your top city, birthdays this month, new fans, has a code) or filters (city, country, near a city, source tag, sign-up date, can be texted, fan level, tag, birthday month, has a code), seen on a map or as a list, then saved and pinned.
 - **Merch:** sales, fans who bought, repeat buyers, best sellers (click one to get the fans who bought it as an audience), sales by month, where buyers live and recent orders. Orders come from Shopify (step 7).

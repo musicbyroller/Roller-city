@@ -30,6 +30,7 @@ const DRAFTS_TAB = 'Email drafts';
 const EMAILS_TAB = 'Emails sent';
 const MERCH_TAB = 'Merch orders';
 const TICKETS_TAB = 'Ticket sales';
+const STREAM_TAB = 'Streaming';
 
 const TAB_HEADERS = {
   [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated', 'Binned'],
@@ -40,6 +41,7 @@ const TAB_HEADERS = {
   [DRAFTS_TAB]: ['Id', 'Name', 'Subject', 'Preview text', 'Blocks', 'Updated by', 'Updated'],
   [EMAILS_TAB]: ['Sent', 'Sent by', 'Audience', 'Subject', 'Recipients', 'Brevo campaign id', 'Brevo list id'],
   [MERCH_TAB]: ['Order', 'Date', 'Email', 'Phone', 'Name', 'Items', 'Total £', 'Status', 'From', 'Imported'],
+  [STREAM_TAB]: ['Date', 'Platform', 'Metric', 'Value', 'Added by'],
   [TICKETS_TAB]: ['Order', 'Event', 'Show date', 'Venue', 'Bought', 'Email', 'Phone', 'Name', 'Tickets', 'Total £', 'Status', 'Checked in', 'From', 'Imported']
 };
 
@@ -242,6 +244,7 @@ function getData() {
     texting: textingStatus_(),
     merch: merchStatus_(ss),
     pricePerText: Number(p.getProperty('PRICE_PER_TEXT_GBP')) || 0.045,
+    streaming: streamingRows_(ss),
     sheetUrl: ss.getUrl()
   };
 }
@@ -321,6 +324,28 @@ function makeCodes(ids, label) {
   });
   if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows);
   return { made: rows.length, label: label };
+}
+
+/* ---------- Streaming numbers (band totals copied from each platform's artist dashboard; no fan data) ---------- */
+function streamingRows_(ss) {
+  return readTab_(tab_(ss, STREAM_TAB)).map(r => ({
+    date: iso_(r['Date']), platform: String(r['Platform']), metric: String(r['Metric']), value: Number(r['Value']) || 0, by: String(r['Added by'])
+  })).filter(r => r.platform && r.metric && r.date);
+}
+
+function saveStreaming(entries) {
+  const me = currentUser_();
+  if (!Array.isArray(entries) || !entries.length) throw new Error('Type at least one number.');
+  if (entries.length > 80) throw new Error('Too many numbers at once.');
+  const now = new Date();
+  const rows = entries.map(e => {
+    const v = Number(e && e.value);
+    if (!isFinite(v) || v < 0) throw new Error('Numbers only, please.');
+    return [now, cleanCell_(String(e.platform || '').slice(0, 40)), cleanCell_(String(e.metric || '').slice(0, 60)), Math.round(v), me];
+  }).filter(r => r[1] && r[2]);
+  const sh = tab_(ss_(), STREAM_TAB);
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows);
+  return rows.length;
 }
 
 function cleanCell_(s) { s = String(s); return /^[=+\-@]/.test(s) ? "'" + s : s; }

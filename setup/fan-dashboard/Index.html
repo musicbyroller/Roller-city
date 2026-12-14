@@ -127,6 +127,20 @@ textarea{width:100%;min-height:130px;resize:vertical}
 .modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:1100;padding:16px}
 .modal[hidden]{display:none}
 .modal .card{width:min(560px,100%);max-height:90vh;overflow:auto}
+.streams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.stream{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--panel2)}
+.stream h3{margin:0 0 8px;font-size:14px}
+.stream .m{padding:6px 0;border-top:1px solid var(--line)}
+.stream .v2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px}
+.stream .m:first-of-type{border-top:0}
+.stream .n{font:400 20px/1.1 Anton,Impact,sans-serif;letter-spacing:.02em}
+.stream .d{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+.streamform fieldset{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0 0 10px}
+.streamform legend{padding:0 6px;font-weight:700}
+.streamform label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.streamform input{width:150px;text-align:right}
+@media(max-width:980px){.streams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.streams{grid-template-columns:1fr}}
 .phone{background:#000;border:1px solid var(--line);border-radius:22px;padding:18px 14px;min-height:220px}
 .bubble{background:#2b2b30;color:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;font-size:14px;max-width:90%}
 .checks{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
@@ -417,6 +431,7 @@ VIEWS.home = () => {
     <div class="card kpi"><div class="l">New in 30 days</div><div class="v">${fmt(new30)}</div><div class="s">${change === null ? "Nothing to compare yet" : (change >= 0 ? "Up " : "Down ") + Math.abs(change) + "% on the 30 days before"}</div></div>
     <div class="card kpi"><div class="l">Superfans</div><div class="v">${fmt(supers)}</div><div class="s">3 of 4: merch, tickets, interacts, streams</div></div>
   </div>
+  ${streamingCard()}
   <div class="grid two-col" style="margin-top:14px">
     <div class="grid">
       <div class="card"><div class="row" style="margin-bottom:8px"><h2>Fan growth</h2><span class="spacer"></span>
@@ -434,6 +449,7 @@ VIEWS.home = () => {
     </div>
   </div>`;
   wire();
+  if ($("streamupd")) $("streamupd").onclick = streamModal;
   growthChart($("growth"), all);
   drawMap("map", all, "unmapped");
 };
@@ -822,6 +838,56 @@ function wireBin() {
 }
 function confirmInline(btn, text) { if (btn.dataset.armed) return true; const was = btn.textContent; btn.dataset.armed = "1"; btn.textContent = text + " Tap again"; setTimeout(() => { delete btn.dataset.armed; btn.textContent = was; }, 4000); return false; }
 
+/* ============ Streaming: band totals from each platform, typed in from their artist dashboards ============ */
+/* No platform gives these numbers to an outside page for free, so they're copied in by hand and kept as history in the "Streaming" tab. */
+const DSPS = [
+  ["Spotify", "artists.spotify.com", ["Monthly listeners", "Followers", "Streams (last 28 days)"]],
+  ["Apple Music", "artists.apple.com", ["Listeners (last 28 days)", "Plays (last 28 days)", "Shazams (all time)"]],
+  ["YouTube", "studio.youtube.com", ["Subscribers", "Views (last 28 days)"]],
+  ["Amazon Music", "artists.amazonmusic.com", ["Listeners (last 28 days)", "Streams (last 28 days)"]],
+  ["Deezer", "creators.deezer.com", ["Fans", "Streams (last 28 days)"]],
+  ["TIDAL", "artists.tidal.com", ["Streams (last 28 days)"]],
+  ["SoundCloud", "soundcloud.com/you/insights", ["Followers", "Plays (last 28 days)"]],
+  ["All stores (distributor)", "", ["Streams (last month)"]]
+];
+function streamStats() {
+  const by = {};
+  (D.streaming || []).forEach(r => { const k = r.platform + "|" + r.metric; (by[k] = by[k] || []).push(r); });
+  Object.values(by).forEach(a => a.sort((x, y) => new Date(x.date) - new Date(y.date)));
+  return by;
+}
+const shortNum = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : fmt(n);
+function streamingCard() {
+  const st = streamStats(), rows = D.streaming || [];
+  const last = rows.reduce((a, r) => !a || new Date(r.date) > new Date(a) ? r.date : a, "");
+  const tiles = DSPS.map(([name, , metrics]) => {
+    const ms = metrics.map(m => { const h = st[name + "|" + m]; if (!h) return ""; const cur = h[h.length - 1], prev = h[h.length - 2];
+      const diff = prev ? cur.value - prev.value : null;
+      const ch = diff === null ? "first entry" : (diff === 0 ? "no change" : (diff > 0 ? "▲ " : "▼ ") + fmt(Math.abs(diff))) + (prev ? " since " + dateGB(prev.date).replace(/ \d{4}$/, "") : "");
+      return `<div class="m" title="${esc(m)}: ${fmt(cur.value)} on ${esc(dateGB(cur.date))}"><div class="small muted">${esc(m)}</div><div class="v2"><span class="n">${shortNum(cur.value)}</span><span class="d">${esc(ch)}</span></div></div>`; }).join("");
+    return ms ? `<div class="stream"><h3>${esc(name)}</h3>${ms}</div>` : ""; }).join("");
+  return `<div class="card" style="margin-top:14px"><div class="row"><h2>Streaming</h2><span class="spacer"></span>${last ? `<span class="small dim">Last updated ${esc(dateGB(last))}</span>` : ""}<button class="btn small primary" id="streamupd">${rows.length ? "Update numbers" : "Add your numbers"}</button></div>
+  ${tiles ? `<div class="streams">${tiles}</div>` : '<p class="empty">Your numbers from Spotify, Apple Music, YouTube and the rest go here, so you have them in one place. Tap "Add your numbers" and copy them in from each artist dashboard.</p>'}
+  <p class="small dim" style="margin:10px 0 0">Totals you copy in from each platform's artist dashboard. Streaming sites don't say which fans listen, so these never link to anyone on your list. Every update is kept in the "Streaming" tab of the Sheet.</p></div>`;
+}
+function parseNum(v) { const s = String(v || "").trim().toLowerCase().replace(/[,\s£]/g, ""); if (!s) return null; const m = /^(\d+(?:\.\d+)?)([km]?)$/.exec(s); if (!m) return NaN; return Math.round(parseFloat(m[1]) * (m[2] === "k" ? 1e3 : m[2] === "m" ? 1e6 : 1)); }
+function streamModal() {
+  const st = streamStats(), md = $("modal");
+  md.innerHTML = `<div class="card streamform"><h2>Update streaming numbers</h2><p class="muted small">Open each artist dashboard, copy the number and type it here. Leave a box empty to skip it. You can type 12,400 or 12.4k.</p>
+  ${DSPS.map(([name, url, metrics], i) => `<fieldset><legend>${esc(name)}</legend>${url ? `<a class="small" href="https:\/\/${esc(url)}" target="_blank" rel="noopener">Open ${esc(url.split("/")[0])} ↗</a>` : '<span class="small dim">From your distributor\'s monthly report</span>'}
+    ${metrics.map((m, j) => { const h = st[name + "|" + m], cur = h ? h[h.length - 1] : null; return `<label>${esc(m)}<input type="text" inputmode="decimal" data-p="${i}" data-m="${j}" placeholder="${cur ? "last: " + fmt(cur.value) : "e.g. 1,250"}" aria-label="${esc(name + " " + m)}"></label>`; }).join("")}</fieldset>`).join("")}
+  <div class="row"><button class="btn" id="sno">Cancel</button><span class="spacer"></span><button class="btn primary" id="sgo">Save numbers</button></div></div>`;
+  md.hidden = false; md.querySelector("input").focus();
+  $("sno").onclick = () => { md.hidden = true; };
+  $("sgo").onclick = async () => {
+    const out = [], bad = [];
+    md.querySelectorAll("input[data-p]").forEach(inp => { const v = parseNum(inp.value); if (v === null) return; const [name, , metrics] = DSPS[+inp.dataset.p], m = metrics[+inp.dataset.m]; if (isNaN(v)) bad.push(name + " " + m); else out.push({ platform: name, metric: m, value: v }); });
+    if (bad.length) return toast("Check: " + bad.join(", "));
+    if (!out.length) return toast("Type at least one number.");
+    const b = $("sgo"); b.disabled = true; b.textContent = "Saving…";
+    try { await api("saveStreaming", out); D = await api("getData"); md.hidden = true; go("home"); toast("Saved " + out.length + (out.length === 1 ? " number" : " numbers")); } catch (e) { fail(e); b.disabled = false; b.textContent = "Save numbers"; }
+  };
+}
 function codesModal() {
   const list = applyFilters(fans(), S.draft.filters);
   const md = $("modal");
@@ -1294,8 +1360,11 @@ const Demo = (() => {
   const texts = [], drafts = [];
   const status = { enabled: false, hasCreds: false, hasSender: false, testNumbers: 0, allowInternational: false };
   const later = v => new Promise(r => setTimeout(() => r(v), 120));
+  const ago = d => new Date(Date.now() - d * day).toISOString();
+  const streaming = [["Spotify", "Monthly listeners", 1840, 2310], ["Spotify", "Followers", 412, 455], ["Spotify", "Streams (last 28 days)", 5120, 6730], ["Apple Music", "Plays (last 28 days)", 610, 702], ["YouTube", "Subscribers", 233, 251], ["YouTube", "Views (last 28 days)", 3900, 3650]].flatMap(([p, m, a, b]) => [{ date: ago(28), platform: p, metric: m, value: a, by: "demo" }, { date: ago(2), platform: p, metric: m, value: b, by: "demo" }]);
   return {
-    getData: () => later({ me: "preview (made-up fans)", fans: fansList, segments: segs.filter(s => !s.binned), binnedSegments: segs.filter(s => s.binned), texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], tickets: ticketRows.map(t => { const f = fansList.find(x => (x.email && x.email === t.email) || (x.phone && x.phone === t.phone)); return Object.assign({}, t, { counts: !/cancel|refund|void/.test(t.status), fan: f ? f.id : "" }); }).sort((a, b) => String(b.bought).localeCompare(String(a.bought))), merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
+    saveStreaming: list => { const now = new Date().toISOString(); list.forEach(e => streaming.push({ date: now, platform: e.platform, metric: e.metric, value: e.value, by: "demo" })); return later(list.length); },
+    getData: () => later({ streaming: streaming.slice(), me: "preview (made-up fans)", fans: fansList, segments: segs.filter(s => !s.binned), binnedSegments: segs.filter(s => s.binned), texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], tickets: ticketRows.map(t => { const f = fansList.find(x => (x.email && x.email === t.email) || (x.phone && x.phone === t.phone)); return Object.assign({}, t, { counts: !/cancel|refund|void/.test(t.status), fan: f ? f.id : "" }); }).sort((a, b) => String(b.bought).localeCompare(String(a.bought))), merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
     saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },
     deleteDraft: id => { const i = drafts.findIndex(x => x.id === id); if (i > -1) drafts.splice(i, 1); return later(true); },
     prepareEmail: req => { const ok = fansList.filter(f => req.ids.includes(f.id) && canEmail(f)); return later({ token: "demo", count: ok.length, stopped: 0, status: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0 }, overLimit: ok.length > 300, confirmPhrase: "SEND " + ok.length }); },
