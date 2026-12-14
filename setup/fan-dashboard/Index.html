@@ -880,7 +880,7 @@ async function review() {
 }
 
 /* ============ Newsletter builder ============ */
-const HERO = "https://rollerhq.co.uk/fans/hero.jpg";
+const HERO = "https:\/\/rollerhq.co.uk/fans/hero.jpg";
 const TEMPLATES = {
   blank: { name: "Blank", subject: "", preheader: "", blocks: [{ t: "heading", text: "" }, { t: "text", text: "" }] },
   single: { name: "New single", subject: "Our new single is out", preheader: "Listen now, and hear the voice note it started as", blocks: [
@@ -925,7 +925,7 @@ function renderEmail(m) {
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#160607;border:1px solid #3a1412">
 <tr><td style="padding:22px 32px 8px;font:400 26px Anton,Impact,'Arial Narrow Bold',Arial,sans-serif;letter-spacing:2px;color:#ff4a32">ROLLER</td></tr>
 ${rows}
-<tr><td style="padding:24px 32px 28px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#b99a94;border-top:1px solid #3a1412">You're getting this because you joined Roller's list at rollerhq.co.uk/fans. <a href="{{ unsubscribe }}" style="color:#f4e6e2">Unsubscribe</a> any time. <a href="https://rollerhq.co.uk/fans/#privacy" style="color:#b99a94">Privacy</a><br>Roller, UK</td></tr>
+<tr><td style="padding:24px 32px 28px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#b99a94;border-top:1px solid #3a1412">You're getting this because you joined Roller's list at rollerhq.co.uk/fans. <a href="{{ unsubscribe }}" style="color:#f4e6e2">Unsubscribe</a> any time. <a href="https:\/\/rollerhq.co.uk/fans/#privacy" style="color:#b99a94">Privacy</a><br>Roller, UK</td></tr>
 </table></td></tr></table></body></html>`;
 }
 function mailAudience(key) {
@@ -949,7 +949,7 @@ VIEWS.email = () => {
         <div class="field"><label class="small muted" for="mpre">Preview text (shows after the subject in inboxes)</label><input type="text" id="mpre" maxlength="150" value="${esc(m.preheader)}"></div>
         <div class="field"><label class="small muted" for="maud">Who gets it</label><select id="maud">${S.mail.audience === "__draft" ? `<option value="__draft">${esc(S.draft.name || "Audience you were building")}</option>` : ""}<option value="__allmail">Everyone on the email list</option>${D.segments.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select><span class="small" id="maudinfo"></span></div>
       </div>
-      <div class="card grid"><div class="row"><b>Content</b><span class="spacer"></span><span class="small dim">Use {first_name} for their name, **bold** for bold. Links start with https://</span></div>
+      <div class="card grid"><div class="row"><b>Content</b><span class="spacer"></span><span class="small dim">Use {first_name} for their name, **bold** for bold. Links start with https:\/\/</span></div>
         <div class="grid" id="blocks" style="gap:8px"></div>
         <div class="row">${Object.entries(BLOCKS).map(([k, l]) => `<button class="btn small" data-addb="${k}">+ ${l}</button>`).join("")}</div>
       </div>
@@ -970,8 +970,8 @@ VIEWS.email = () => {
       <button class="btn small" data-mv="-1" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button class="btn small" data-mv="1" aria-label="Move down" ${i < m.blocks.length - 1 ? "" : "disabled"}>↓</button><button class="btn small" data-rmb aria-label="Remove block">Remove</button></div>
       ${b.t === "heading" ? `<input type="text" data-f="text" value="${esc(b.text)}" aria-label="Heading">` : ""}
       ${b.t === "text" ? `<textarea data-f="text" aria-label="Text">${esc(b.text)}</textarea>` : ""}
-      ${b.t === "image" ? `<input type="text" data-f="src" value="${esc(b.src)}" placeholder="Image link, https://..." aria-label="Image link"><input type="text" data-f="alt" value="${esc(b.alt)}" placeholder="Describe the image (for screen readers and blocked images)" aria-label="Image description"><input type="text" data-f="href" value="${esc(b.href)}" placeholder="Link when tapped (optional), https://..." aria-label="Image link target">` : ""}
-      ${b.t === "button" ? `<input type="text" data-f="label" value="${esc(b.label)}" placeholder="Button words" aria-label="Button words"><input type="text" data-f="href" value="${esc(b.href)}" placeholder="Link, https://..." aria-label="Button link">${/^https:\/\//.test(b.href || "") ? "" : '<span class="small" style="color:var(--warn)">Add a link starting https:// or the button goes nowhere</span>'}` : ""}
+      ${b.t === "image" ? `<input type="text" data-f="src" value="${esc(b.src)}" placeholder="Image link, https:\/\/..." aria-label="Image link"><input type="text" data-f="alt" value="${esc(b.alt)}" placeholder="Describe the image (for screen readers and blocked images)" aria-label="Image description"><input type="text" data-f="href" value="${esc(b.href)}" placeholder="Link when tapped (optional), https:\/\/..." aria-label="Image link target">` : ""}
+      ${b.t === "button" ? `<input type="text" data-f="label" value="${esc(b.label)}" placeholder="Button words" aria-label="Button words"><input type="text" data-f="href" value="${esc(b.href)}" placeholder="Link, https:\/\/..." aria-label="Button link">${/^https:\/\//.test(b.href || "") ? "" : '<span class="small" style="color:var(--warn)">Add a link starting https:\/\/ or the button goes nowhere</span>'}` : ""}
     </div>`).join("") || '<p class="empty">Add a block below.</p>';
     $("blocks").querySelectorAll("[data-b]").forEach(el => {
       const i = +el.dataset.b, b = m.blocks[i];
