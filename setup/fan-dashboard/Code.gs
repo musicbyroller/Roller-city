@@ -213,6 +213,9 @@ function fans_(ss) {
    Each event has its own tab, written by the sign-up script. People who ticked "join the list" are already in Fans.
    Everyone else is shown as a guest: never marked as consenting, so Fan HQ can't email or text them.
    Plus-ones are left out: they never filled in the form themselves. */
+// Tag shown in Fan HQ for everyone who asked for tickets to an event (key = the Event column).
+const EVENT_TAGS = { 'album-shoot': 'Music video 1' };
+const eventTag_ = ev => EVENT_TAGS[ev] || ev;
 function eventTabs_(ss) {
   return ss.getSheets().filter(sh => {
     if (sh.getLastRow() < 1 || sh.getLastColumn() < 3) return false;
@@ -235,6 +238,7 @@ function guests_(ss, fansList) {
       city: String(r['City'] || '').trim(), country: String(r['Country'] || '').trim(), source: String(r['Came from'] || '').trim().toLowerCase(),
       signedUp: ev.requested, consent: false, textConsent: false, tags: [], codes: [], events: [] };
     g.events.push(ev);
+    if (g.tags.indexOf(eventTag_(ev.event)) < 0) g.tags.push(eventTag_(ev.event));
   }));
   return { guests: Object.values(guests), fanEvents: fanEvents };
 }
@@ -246,7 +250,7 @@ function getData() {
   const p = props_();
   const fansList = fans_(ss);
   const gx = guests_(ss, fansList);
-  fansList.forEach(f => { f.events = gx.fanEvents[f.id] || []; });
+  fansList.forEach(f => { f.events = gx.fanEvents[f.id] || []; f.events.forEach(e => { const t = eventTag_(e.event); f.tags = f.tags || []; if (f.tags.indexOf(t) < 0) f.tags.push(t); }); });
   const allSegs = readTab_(tab_(ss, SEGMENTS_TAB)).map(r => ({
     id: String(r['Id']), name: String(r['Name']),
     filters: safeJson_(r['Filters'], []), pinned: r['Pinned'] === true || String(r['Pinned']).toLowerCase() === 'true',
@@ -283,6 +287,7 @@ function getData() {
     merch: merchStatus_(ss),
     pricePerText: Number(p.getProperty('PRICE_PER_TEXT_GBP')) || 0.045,
     guests: gx.guests,
+    eventTags: Object.values(EVENT_TAGS),
     streaming: streamingRows_(ss),
     streamingAuto: streamingAuto_(),
     sheetUrl: ss.getUrl()
