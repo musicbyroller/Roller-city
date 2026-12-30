@@ -334,6 +334,36 @@ function deleteSegment(id) {
   return true;
 }
 
+/**
+ * Delete a fan or event guest everywhere Fan HQ keeps them: Fans, Presale codes, Merch orders, Ticket sales and event guest tabs.
+ * With block, their email/phone goes on "Do not contact" so they aren't added back by an import. Send logs (Texts sent, Text log,
+ * Emails sent) are kept as the record of what was sent.
+ */
+function deleteFan(id, block) {
+  const me = currentUser_();
+  const ss = ss_();
+  id = String(id || '');
+  let email = '', phone = '';
+  if (id.indexOf('guest:') === 0) { const k = id.slice(6); if (k.charAt(0) === '+') phone = k; else email = k; }
+  else { const f = fans_(ss).find(x => x.id === id); if (!f) throw new Error('That fan is no longer in the list.'); email = f.email; phone = f.phone; }
+  if (!email && !phone) throw new Error('Nothing to match that fan by.');
+  const isMe = (e, p) => (email && String(e || '').trim().toLowerCase() === email) || (phone && normPhone_(p) === phone);
+  const removed = {};
+  const sweep = (sh, test) => {
+    if (!sh) return;
+    const rows = readTab_(sh).filter(test).map(r => r._row).sort((a, b) => b - a);
+    rows.forEach(r => sh.deleteRow(r));
+    if (rows.length) removed[sh.getName()] = rows.length;
+  };
+  sweep(ss.getSheetByName(FANS_TAB), r => isMe(r['Email'], r['Phone']));
+  sweep(ss.getSheetByName(CODES_TAB), r => String(r['Fan']).toLowerCase() === String(id).toLowerCase() || isMe(r['Fan'], r['Fan']));
+  sweep(ss.getSheetByName(MERCH_TAB), r => isMe(r['Email'], r['Phone']));
+  sweep(ss.getSheetByName(TICKETS_TAB), r => isMe(r['Email'], r['Phone']));
+  eventTabs_(ss).forEach(sh => sweep(sh, r => isMe(r['Email'], r['Phone'])));
+  if (block) tab_(ss, DNC_TAB).appendRow([email, phone ? "'" + phone : '', new Date(), 'Deleted in Fan HQ by ' + me]);
+  return { removed: removed, blocked: !!block };
+}
+
 function setTags(id, tags) {
   currentUser_();
   const ss = ss_(), sh = ss.getSheetByName(FANS_TAB);

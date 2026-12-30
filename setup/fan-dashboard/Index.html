@@ -608,9 +608,9 @@ function openFan(id) {
   <p class="small dim" style="margin:0 0 8px">Tap to add or remove. Tags like streams, interacts, saw-live and merch count towards superfan.</p>
   <div class="chips" id="tagchips">${allTags().map(t => `<button class="chip" aria-pressed="${(f.tags || []).includes(t)}" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>
   <div class="row" style="margin-top:8px"><input type="text" id="newtag" placeholder="New tag, e.g. hoxton-shoot" aria-label="New tag"><button class="btn small" id="addtag">Add</button></div>
-  <p class="small dim" style="margin-top:18px">To delete a fan (unsubscribe or data request), add their email or phone to the "Do not contact" tab in the Sheet, delete their row in Fans and any rows of theirs in Merch orders and Ticket sales.</p>`;
+  ${deleteBox()}`;
   dr.hidden = false;
-  $("dclose").onclick = closeDrawer; $("dclose").focus();
+  $("dclose").onclick = closeDrawer; $("dclose").focus(); wireDelete(f);
   const save = async tags => { try { f.tags = await api("setTags", f.id, tags); openFan(f.id); toast("Tags saved"); } catch (e) { fail(e); } };
   dr.querySelectorAll("#tagchips .chip").forEach(b => b.onclick = () => { const t = b.dataset.t, has = (f.tags || []).includes(t); save(has ? f.tags.filter(x => x !== t) : (f.tags || []).concat(t)); });
   $("addtag").onclick = () => { const t = $("newtag").value.trim().toLowerCase().replace(/[^a-z0-9 _-]/g, ""); if (t) save((f.tags || []).concat(t)); };
@@ -648,9 +648,26 @@ function openGuest(id) {
    <tr><td class="muted">City</td><td>${esc([g.city && normCity(g.city), g.country].filter(Boolean).join(", ") || "Not known")}</td></tr>
    <tr><td class="muted">Came from</td><td>${esc(g.source || "Not known")}</td></tr>
   </tbody></table>
-  <p class="small dim" style="margin-top:18px">Guest list details are deleted 3 months after the event (see the privacy policy). To remove someone sooner, delete their row in the event's tab in the Sheet.</p>`;
+  <p class="small dim" style="margin-top:18px">Guest list details are deleted 3 months after the event (see the privacy policy).</p>
+  ${deleteBox()}`;
   dr.hidden = false;
-  $("dclose").onclick = closeDrawer;
+  $("dclose").onclick = closeDrawer; wireDelete(g);
+}
+/* ============ Delete a fan (unsubscribe, data request, test entry). Two taps; can't be undone. ============ */
+function deleteBox() {
+  return `<div class="card" style="margin-top:18px;border-color:#5a1a14"><h3 style="margin:0 0 6px">Delete this person</h3>
+  <p class="small dim" style="margin:0 0 10px">Removes them from Fans, presale codes, merch and ticket orders, and event guest lists in the Sheet. Records of messages already sent are kept. This can't be undone.</p>
+  <label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px"><input type="checkbox" id="delblock" checked> Stop them being added back (keeps only their email or mobile on the "Do not contact" tab). Untick for test entries.</label>
+  <button class="btn" id="delfan">Delete</button></div>`;
+}
+function wireDelete(f) {
+  const b = $("delfan"); if (!b) return;
+  b.onclick = async () => {
+    if (!confirmInline(b, "Delete " + nm(f) + " for good?")) return;
+    b.disabled = true; b.textContent = "Deleting…";
+    try { const r = await api("deleteFan", f.id, $("delblock").checked); D = await api("getData"); closeDrawer(); go(S.page); const n = Object.values(r.removed).reduce((a, x) => a + x, 0); toast("Deleted " + nm(f) + " (" + n + (n === 1 ? " row" : " rows") + ")" + (r.blocked ? ". They won't be added back." : "")); }
+    catch (e) { fail(e); b.disabled = false; b.textContent = "Delete"; }
+  };
 }
 function downloadCsv(list, name) {
   const cols = ["First name", "Surname", "Email", "Phone", "City", "Source", "Signed up", "Can text", "Fan score", "Tags"];
@@ -1404,6 +1421,7 @@ const Demo = (() => {
   const streaming = [["Spotify", "Monthly listeners", 1840, 2310], ["Spotify", "Followers", 412, 455], ["Spotify", "Streams (last 28 days)", 5120, 6730], ["Apple Music", "Plays (last 28 days)", 610, 702], ["YouTube", "Subscribers", 233, 251], ["YouTube", "Views (last 28 days)", 3900, 3650]].flatMap(([p, m, a, b]) => [{ date: ago(28), platform: p, metric: m, value: a, by: "demo" }, { date: ago(2), platform: p, metric: m, value: b, by: "demo" }]);
   return {
     syncStreamingNow: () => later({ added: 0, errors: ["Preview only"] }),
+    deleteFan: (id, block) => { const i = fansList.findIndex(f => f.id === id); if (i > -1) fansList.splice(i, 1); return later({ removed: { Fans: i > -1 ? 1 : 0 }, blocked: !!block }); },
     saveStreaming: list => { const now = new Date().toISOString(); list.forEach(e => streaming.push({ date: now, platform: e.platform, metric: e.metric, value: e.value, by: "demo" })); return later(list.length); },
     getData: () => later({ guests: [["Ava", "Moss", "ava.m@example.com", "Confirmed", 2], ["Kofi", "Mensah", "", "Waiting list", 1], ["Rhian", "Price", "rhian@example.com", "Confirmed", 1]].map(([first, last, email, status, tickets], i) => ({ id: "guest:" + (email || "+4477009000" + i), guest: true, first, last, email, phone: email ? "" : "+4477009000" + i, city: ["London", "Bristol", "Leeds"][i], country: "United Kingdom", source: "instagram", signedUp: ago(3 + i), consent: false, textConsent: false, tags: [], codes: [], events: [{ event: "Album shoot 19 Jan", tab: "Album shoot 19 Jan", requested: ago(3 + i), status, tickets, plusOne: tickets > 1, joinedList: false }] })), streaming: streaming.slice(), me: "preview (made-up fans)", fans: fansList, segments: segs.filter(s => !s.binned), binnedSegments: segs.filter(s => s.binned), texts, texting: status, pricePerText: 0.045, sheetUrl: "#", drafts, emails: [], tickets: ticketRows.map(t => { const f = fansList.find(x => (x.email && x.email === t.email) || (x.phone && x.phone === t.phone)); return Object.assign({}, t, { counts: !/cancel|refund|void/.test(t.status), fan: f ? f.id : "" }); }).sort((a, b) => String(b.bought).localeCompare(String(a.bought))), merch: merchStatus, orders: merchRows.map(o => { const f = fansList.find(x => (x.email && x.email === o.email) || (x.phone && x.phone === o.phone)); return { order: o.order, date: o.date, items: o.items, total: Number(o.total) || 0, status: o.status, counts: !/cancel|refund|void/.test(o.status), fan: f ? f.id : "" }; }).sort((a, b) => String(b.date).localeCompare(String(a.date))), emailing: { enabled: false, hasKey: false, hasSender: false, testEmails: 0, dailyLimit: 300, sentToday: 0, fromName: "Roller" } }),
     saveDraft: d => { const id = d.id || "m" + Date.now() % 100000; const i = drafts.findIndex(x => x.id === id); const row = Object.assign(JSON.parse(JSON.stringify(d)), { id, name: d.name || d.subject || "Untitled" }); if (i > -1) drafts[i] = row; else drafts.push(row); return later(id); },
