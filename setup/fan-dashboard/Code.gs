@@ -209,12 +209,44 @@ function fans_(ss) {
   }).filter(f => f.id && !blocked[f.email] && !blocked[f.phone]);
 }
 
+/* ---------- Event guests (free-ticket pages like /albumshoot) ----------
+   Each event has its own tab, written by the sign-up script. People who ticked "join the list" are already in Fans.
+   Everyone else is shown as a guest: never marked as consenting, so Fan HQ can't email or text them.
+   Plus-ones are left out: they never filled in the form themselves. */
+function eventTabs_(ss) {
+  return ss.getSheets().filter(sh => {
+    if (sh.getLastRow() < 1 || sh.getLastColumn() < 3) return false;
+    const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    return h.indexOf('Event') > -1 && h.indexOf('Joined list') > -1 && h.indexOf('Requested') > -1;
+  });
+}
+function guests_(ss, fansList) {
+  const blocked = blocked_(ss), known = {}, guests = {}, fanEvents = {};
+  fansList.forEach(f => { if (f.email) known[f.email] = f.id; if (f.phone) known[f.phone] = f.id; });
+  eventTabs_(ss).forEach(sh => readTab_(sh).forEach(r => {
+    const email = String(r['Email'] || '').trim().toLowerCase(), phone = normPhone_(r['Phone']);
+    if ((!email && !phone) || blocked[email] || blocked[phone]) return;
+    const ev = { event: String(r['Event'] || sh.getName()), tab: sh.getName(), requested: iso_(r['Requested']), status: String(r['Status'] || ''),
+      tickets: Number(r['Tickets']) || 1, plusOne: !!String(r['Plus one'] || '').trim(), joinedList: String(r['Joined list'] || '').toLowerCase() === 'yes' };
+    const fid = known[email] || known[phone];
+    if (fid) { (fanEvents[fid] = fanEvents[fid] || []).push(ev); return; }
+    const id = 'guest:' + (email || phone);
+    const g = guests[id] = guests[id] || { id: id, guest: true, email: email, phone: phone, first: String(r['First name'] || ''), last: String(r['Surname'] || ''),
+      city: String(r['City'] || '').trim(), country: String(r['Country'] || '').trim(), source: String(r['Came from'] || '').trim().toLowerCase(),
+      signedUp: ev.requested, consent: false, textConsent: false, tags: [], codes: [], events: [] };
+    g.events.push(ev);
+  }));
+  return { guests: Object.values(guests), fanEvents: fanEvents };
+}
+
 /** Everything the dashboard shows, in one call. */
 function getData() {
   const me = currentUser_();
   const ss = ss_();
   const p = props_();
   const fansList = fans_(ss);
+  const gx = guests_(ss, fansList);
+  fansList.forEach(f => { f.events = gx.fanEvents[f.id] || []; });
   const allSegs = readTab_(tab_(ss, SEGMENTS_TAB)).map(r => ({
     id: String(r['Id']), name: String(r['Name']),
     filters: safeJson_(r['Filters'], []), pinned: r['Pinned'] === true || String(r['Pinned']).toLowerCase() === 'true',
@@ -250,6 +282,7 @@ function getData() {
     texting: textingStatus_(),
     merch: merchStatus_(ss),
     pricePerText: Number(p.getProperty('PRICE_PER_TEXT_GBP')) || 0.045,
+    guests: gx.guests,
     streaming: streamingRows_(ss),
     streamingAuto: streamingAuto_(),
     sheetUrl: ss.getUrl()
