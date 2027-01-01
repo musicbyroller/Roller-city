@@ -216,6 +216,8 @@ function fans_(ss) {
 // Tag shown in Fan HQ for everyone who asked for tickets to an event (key = the Event column).
 const EVENT_TAGS = { 'album-shoot': 'Music video 1' };
 const eventTag_ = ev => EVENT_TAGS[ev] || ev;
+const PLUS_ONE_TAG = 'Plus one';
+const eventTagsFor_ = e => e.plusOne ? [eventTag_(e.event), PLUS_ONE_TAG] : [eventTag_(e.event)];
 function eventTabs_(ss) {
   return ss.getSheets().filter(sh => {
     if (sh.getLastRow() < 1 || sh.getLastColumn() < 3) return false;
@@ -238,7 +240,7 @@ function guests_(ss, fansList) {
       city: String(r['City'] || '').trim(), country: String(r['Country'] || '').trim(), source: String(r['Came from'] || '').trim().toLowerCase(),
       signedUp: ev.requested, consent: false, textConsent: false, tags: [], codes: [], events: [] };
     g.events.push(ev);
-    if (g.tags.indexOf(eventTag_(ev.event)) < 0) g.tags.push(eventTag_(ev.event));
+    eventTagsFor_(ev).forEach(t => { if (g.tags.indexOf(t) < 0) g.tags.push(t); });
   }));
   return { guests: Object.values(guests), fanEvents: fanEvents };
 }
@@ -250,7 +252,7 @@ function getData() {
   const p = props_();
   const fansList = fans_(ss);
   const gx = guests_(ss, fansList);
-  fansList.forEach(f => { f.events = gx.fanEvents[f.id] || []; f.events.forEach(e => { const t = eventTag_(e.event); f.tags = f.tags || []; if (f.tags.indexOf(t) < 0) f.tags.push(t); }); });
+  fansList.forEach(f => { f.events = gx.fanEvents[f.id] || []; f.events.forEach(e => eventTagsFor_(e).forEach(t => { f.tags = f.tags || []; if (f.tags.indexOf(t) < 0) f.tags.push(t); })); });
   const allSegs = readTab_(tab_(ss, SEGMENTS_TAB)).map(r => ({
     id: String(r['Id']), name: String(r['Name']),
     filters: safeJson_(r['Filters'], []), pinned: r['Pinned'] === true || String(r['Pinned']).toLowerCase() === 'true',
@@ -287,7 +289,7 @@ function getData() {
     merch: merchStatus_(ss),
     pricePerText: Number(p.getProperty('PRICE_PER_TEXT_GBP')) || 0.045,
     guests: gx.guests,
-    eventTags: Object.values(EVENT_TAGS),
+    eventTags: Object.values(EVENT_TAGS).concat(PLUS_ONE_TAG),
     streaming: streamingRows_(ss),
     streamingAuto: streamingAuto_(),
     sheetUrl: ss.getUrl()
