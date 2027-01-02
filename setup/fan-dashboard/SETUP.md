@@ -5,6 +5,7 @@ Fan HQ is your private fan dashboard. It reads the **Roller fan list** Google Sh
 What's in it:
 The menu has seven items:
 - **Home:** four big buttons (find fans in a place, build an audience, email fans, text fans), then contactable fans, new in 30 days, superfans, a growth line, a world map you can scroll to zoom (click a country or town to open those fans), countries, top cities, where fans came from (`?src=` tags), pinned audiences and suggested next steps.
+- **Streaming (on Home):** your totals from Spotify, Apple Music, YouTube, Amazon Music, Deezer, TIDAL, SoundCloud and your distributor. Tap **Update numbers** and copy them in from each artist dashboard (no platform lets an outside page read them for free). Every update is kept in a **Streaming** tab, so you can see the change since last time. These are band totals only and never link to a fan.
 - **Fans:** search, sort, a fan card with fan score, tags and presale codes, and CSV download.
 - **Audiences:** your saved audiences (open, email or text each in one click) and **+ Build new**: one-tap starters (superfans, can be texted, near your top city, birthdays this month, new fans, has a code) or filters (city, country, near a city, source tag, sign-up date, can be texted, fan level, tag, birthday month, has a code), seen on a map or as a list, then saved and pinned.
 - **Merch:** sales, fans who bought, repeat buyers, best sellers (click one to get the fans who bought it as an audience), sales by month, where buyers live and recent orders. Orders come from Shopify (step 7).
@@ -132,3 +133,13 @@ Add their email or phone to the **Do not contact** tab, delete their row in **Fa
 
 ## Privacy policy
 The policy at rollerhq.co.uk/fans/#privacy names Google (where the list and this dashboard live), Brevo (emails), Twilio (texts), Shopify (shop orders matched to fans) and your ticket sites (ticket buyers matched to fans). Fill in the ticket sites you use in the highlighted blank. If you add or change a tool, update the policy in the same change.
+
+## Daily streaming numbers (free)
+
+Fan HQ can pull these every morning at 7am by itself:
+- **YouTube** subscribers and all-time views. In the Apps Script editor, click **Services +**, add **YouTube Data API v3**, then add a Script property `YOUTUBE_CHANNEL` with your handle (like `@rollerband`) or channel id (starts `UC`).
+- **Deezer** fans. Add `DEEZER_ARTIST_ID`: the number at the end of your Deezer artist link (deezer.com/artist/**12345**).
+
+Then run `setup()` once and click Allow. "Refresh now" on Home pulls them straight away.
+
+Everything else stays typed in by hand. Spotify removed follower numbers from its free API in February 2026, and Apple Music, Amazon Music and TIDAL don't publish numbers at all. Paid tools such as Viberate (from €25 a month) track Spotify monthly listeners daily, but only in their own dashboard.

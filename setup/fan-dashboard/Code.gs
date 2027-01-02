@@ -30,9 +30,10 @@ const DRAFTS_TAB = 'Email drafts';
 const EMAILS_TAB = 'Emails sent';
 const MERCH_TAB = 'Merch orders';
 const TICKETS_TAB = 'Ticket sales';
+const STREAM_TAB = 'Streaming';
 
 const TAB_HEADERS = {
-  [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated'],
+  [SEGMENTS_TAB]: ['Id', 'Name', 'Filters', 'Pinned', 'Created by', 'Created', 'Updated', 'Binned'],
   [TEXTS_TAB]: ['Sent', 'Sent by', 'Audience', 'Message', 'Recipients', 'Delivered to Twilio', 'Failed', 'Skipped (stopped)', 'Est. cost £'],
   [TEXT_LOG_TAB]: ['Sent', 'Batch', 'Fan', 'Phone', 'Status', 'Twilio id', 'Error'],
   [CODES_TAB]: ['Fan', 'Code', 'For', 'Created', 'Created by'],
@@ -40,6 +41,7 @@ const TAB_HEADERS = {
   [DRAFTS_TAB]: ['Id', 'Name', 'Subject', 'Preview text', 'Blocks', 'Updated by', 'Updated'],
   [EMAILS_TAB]: ['Sent', 'Sent by', 'Audience', 'Subject', 'Recipients', 'Brevo campaign id', 'Brevo list id'],
   [MERCH_TAB]: ['Order', 'Date', 'Email', 'Phone', 'Name', 'Items', 'Total £', 'Status', 'From', 'Imported'],
+  [STREAM_TAB]: ['Date', 'Platform', 'Metric', 'Value', 'Added by'],
   [TICKETS_TAB]: ['Order', 'Event', 'Show date', 'Venue', 'Bought', 'Email', 'Phone', 'Name', 'Tickets', 'Total £', 'Status', 'Checked in', 'From', 'Imported']
 };
 
@@ -97,6 +99,12 @@ function setup() {
   if (props_().getProperty('SHOPIFY_STORE')) {
     ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'shopifyDailySync').forEach(t => ScriptApp.deleteTrigger(t));
     ScriptApp.newTrigger('shopifyDailySync').timeBased().everyDays(1).atHour(6).create();
+  }
+  // Daily streaming pull (YouTube + Deezer), only once a channel or artist id is set (see SETUP.md)
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'streamingDailySync').forEach(t => ScriptApp.deleteTrigger(t));
+  if (p.getProperty('YOUTUBE_CHANNEL') || p.getProperty('DEEZER_ARTIST_ID')) {
+    ScriptApp.newTrigger('streamingDailySync').timeBased().everyDays(1).atHour(7).create();
+    syncStreaming_();
   }
 }
 
@@ -201,17 +209,56 @@ function fans_(ss) {
   }).filter(f => f.id && !blocked[f.email] && !blocked[f.phone]);
 }
 
+/* ---------- Event guests (free-ticket pages like /albumshoot) ----------
+   Each event has its own tab, written by the sign-up script. People who ticked "join the list" are already in Fans.
+   Everyone else is shown as a guest: never marked as consenting, so Fan HQ can't email or text them.
+   Plus-ones are left out: they never filled in the form themselves. */
+// Tag shown in Fan HQ for everyone who asked for tickets to an event (key = the Event column).
+const EVENT_TAGS = { 'album-shoot': 'Music video 1' };
+const eventTag_ = ev => EVENT_TAGS[ev] || ev;
+const PLUS_ONE_TAG = 'Plus one';
+const eventTagsFor_ = e => e.plusOne ? [eventTag_(e.event), PLUS_ONE_TAG] : [eventTag_(e.event)];
+function eventTabs_(ss) {
+  return ss.getSheets().filter(sh => {
+    if (sh.getLastRow() < 1 || sh.getLastColumn() < 3) return false;
+    const h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    return h.indexOf('Event') > -1 && h.indexOf('Joined list') > -1 && h.indexOf('Requested') > -1;
+  });
+}
+function guests_(ss, fansList) {
+  const blocked = blocked_(ss), known = {}, guests = {}, fanEvents = {};
+  fansList.forEach(f => { if (f.email) known[f.email] = f.id; if (f.phone) known[f.phone] = f.id; });
+  eventTabs_(ss).forEach(sh => readTab_(sh).forEach(r => {
+    const email = String(r['Email'] || '').trim().toLowerCase(), phone = normPhone_(r['Phone']);
+    if ((!email && !phone) || blocked[email] || blocked[phone]) return;
+    const ev = { event: String(r['Event'] || sh.getName()), tab: sh.getName(), requested: iso_(r['Requested']), status: String(r['Status'] || ''),
+      tickets: Number(r['Tickets']) || 1, plusOne: !!String(r['Plus one'] || '').trim(), joinedList: String(r['Joined list'] || '').toLowerCase() === 'yes' };
+    const fid = known[email] || known[phone];
+    if (fid) { (fanEvents[fid] = fanEvents[fid] || []).push(ev); return; }
+    const id = 'guest:' + (email || phone);
+    const g = guests[id] = guests[id] || { id: id, guest: true, email: email, phone: phone, first: String(r['First name'] || ''), last: String(r['Surname'] || ''),
+      city: String(r['City'] || '').trim(), country: String(r['Country'] || '').trim(), source: String(r['Came from'] || '').trim().toLowerCase(),
+      signedUp: ev.requested, consent: false, textConsent: false, tags: [], codes: [], events: [] };
+    g.events.push(ev);
+    eventTagsFor_(ev).forEach(t => { if (g.tags.indexOf(t) < 0) g.tags.push(t); });
+  }));
+  return { guests: Object.values(guests), fanEvents: fanEvents };
+}
+
 /** Everything the dashboard shows, in one call. */
 function getData() {
   const me = currentUser_();
   const ss = ss_();
   const p = props_();
   const fansList = fans_(ss);
-  const segs = readTab_(tab_(ss, SEGMENTS_TAB)).map(r => ({
+  const gx = guests_(ss, fansList);
+  fansList.forEach(f => { f.events = gx.fanEvents[f.id] || []; f.events.forEach(e => eventTagsFor_(e).forEach(t => { f.tags = f.tags || []; if (f.tags.indexOf(t) < 0) f.tags.push(t); })); });
+  const allSegs = readTab_(tab_(ss, SEGMENTS_TAB)).map(r => ({
     id: String(r['Id']), name: String(r['Name']),
     filters: safeJson_(r['Filters'], []), pinned: r['Pinned'] === true || String(r['Pinned']).toLowerCase() === 'true',
-    createdBy: String(r['Created by']), updated: iso_(r['Updated'])
+    createdBy: String(r['Created by']), updated: iso_(r['Updated']), binned: r['Binned'] ? iso_(r['Binned']) : ''
   }));
+  const segs = allSegs.filter(s => !s.binned), binnedSegs = allSegs.filter(s => s.binned);
   const texts = readTab_(tab_(ss, TEXTS_TAB)).slice(-50).reverse().map(r => ({
     sent: iso_(r['Sent']), by: String(r['Sent by']), audience: String(r['Audience']),
     message: String(r['Message']), recipients: Number(r['Recipients']) || 0,
@@ -236,10 +283,15 @@ function getData() {
     orders: ordersFor_(ss, fansList),
     tickets: ticketsFor_(ss, fansList),
     segments: segs,
+    binnedSegments: binnedSegs,
     texts: texts,
     texting: textingStatus_(),
     merch: merchStatus_(ss),
     pricePerText: Number(p.getProperty('PRICE_PER_TEXT_GBP')) || 0.045,
+    guests: gx.guests,
+    eventTags: Object.values(EVENT_TAGS).concat(PLUS_ONE_TAG),
+    streaming: streamingRows_(ss),
+    streamingAuto: streamingAuto_(),
     sheetUrl: ss.getUrl()
   };
 }
@@ -267,12 +319,56 @@ function saveSegment(seg) {
   return id;
 }
 
+/** Bin an audience: it leaves the Audiences list but can be restored. Fans are never touched. */
+function binSegment(id) { return setBinned_(id, new Date()); }
+function restoreSegment(id) { return setBinned_(id, ''); }
+function setBinned_(id, value) {
+  currentUser_();
+  const sh = tab_(ss_(), SEGMENTS_TAB);
+  const col = headerIndex_(sh, 'Binned', true);
+  const row = readTab_(sh).find(r => String(r['Id']) === String(id));
+  if (!row) throw new Error('That audience no longer exists.');
+  sh.getRange(row._row, col).setValue(value);
+  return true;
+}
+
+/** Delete an audience for good (only the saved filters, never the fans in it). */
 function deleteSegment(id) {
   currentUser_();
   const sh = tab_(ss_(), SEGMENTS_TAB);
   const row = readTab_(sh).find(r => String(r['Id']) === String(id));
   if (row) sh.deleteRow(row._row);
   return true;
+}
+
+/**
+ * Delete a fan or event guest everywhere Fan HQ keeps them: Fans, Presale codes, Merch orders, Ticket sales and event guest tabs.
+ * With block, their email/phone goes on "Do not contact" so they aren't added back by an import. Send logs (Texts sent, Text log,
+ * Emails sent) are kept as the record of what was sent.
+ */
+function deleteFan(id, block) {
+  const me = currentUser_();
+  const ss = ss_();
+  id = String(id || '');
+  let email = '', phone = '';
+  if (id.indexOf('guest:') === 0) { const k = id.slice(6); if (k.charAt(0) === '+') phone = k; else email = k; }
+  else { const f = fans_(ss).find(x => x.id === id); if (!f) throw new Error('That fan is no longer in the list.'); email = f.email; phone = f.phone; }
+  if (!email && !phone) throw new Error('Nothing to match that fan by.');
+  const isMe = (e, p) => (email && String(e || '').trim().toLowerCase() === email) || (phone && normPhone_(p) === phone);
+  const removed = {};
+  const sweep = (sh, test) => {
+    if (!sh) return;
+    const rows = readTab_(sh).filter(test).map(r => r._row).sort((a, b) => b - a);
+    rows.forEach(r => sh.deleteRow(r));
+    if (rows.length) removed[sh.getName()] = rows.length;
+  };
+  sweep(ss.getSheetByName(FANS_TAB), r => isMe(r['Email'], r['Phone']));
+  sweep(ss.getSheetByName(CODES_TAB), r => String(r['Fan']).toLowerCase() === String(id).toLowerCase() || isMe(r['Fan'], r['Fan']));
+  sweep(ss.getSheetByName(MERCH_TAB), r => isMe(r['Email'], r['Phone']));
+  sweep(ss.getSheetByName(TICKETS_TAB), r => isMe(r['Email'], r['Phone']));
+  eventTabs_(ss).forEach(sh => sweep(sh, r => isMe(r['Email'], r['Phone'])));
+  if (block) tab_(ss, DNC_TAB).appendRow([email, phone ? "'" + phone : '', new Date(), 'Deleted in Fan HQ by ' + me]);
+  return { removed: removed, blocked: !!block };
 }
 
 function setTags(id, tags) {
@@ -305,6 +401,76 @@ function makeCodes(ids, label) {
   });
   if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows);
   return { made: rows.length, label: label };
+}
+
+/* ---------- Streaming numbers (band totals copied from each platform's artist dashboard; no fan data) ---------- */
+function streamingRows_(ss) {
+  return readTab_(tab_(ss, STREAM_TAB)).map(r => ({
+    date: iso_(r['Date']), platform: String(r['Platform']), metric: String(r['Metric']), value: Number(r['Value']) || 0, by: String(r['Added by'])
+  })).filter(r => r.platform && r.metric && r.date);
+}
+
+/* Automatic daily pull. Free sources only: YouTube (Apps Script's built-in YouTube service, signed in as the band account)
+   and Deezer's public artist page. Spotify stopped giving out follower numbers in Feb 2026, and Apple, Amazon and TIDAL have no public numbers. */
+function streamingAuto_() {
+  const p = props_();
+  return { youtube: !!p.getProperty('YOUTUBE_CHANNEL'), deezer: !!p.getProperty('DEEZER_ARTIST_ID'),
+    last: String(p.getProperty('STREAMING_LAST_SYNC') || ''), error: String(p.getProperty('STREAMING_LAST_ERROR') || '') };
+}
+
+function streamingDailySync() {
+  try { syncStreaming_(); } catch (e) { /* saved in STREAMING_LAST_ERROR and shown on Home */ }
+}
+
+function syncStreamingNow() {
+  currentUser_();
+  return syncStreaming_();
+}
+
+function syncStreaming_() {
+  const p = props_(), rows = [], errs = [], now = new Date(), who = 'auto';
+  const yt = String(p.getProperty('YOUTUBE_CHANNEL') || '').trim();
+  if (yt) {
+    try {
+      if (typeof YouTube === 'undefined') throw new Error('Turn on the YouTube Data API service in the Apps Script editor (Services, +).');
+      const opt = /^UC[\w-]{20,}$/.test(yt) ? { id: yt } : { forHandle: yt.charAt(0) === '@' ? yt : '@' + yt };
+      const res = YouTube.Channels.list('statistics', opt);
+      const st = res && res.items && res.items[0] && res.items[0].statistics;
+      if (!st) throw new Error('YouTube channel "' + yt + '" not found.');
+      if (!st.hiddenSubscriberCount) rows.push([now, 'YouTube', 'Subscribers', Number(st.subscriberCount) || 0, who]);
+      rows.push([now, 'YouTube', 'Views (all time)', Number(st.viewCount) || 0, who]);
+    } catch (e) { errs.push('YouTube: ' + e.message); }
+  }
+  const dz = String(p.getProperty('DEEZER_ARTIST_ID') || '').trim();
+  if (dz) {
+    try {
+      if (!/^\d+$/.test(dz)) throw new Error('DEEZER_ARTIST_ID should be the number from the Deezer artist link.');
+      const r = UrlFetchApp.fetch('https://api.deezer.com/artist/' + dz, { muteHttpExceptions: true });
+      const j = JSON.parse(r.getContentText() || '{}');
+      if (j.error || typeof j.nb_fan !== 'number') throw new Error('Deezer artist ' + dz + ' not found.');
+      rows.push([now, 'Deezer', 'Fans', j.nb_fan, who]);
+    } catch (e) { errs.push('Deezer: ' + e.message); }
+  }
+  if (rows.length) { const sh = tab_(ss_(), STREAM_TAB); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows); }
+  p.setProperty('STREAMING_LAST_SYNC', now.toISOString());
+  p.setProperty('STREAMING_LAST_ERROR', errs.join(' · '));
+  if (errs.length && !rows.length) throw new Error(errs.join(' · '));
+  return { added: rows.length, errors: errs };
+}
+
+function saveStreaming(entries) {
+  const me = currentUser_();
+  if (!Array.isArray(entries) || !entries.length) throw new Error('Type at least one number.');
+  if (entries.length > 80) throw new Error('Too many numbers at once.');
+  const now = new Date();
+  const rows = entries.map(e => {
+    const v = Number(e && e.value);
+    if (!isFinite(v) || v < 0) throw new Error('Numbers only, please.');
+    return [now, cleanCell_(String(e.platform || '').slice(0, 40)), cleanCell_(String(e.metric || '').slice(0, 60)), Math.round(v), me];
+  }).filter(r => r[1] && r[2]);
+  const sh = tab_(ss_(), STREAM_TAB);
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows);
+  return rows.length;
 }
 
 function cleanCell_(s) { s = String(s); return /^[=+\-@]/.test(s) ? "'" + s : s; }
